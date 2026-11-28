@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Motivo_Cancelacion__c</fullName>
+    <description>Por qué se canceló la cita: porque se movió a otro horario o porque la clienta la canceló.</description>
+    <label>Motivo de cancelación</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Movida</fullName>
+                <default>false</default>
+                <label>Movida</label>
+            </value>
+            <value>
+                <fullName>Cancelada por la clienta</fullName>
+                <default>false</default>
+                <label>Cancelada por la clienta</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
