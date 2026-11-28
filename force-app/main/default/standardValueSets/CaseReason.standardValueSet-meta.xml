@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Cobro del plan</fullName>
+        <default>false</default>
+        <label>Cobro del plan</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Pedido de la tienda online</fullName>
+        <default>false</default>
+        <label>Pedido de la tienda online</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Otro</fullName>
+        <default>false</default>
+        <label>Otro</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+</StandardValueSet>

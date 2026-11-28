@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Urgencia</fullName>
+    <active>true</active>
+    <businessProcess>Soporte_Huellitas</businessProcess>
+    <description>Registro opcional de una urgencia que ya atendió la guardia, para dejar constancia de quién la atendió.</description>
+    <label>Urgencia</label>
+    <picklistValues>
+        <picklist>Reason</picklist>
+        <values>
+            <fullName>Cobro del plan</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Otro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pedido de la tienda online</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

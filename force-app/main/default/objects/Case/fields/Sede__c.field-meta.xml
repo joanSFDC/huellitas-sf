@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sede__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>Sede responsable del caso. En los reclamos es obligatoria: define la cola que lo atiende y qué administradora lo ve. No se puede borrar una sede que tenga casos.</description>
+    <label>Sede</label>
+    <referenceTo>Sede__c</referenceTo>
+    <relationshipLabel>Casos</relationshipLabel>
+    <relationshipName>Casos</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sede_obligatoria_en_reclamo</fullName>
+    <active>true</active>
+    <description>Todo reclamo debe indicar la sede que lo atiende, porque de ella dependen la cola y quién puede verlo.</description>
+    <errorConditionFormula>AND(RecordType.DeveloperName = &apos;Reclamo&apos;, ISBLANK(Sede__c))</errorConditionFormula>
+    <errorDisplayField>Sede__c</errorDisplayField>
+    <errorMessage>Indica la sede que atiende el reclamo.</errorMessage>
+</ValidationRule>
