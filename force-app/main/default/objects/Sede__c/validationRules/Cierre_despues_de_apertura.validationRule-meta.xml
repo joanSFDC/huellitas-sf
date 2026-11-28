@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cierre_despues_de_apertura</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(Hora_Apertura__c)), NOT(ISBLANK(Hora_Cierre__c)), Hora_Cierre__c &lt;= Hora_Apertura__c)</errorConditionFormula>
+    <errorDisplayField>Hora_Cierre__c</errorDisplayField>
+    <errorMessage>La hora de cierre debe ser posterior a la hora de apertura.</errorMessage>
+</ValidationRule>
