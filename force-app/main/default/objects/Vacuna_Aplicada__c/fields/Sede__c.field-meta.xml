@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sede__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Sede de Huellitas donde se aplicó la vacuna. Queda vacía si la vacuna se aplicó fuera de Huellitas.</description>
+    <label>Sede</label>
+    <referenceTo>Sede__c</referenceTo>
+    <relationshipLabel>Vacunas aplicadas</relationshipLabel>
+    <relationshipName>Vacunas_Aplicadas</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
