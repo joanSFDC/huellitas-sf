@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Hogar__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>Hogar al que pertenece la mascota. No se puede borrar un hogar que tenga mascotas.</description>
+    <label>Hogar</label>
+    <referenceTo>Account</referenceTo>
+    <relationshipLabel>Mascotas</relationshipLabel>
+    <relationshipName>Mascotas</relationshipName>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
