@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Plan</fullName>
+        <default>false</default>
+        <label>Plan</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Vacuna</fullName>
+        <default>false</default>
+        <label>Vacuna</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Consulta</fullName>
+        <default>false</default>
+        <label>Consulta</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Tienda</fullName>
+        <default>false</default>
+        <label>Tienda</label>
+    </standardValue>
+</StandardValueSet>

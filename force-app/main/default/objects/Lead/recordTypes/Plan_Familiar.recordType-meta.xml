@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Plan_Familiar</fullName>
+    <active>true</active>
+    <businessProcess>Proceso_Interesados</businessProcess>
+    <description>Interesado en un plan de bienestar para sus mascotas.</description>
+    <label>Plan familiar</label>
+</RecordType>

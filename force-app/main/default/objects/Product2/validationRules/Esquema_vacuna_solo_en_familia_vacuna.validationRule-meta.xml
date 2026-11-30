@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Esquema_vacuna_solo_en_familia_vacuna</fullName>
+    <active>true</active>
+    <description>Los campos del esquema de vacunas solo aplican a productos de la familia Vacuna.</description>
+    <errorConditionFormula>AND(NOT(ISPICKVAL(Family, "Vacuna")), OR(NOT(ISPICKVAL(Especie__c, "")), NOT(ISBLANK(Edad_Primera_Dosis_Semanas__c)), NOT(ISBLANK(Refuerzo_Cada_Meses__c))))</errorConditionFormula>
+    <errorMessage>La especie, la edad de la primera dosis y el refuerzo solo aplican a productos de la familia Vacuna.</errorMessage>
+</ValidationRule>

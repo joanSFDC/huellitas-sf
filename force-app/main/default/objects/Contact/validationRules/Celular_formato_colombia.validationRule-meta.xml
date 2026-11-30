@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Celular_formato_colombia</fullName>
+    <active>true</active>
+    <description>El celular se guarda como +57 y diez dígitos (ADR-026).</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(MobilePhone)), NOT(REGEX(MobilePhone, "[+]57[0-9]{10}")))</errorConditionFormula>
+    <errorDisplayField>MobilePhone</errorDisplayField>
+    <errorMessage>El celular debe tener el formato +57 seguido de diez dígitos, por ejemplo +573001234567.</errorMessage>
+</ValidationRule>
