@@ -67,7 +67,7 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 - `ContactPointTypeConsent` del propósito Servicio Clínico (lo crea f4, RB-f4-05).
 
 *Flows y acciones*
-- `FL_Recordatorio_Cita` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`. Solo para mascotas con `Mascota__c.Estado__c` = Activa (propuesto, por confirmar con f2: Fallecida y Transferida cuentan como Inactiva).
+- `FL_Recordatorio_Cita` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`. Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
 - Acciones: Confirmar cita, Ofrecer horarios, Mover cita. Las dos últimas reutilizan el subflow de disponibilidad y `Cita_Mover` de f2.
 
 *Canal:* WhatsApp.
@@ -81,7 +81,7 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 
 **Seguridad**
 - Cambia la cita quien escribe desde el número de un `Contact` del hogar de la mascota.
-- Agente: lee `Contact`, `Mascota__c` y `Cita__c`; solo edita `Estado__c`, `Inicio__c` y `Fin__c`; no borra.
+- Agente: lee `Contact`, `Mascota__c` y `Cita__c`; edita `Estado__c`, `Inicio__c` y `Fin__c` y, al mover o cancelar, también `Motivo_Cancelacion__c`, `Canal_Cambio__c` y `Fecha_Cambio__c` (así quedó en la base; la precisión del ADR-024 sigue pendiente de decidir); no borra.
 - Recepción de la sede ve el resultado al refrescar. Veterinario: lectura de su agenda. Cliente: sin acceso a Salesforce.
 
 **Datos de prueba**
@@ -159,7 +159,7 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 
 *Objetos y campos*
 - `Account` (record type Hogar), `Contact` (`MobilePhone`, `AccountId`), `AccountContactRelation` (el rol en el hogar va en `Roles`: Titular, Pagador, Cuidador…), `MessagingEndUser`.
-- `Mascota__c` (se crea): `Name`, `Hogar__c` (Lookup a `Account`, obligatorio, borrado restringido), `Titular__c` (Lookup a `Contact`, informativo), `Especie__c` (Perro, Gato, Otra), `Raza__c`, `Fecha_Nacimiento__c`, `Sexo__c`, `Estado__c`.
+- `Mascota__c` (se crea): `Name`, `Hogar__c` (Lookup a `Account`, obligatorio, borrado restringido), `Titular__c` (Lookup a `Contact`, informativo; la base le puso un filtro que solo admite contactos del mismo hogar, también para Flows y cargas), `Especie__c` (Perro, Gato, Otra), `Raza__c`, `Fecha_Nacimiento__c`, `Sexo__c`, `Estado__c` (empieza en Activa).
 
 *Flows y acciones*
 - `FL_Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, crea el `Account` Hogar, el `Contact` y la mascota; si existe, la crea en su hogar. Mismo nombre y especie en el hogar: avisa y no duplica.
@@ -187,7 +187,8 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - Frente 1, si quien escribe aún no es cliente (`Lead`): falta acordar qué pasa con un Lead abierto del mismo celular.
 - Cada `Contact` debe tener su `Individual` para Data 360 y el consentimiento: falta decidir si este Flow lo crea y si pide el aviso de datos.
 - PR-A (T3.1 `Account`, T3.2 `Contact` con `IndividualId`, T3.3 roles de `AccountContactRelation`) y PR-B (T4.1 `Mascota__c`).
-- T0.4: `Sexo__c` (Macho, Hembra, Desconocido) y `Estado__c` (Activa, Inactiva) propuestos por Juan Diego el 26 nov; falta cerrar si f3 necesita Fallecida y Transferida.
+- T0.4 (cerrada): `Sexo__c` (Macho, Hembra, Desconocido) y `Estado__c` (Activa, Inactiva) quedaron así en la base; f3 no usa Fallecida ni Transferida.
+- `FL_Mascota_Registrar` debe dejar `Titular__c` vacío o con un contacto del mismo hogar; si la mascota cambia de hogar, se cambia o vacía el titular en el mismo guardado.
 
 **Despliegue**
 - Por metadata (PR): objeto `Mascota__c`, campos, Flow, permission set y acción.
@@ -342,10 +343,10 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 
 *Objetos y campos*
 - `Pregunta_Preconsulta__c` (se crea): `Name`, `Orden__c`, `Vigente__c`, `Dispara_Ayuno__c`.
-- `Cita__c` (de f2): se agregan `Respuestas_Preconsulta__c` (Long Text) y `Estado_Preconsulta__c` (Pendiente, Respondida, Sin respuesta). Usa `Tipo__c` y el checkbox `Ayuno__c`.
+- `Cita__c` (de f2): se agregan `Respuestas_Preconsulta__c` (Long Text) y `Estado_Preconsulta__c` (Pendiente, Respondida, Sin respuesta; empieza vacío). Usa `Tipo__c` y el checkbox `Ayuno__c`.
 
 *Flows y acciones*
-- `FL_Preconsulta_Enviar`: programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía). Solo para mascotas con `Mascota__c.Estado__c` = Activa (propuesto, por confirmar con f2: Fallecida y Transferida cuentan como Inactiva).
+- `FL_Preconsulta_Enviar`: solo toma citas con `Estado_Preconsulta__c` vacío y lo pasa a Pendiente al enviar, para no enviarla dos veces; programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía). Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
 - El agente recorre las preguntas con `Vigente__c`, guarda el texto en `Respuestas_Preconsulta__c` y marca `Estado_Preconsulta__c`.
 - Lightning page de `Cita__c`: respuestas arriba.
 
@@ -400,6 +401,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 - Flows: `FL_Recordatorio_Cita`, `FL_Mascota_Registrar`, `FL_Vacunas_Consultar` y `FL_Preconsulta_Enviar`.
 - Huecos calculados al momento desde `Sede__c`, reutilizando los campos y el subflow de disponibilidad de f2.
 - La próxima dosis se calcula desde el calendario de `Product2`; `Proxima_Dosis__c` queda solo como histórico.
+- `Vacuna_Aplicada__c.Vacuna__c` es obligatoria por la regla `Vacuna_obligatoria` y necesita permiso de campo explícito (PR de seguridad); en el diseño de página del frente se marca como obligatoria para que se vea el asterisco. El filtro a productos de la familia Vacuna llega en el PR de cierre.
 - Acceso a vacunas: cualquier `Contact` del hogar de la mascota, por el teléfono registrado. `Titular__c` queda solo como dato informativo.
 
 ## Posibles conflictos
