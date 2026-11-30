@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Encargado de tienda con administración de precios.</description>
+    <label>Grupo Tienda</label>
+    <permissionSets>Huellitas_EncargadoTienda</permissionSets>
+    <permissionSets>Administracion_precios</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>

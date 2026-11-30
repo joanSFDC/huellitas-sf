@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Administradora de sede con administración de precios.</description>
+    <label>Grupo Administradora</label>
+    <permissionSets>Huellitas_Administradora</permissionSets>
+    <permissionSets>Administracion_precios</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>
