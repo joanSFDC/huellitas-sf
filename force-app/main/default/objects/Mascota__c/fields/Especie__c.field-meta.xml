@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Especie__c</fullName>
+    <description>Usa los mismos valores que la especie de las vacunas en Product2, para emparejar la vacuna con la mascota.</description>
+    <label>Especie</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Perro</fullName>
+                <default>false</default>
+                <label>Perro</label>
+            </value>
+            <value>
+                <fullName>Gato</fullName>
+                <default>false</default>
+                <label>Gato</label>
+            </value>
+            <value>
+                <fullName>Otra</fullName>
+                <default>false</default>
+                <label>Otra</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

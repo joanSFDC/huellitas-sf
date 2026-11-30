@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Horario_Habil__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Horario hábil con festivos de Colombia que usan los plazos de la sede.</description>
+    <label>Horario hábil</label>
+    <referenceTo>BusinessHours</referenceTo>
+    <relationshipLabel>Sedes</relationshipLabel>
+    <relationshipName>Sedes</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

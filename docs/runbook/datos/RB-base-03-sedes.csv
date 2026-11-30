@@ -1,0 +1,7 @@
+Codigo__c,Name,Ciudad__c,Direccion__c,Telefono__c,Hora_Apertura__c,Hora_Cierre__c,Dias_Abiertos__c,Capacidad_Simultanea__c,Urgencias_24h__c,Cola__c,IsActive__c
+BOG,Chapinero,Bogotá,"Calle 60 # 9-35, Chapinero, Bogotá",+57 601 555 0101,07:00:00.000Z,19:00:00.000Z,Lunes;Martes;Miércoles;Jueves;Viernes;Sábado,1,true,Cola_Bogota,true
+CHI,Chía,Chía,"Carrera 10 # 12-40, Centro, Chía",+57 601 555 0102,07:00:00.000Z,19:00:00.000Z,Lunes;Martes;Miércoles;Jueves;Viernes;Sábado,1,false,Cola_Chia,true
+MED,Laureles,Medellín,"Circular 1 # 70-15, Laureles, Medellín",+57 604 555 0103,07:00:00.000Z,19:00:00.000Z,Lunes;Martes;Miércoles;Jueves;Viernes;Sábado,1,false,Cola_Medellin,true
+ENV,Envigado,Envigado,"Calle 38 Sur # 43-20, Envigado",+57 604 555 0104,07:00:00.000Z,19:00:00.000Z,Lunes;Martes;Miércoles;Jueves;Viernes;Sábado,1,false,Cola_Envigado,true
+CAL,San Fernando,Cali,"Calle 5 # 34-60, San Fernando, Cali",+57 602 555 0105,07:00:00.000Z,19:00:00.000Z,Lunes;Martes;Miércoles;Jueves;Viernes;Sábado,1,false,Cola_Cali,true
+BUC,Cabecera,Bucaramanga,"Carrera 35 # 48-10, Cabecera, Bucaramanga",+57 607 555 0106,07:00:00.000Z,19:00:00.000Z,Lunes;Martes;Miércoles;Jueves;Viernes;Sábado,1,false,Cola_Bucaramanga,true

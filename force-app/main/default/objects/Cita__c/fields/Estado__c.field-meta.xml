@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Estado__c</fullName>
+    <description>Estado de la cita. Solo las citas Programadas o Confirmadas ocupan espacio en la agenda de la sede.</description>
+    <label>Estado</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Programada</fullName>
+                <default>true</default>
+                <label>Programada</label>
+            </value>
+            <value>
+                <fullName>Confirmada</fullName>
+                <default>false</default>
+                <label>Confirmada</label>
+            </value>
+            <value>
+                <fullName>Atendida</fullName>
+                <default>false</default>
+                <label>Atendida</label>
+            </value>
+            <value>
+                <fullName>Cancelada</fullName>
+                <default>false</default>
+                <label>Cancelada</label>
+            </value>
+            <value>
+                <fullName>No asistió</fullName>
+                <default>false</default>
+                <label>No asistió</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

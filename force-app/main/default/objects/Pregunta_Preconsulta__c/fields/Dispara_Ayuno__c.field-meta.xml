@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Dispara_Ayuno__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Si está marcada, una respuesta afirmativa a esta pregunta indica que la mascota debe ir en ayunas a la cita.</description>
+    <label>Dispara ayuno</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Titular__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Persona titular de la mascota. Es informativo: cualquier contacto del hogar puede recibir la información de la mascota.</description>
+    <label>Titular</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>El titular debe ser una persona del mismo hogar de la mascota.</errorMessage>
+        <filterItems>
+            <field>Contact.AccountId</field>
+            <operation>equals</operation>
+            <valueField>$Source.Hogar__c</valueField>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Contact</referenceTo>
+    <relationshipLabel>Mascotas como titular</relationshipLabel>
+    <relationshipName>Mascotas_Titular</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

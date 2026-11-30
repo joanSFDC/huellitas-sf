@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Vacuna_obligatoria</fullName>
+    <active>true</active>
+    <description>Toda aplicación debe indicar qué vacuna del catálogo se aplicó.</description>
+    <errorConditionFormula>ISBLANK(Vacuna__c)</errorConditionFormula>
+    <errorDisplayField>Vacuna__c</errorDisplayField>
+    <errorMessage>Indica la vacuna que se aplicó.</errorMessage>
+</ValidationRule>

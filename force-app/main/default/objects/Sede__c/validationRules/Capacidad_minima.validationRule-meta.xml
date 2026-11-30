@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Capacidad_minima</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(Capacidad_Simultanea__c)), Capacidad_Simultanea__c &lt; 1)</errorConditionFormula>
+    <errorDisplayField>Capacidad_Simultanea__c</errorDisplayField>
+    <errorMessage>La capacidad simultánea debe ser al menos 1.</errorMessage>
+</ValidationRule>

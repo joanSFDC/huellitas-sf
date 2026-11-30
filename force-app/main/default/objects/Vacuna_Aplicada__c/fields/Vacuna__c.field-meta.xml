@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Vacuna__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Producto del catálogo que corresponde a la vacuna aplicada. Es obligatorio al guardar; los productos que ya no se usan se desactivan en vez de borrarse.</description>
+    <label>Vacuna</label>
+    <referenceTo>Product2</referenceTo>
+    <relationshipLabel>Vacunas aplicadas</relationshipLabel>
+    <relationshipName>Vacunas_Aplicadas</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

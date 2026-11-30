@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mascota__c</fullName>
+    <description>Mascota a la que se le aplicó la vacuna. Quien puede ver la mascota puede registrar y consultar sus vacunas.</description>
+    <label>Mascota</label>
+    <referenceTo>Mascota__c</referenceTo>
+    <relationshipLabel>Vacunas aplicadas</relationshipLabel>
+    <relationshipName>Vacunas_Aplicadas</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>true</writeRequiresMasterRead>
+</CustomField>

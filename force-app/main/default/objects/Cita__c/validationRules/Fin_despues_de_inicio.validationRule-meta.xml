@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fin_despues_de_inicio</fullName>
+    <active>true</active>
+    <description>La cita debe terminar después de empezar.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Inicio__c)), NOT(ISBLANK(Fin__c)), Fin__c &lt;= Inicio__c)</errorConditionFormula>
+    <errorDisplayField>Fin__c</errorDisplayField>
+    <errorMessage>La hora de fin debe ser posterior a la de inicio.</errorMessage>
+</ValidationRule>
