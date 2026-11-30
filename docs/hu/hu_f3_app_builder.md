@@ -17,7 +17,7 @@ Alineada con el diccionario del modelo de datos (v2) y con el registro de decisi
 | Importancia | [POR DEFINIR] (el expediente no la define) |
 | Esfuerzo | 5 SP / L (estimación propuesta por el PM, pendiente de validar con el equipo) |
 | Prioridad de ejecución | 7 de 17 (propuesta; orden global de las 17 situaciones) |
-| Depende de | f2-s1, f2-s2, f4-s4 |
+| Depende de | f2-s1, f2-s2, f4-s4, PR-B |
 | Habilita a | f3-s4 |
 
 ### HU funcional
@@ -60,14 +60,14 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 **Componentes**
 
 *Objetos y campos*
-- `Cita__c` (de f2): `Estado__c` (Programada, Confirmada, Atendida, Cancelada, No asistió), `Tipo__c`, `Inicio__c`, `Fin__c`, `Cita_Origen__c` y los Lookups `Mascota__c`, `Contacto__c` y `Sede__c`, más el Lookup al veterinario (`VeterinarioId` en el diccionario; nombre de API por confirmar con f2).
+- `Cita__c` (de f2): `Estado__c` (Programada, Confirmada, Atendida, Cancelada, No asistió), `Tipo__c`, `Inicio__c`, `Fin__c`, `Cita_Origen__c` y los Lookups `Mascota__c`, `Contacto__c` y `Sede__c`, más `Veterinario__c` (Lookup a `User`, T5.2 de la base).
 - `Sede__c`: `Hora_Apertura__c`, `Hora_Cierre__c` y, de f2, `Dias_Abiertos__c` y `Capacidad_Simultanea__c`.
 - `Tipo_Cita__mdt` (de f2): duración de la cita por tipo.
 - `MessagingEndUser` y `MessagingSession`.
 - `ContactPointTypeConsent` del propósito Servicio Clínico (lo crea f4, RB-f4-05).
 
 *Flows y acciones*
-- `FL_Recordatorio_Cita` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`.
+- `FL_Recordatorio_Cita` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`. Solo para mascotas con `Mascota__c.Estado__c` = Activa (propuesto, por confirmar con f2: Fallecida y Transferida cuentan como Inactiva).
 - Acciones: Confirmar cita, Ofrecer horarios, Mover cita. Las dos últimas reutilizan el subflow de disponibilidad y `Cita_Mover` de f2.
 
 *Canal:* WhatsApp.
@@ -95,6 +95,8 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 - Plantilla `recordatorio_cita` aprobada por Meta (s1-plantillas).
 - Enrutamiento por el Agente de Entrada (Opción B, Omni-Channel) con f1.
 - f4-s4: el propósito Servicio Clínico en `DataUsePurpose`.
+- PR-B de la base (T5.2 `Cita__c` con `Veterinario__c`, T6.5 `MessagingSession.Sede_Destino__c`): el Flow se prueba cuando PR-B esté desplegado.
+- PR-0 (T2.4): Messaging activo en la Org Core, que Edgar activa con el runbook antes de abrir PR-A.
 
 **Despliegue**
 - Por metadata (PR): Flow, acciones y los campos de `Cita__c` que acepte f2.
@@ -114,9 +116,9 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 |---|---|
 | Estado | Prototipada |
 | Importancia | [POR DEFINIR] (el expediente no la define) |
-| Esfuerzo | 3 SP / M (estimación propuesta por el PM, pendiente de validar con el equipo) |
+| Esfuerzo | 2 SP / S (estimación propuesta por el PM, pendiente de validar con el equipo) |
 | Prioridad de ejecución | 5 de 17 (propuesta; orden global de las 17 situaciones) |
-| Depende de | s2-base |
+| Depende de | s2-base, PR-A, PR-B |
 | Habilita a | f3-s3, f4-s1 |
 
 ### HU funcional
@@ -184,6 +186,8 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - Modelo compartido de la S2 (`Account` Hogar y `Contact`).
 - Frente 1, si quien escribe aún no es cliente (`Lead`): falta acordar qué pasa con un Lead abierto del mismo celular.
 - Cada `Contact` debe tener su `Individual` para Data 360 y el consentimiento: falta decidir si este Flow lo crea y si pide el aviso de datos.
+- PR-A (T3.1 `Account`, T3.2 `Contact` con `IndividualId`, T3.3 roles de `AccountContactRelation`) y PR-B (T4.1 `Mascota__c`).
+- T0.4: `Sexo__c` (Macho, Hembra, Desconocido) y `Estado__c` (Activa, Inactiva) propuestos por Juan Diego el 26 nov; falta cerrar si f3 necesita Fallecida y Transferida.
 
 **Despliegue**
 - Por metadata (PR): objeto `Mascota__c`, campos, Flow, permission set y acción.
@@ -203,9 +207,9 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 |---|---|
 | Estado | Prototipada |
 | Importancia | [POR DEFINIR] (el expediente no la define) |
-| Esfuerzo | 5 SP / L (estimación propuesta por el PM, pendiente de validar con el equipo) |
+| Esfuerzo | 3 SP / M (estimación propuesta por el PM, pendiente de validar con el equipo) |
 | Prioridad de ejecución | 11 de 17 (propuesta; orden global de las 17 situaciones) |
-| Depende de | f3-s2 |
+| Depende de | f3-s2, PR-B |
 | Habilita a | — |
 
 ### HU funcional
@@ -276,6 +280,7 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 - f3-s2.
 - Esquema de vacunas de ejemplo (Edgar).
 - `Vacuna_Aplicada__c` Master-Detail a `Mascota__c` en el modelo oficial.
+- PR-B (T4.3 `Vacuna_Aplicada__c`, T4.4 campos de vacuna en `Product2`).
 
 **Despliegue**
 - Por metadata (PR): `Vacuna_Aplicada__c`, campos de `Product2`, Flow y acción.
@@ -297,7 +302,7 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 | Importancia | [POR DEFINIR] (el expediente no la define) |
 | Esfuerzo | 3 SP / M (estimación propuesta por el PM, pendiente de validar con el equipo) |
 | Prioridad de ejecución | 12 de 17 (propuesta; orden global de las 17 situaciones) |
-| Depende de | f3-s1 |
+| Depende de | f3-s1, PR-B |
 | Habilita a | — |
 
 ### HU funcional
@@ -340,7 +345,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 - `Cita__c` (de f2): se agregan `Respuestas_Preconsulta__c` (Long Text) y `Estado_Preconsulta__c` (Pendiente, Respondida, Sin respuesta). Usa `Tipo__c` y el checkbox `Ayuno__c`.
 
 *Flows y acciones*
-- `FL_Preconsulta_Enviar`: programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía).
+- `FL_Preconsulta_Enviar`: programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía). Solo para mascotas con `Mascota__c.Estado__c` = Activa (propuesto, por confirmar con f2: Fallecida y Transferida cuentan como Inactiva).
 - El agente recorre las preguntas con `Vigente__c`, guarda el texto en `Respuestas_Preconsulta__c` y marca `Estado_Preconsulta__c`.
 - Lightning page de `Cita__c`: respuestas arriba.
 
@@ -367,6 +372,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 - f3-s1 (`Tipo__c` y plantillas).
 - f2, dueño de `Cita__c`.
 - Edgar: valores de ayuno y esquema.
+- PR-B (T4.5 `Pregunta_Preconsulta__c`, T5.2 `Cita__c` con `Ayuno__c`, `Respuestas_Preconsulta__c` y `Estado_Preconsulta__c`).
 
 **Despliegue**
 - Por metadata (PR): objeto `Pregunta_Preconsulta__c`, campos de `Cita__c`, Flow, página y acción.
