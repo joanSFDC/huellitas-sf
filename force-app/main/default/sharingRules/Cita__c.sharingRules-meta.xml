@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingOwnerRules>
+        <fullName>Citas_Bogota</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Citas de la cola de Bogotá editables para el grupo de la sede.</description>
+        <label>Citas Bogotá</label>
+        <sharedFrom>
+            <queue>Cola_Bogota</queue>
+        </sharedFrom>
+        <sharedTo>
+            <group>Grupo_Sede_Bogota</group>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Citas_Chia</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Citas de la cola de Chía editables para el grupo de la sede.</description>
+        <label>Citas Chía</label>
+        <sharedFrom>
+            <queue>Cola_Chia</queue>
+        </sharedFrom>
+        <sharedTo>
+            <group>Grupo_Sede_Chia</group>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Citas_Medellin</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Citas de la cola de Medellín editables para el grupo de la sede.</description>
+        <label>Citas Medellín</label>
+        <sharedFrom>
+            <queue>Cola_Medellin</queue>
+        </sharedFrom>
+        <sharedTo>
+            <group>Grupo_Sede_Medellin</group>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Citas_Envigado</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Citas de la cola de Envigado editables para el grupo de la sede.</description>
+        <label>Citas Envigado</label>
+        <sharedFrom>
+            <queue>Cola_Envigado</queue>
+        </sharedFrom>
+        <sharedTo>
+            <group>Grupo_Sede_Envigado</group>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Citas_Cali</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Citas de la cola de Cali editables para el grupo de la sede.</description>
+        <label>Citas Cali</label>
+        <sharedFrom>
+            <queue>Cola_Cali</queue>
+        </sharedFrom>
+        <sharedTo>
+            <group>Grupo_Sede_Cali</group>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Citas_Bucaramanga</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Citas de la cola de Bucaramanga editables para el grupo de la sede.</description>
+        <label>Citas Bucaramanga</label>
+        <sharedFrom>
+            <queue>Cola_Bucaramanga</queue>
+        </sharedFrom>
+        <sharedTo>
+            <group>Grupo_Sede_Bucaramanga</group>
+        </sharedTo>
+    </sharingOwnerRules>
+</SharingRules>
