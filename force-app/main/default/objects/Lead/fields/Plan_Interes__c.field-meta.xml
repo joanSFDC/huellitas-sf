@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Plan_Interes__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Plan del catálogo por el que pregunta el interesado.</description>
+    <label>Plan de interés</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>Seleccione un producto de la familia Plan.</errorMessage>
+        <filterItems>
+            <field>Product2.Family</field>
+            <operation>equals</operation>
+            <value>Plan</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Product2</referenceTo>
+    <relationshipLabel>Interesados</relationshipLabel>
+    <relationshipName>Interesados</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
