@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sede_Retiro__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Sede donde el cliente retira el producto canjeado.</description>
+    <label>Sede de retiro</label>
+    <referenceTo>Sede__c</referenceTo>
+    <relationshipLabel>Canjes</relationshipLabel>
+    <relationshipName>Canjes</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
