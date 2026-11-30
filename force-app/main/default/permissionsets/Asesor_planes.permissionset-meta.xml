@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Asesores de planes: Leads y pendientes de la cola de su ciudad.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Asesor de planes</label>
+</PermissionSet>

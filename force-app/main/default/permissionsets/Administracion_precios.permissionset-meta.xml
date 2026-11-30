@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Natalia y Daniel: edición de Product2 y PricebookEntry.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Administración de precios</label>
+</PermissionSet>

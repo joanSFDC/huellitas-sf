@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Recepcionistas de cada sede: citas de su sede, clientes, mascotas y canjes.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Huellitas Recepción</label>
+</PermissionSet>
