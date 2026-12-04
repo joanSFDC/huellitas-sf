@@ -67,7 +67,7 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 - `ContactPointTypeConsent` del propósito Servicio Clínico (lo crea f4, RB-f4-05).
 
 *Flows y acciones*
-- `FL_Recordatorio_Cita` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`. Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
+- `Cita_EnviarRecordatorio` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`. Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
 - Acciones: Confirmar cita, Ofrecer horarios, Mover cita. Las dos últimas reutilizan el subflow de disponibilidad y `Cita_Mover` de f2.
 
 *Canal:* WhatsApp.
@@ -93,7 +93,7 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 **Dependencias**
 - f2 (dueño de `Cita__c`, del subflow de disponibilidad y de `Cita_Mover`).
 - Plantilla `recordatorio_cita` aprobada por Meta (s1-plantillas).
-- Enrutamiento por el Agente de Entrada (Opción B, Omni-Channel) con f1.
+- Enrutamiento por el agente global con un subagente por frente (ADR-025, Opción A), con f1. Omni-Channel queda solo para conectar el agente a WhatsApp y al chat web.
 - f4-s4: el propósito Servicio Clínico en `DataUsePurpose`.
 - PR-B de la base (T5.2 `Cita__c` con `Veterinario__c`, T6.5 `MessagingSession.Sede_Destino__c`): el Flow se prueba cuando PR-B esté desplegado.
 - PR-0 (T2.4): Messaging activo en la Org Core, que Edgar activa con el runbook antes de abrir PR-A.
@@ -162,7 +162,7 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - `Mascota__c` (se crea): `Name`, `Hogar__c` (Lookup a `Account`, obligatorio, borrado restringido), `Titular__c` (Lookup a `Contact`, informativo; la base le puso un filtro que solo admite contactos del mismo hogar, también para Flows y cargas), `Especie__c` (Perro, Gato, Otra), `Raza__c`, `Fecha_Nacimiento__c`, `Sexo__c`, `Estado__c` (empieza en Activa).
 
 *Flows y acciones*
-- `FL_Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, exige el nombre completo y crea el `Account` Hogar, el `Contact` (con ese nombre) y la mascota; si existe, la crea en su hogar sin pedir el nombre. Mismo nombre y especie en el hogar: avisa y no duplica.
+- `Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, exige el nombre completo y crea el `Account` Hogar, el `Contact` (con ese nombre) y la mascota; si existe, la crea en su hogar sin pedir el nombre. Mismo nombre y especie en el hogar: avisa y no duplica.
 - Acción: Registrar mascota.
 
 *Canal:* WhatsApp.
@@ -188,7 +188,7 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - Cada `Contact` debe tener su `Individual` para Data 360 y el consentimiento: falta decidir si este Flow lo crea y si pide el aviso de datos.
 - PR-A (T3.1 `Account`, T3.2 `Contact` con `IndividualId`, T3.3 roles de `AccountContactRelation`) y PR-B (T4.1 `Mascota__c`).
 - T0.4 (cerrada): `Sexo__c` (Macho, Hembra, Desconocido) y `Estado__c` (Activa, Inactiva) quedaron así en la base; f3 no usa Fallecida ni Transferida.
-- `FL_Mascota_Registrar` debe dejar `Titular__c` vacío o con un contacto del mismo hogar; si la mascota cambia de hogar, se cambia o vacía el titular en el mismo guardado.
+- `Mascota_Registrar` debe dejar `Titular__c` vacío o con un contacto del mismo hogar; si la mascota cambia de hogar, se cambia o vacía el titular en el mismo guardado.
 
 **Despliegue**
 - Por metadata (PR): objeto `Mascota__c`, campos, Flow, permission set y acción.
@@ -253,7 +253,7 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 - `Product2` (familia Vacuna): se agregan `Especie__c`, `Edad_Primera_Dosis_Semanas__c` y `Refuerzo_Cada_Meses__c`.
 
 *Flows y acciones*
-- `FL_Vacunas_Consultar`: cruza el número del `MessagingEndUser` / `MessagingSession`, normalizado a +57, con los `Contact` del hogar. Devuelve las aplicadas y calcula las pendientes.
+- `Vacuna_Consultar`: cruza el número del `MessagingEndUser` / `MessagingSession`, normalizado a +57, con los `Contact` del hogar. Devuelve las aplicadas y calcula las pendientes.
 - Entradas: `telefono_whatsapp` y `nombre_mascota` (solo si el hogar tiene varias). Salidas: `resultado`, `mensaje`, `mascota_id`, `aplicadas_texto` y `pendientes_texto`.
 - Valores de `resultado`: `OK`, `DATOS_INVALIDOS` (celular sin +57 y diez dígitos), `NO_ENCONTRADO` (ninguna persona con ese celular), `CELULAR_AMBIGUO` (el celular está en más de un perfil: no responde), `SIN_MASCOTAS`, `PREGUNTAR_MASCOTA` (devuelve los nombres para preguntar cuál) y `MASCOTA_NO_ENCONTRADA`.
 - Solo considera mascotas con `Estado__c` = Activa y las vacunas del calendario con la misma especie de la mascota.
@@ -352,7 +352,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 - `Cita__c` (de f2): se agregan `Respuestas_Preconsulta__c` (Long Text) y `Estado_Preconsulta__c` (Pendiente, Respondida, Sin respuesta; empieza vacío). Usa `Tipo__c` y el checkbox `Ayuno__c`.
 
 *Flows y acciones*
-- `FL_Preconsulta_Enviar`: solo toma citas con `Estado_Preconsulta__c` vacío y lo pasa a Pendiente al enviar, para no enviarla dos veces; programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía). Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
+- `Cita_EnviarPreconsulta`: solo toma citas con `Estado_Preconsulta__c` vacío y lo pasa a Pendiente al enviar, para no enviarla dos veces; programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía). Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
 - El agente recorre las preguntas con `Vigente__c`, guarda el texto en `Respuestas_Preconsulta__c` y marca `Estado_Preconsulta__c`.
 - Lightning page de `Cita__c`: respuestas arriba.
 
@@ -397,14 +397,14 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 - `Cita__c` reemplaza a Field Service y a Salesforce Scheduler. `Vacuna_Aplicada__c` es Master-Detail de `Mascota__c`, con Lookup a `Product2` (familia Vacuna) y a `Sede__c` (ADR-005, ADR-011).
 - La sede es `Sede__c` (el modelo oficial no usa `Location`). Los huecos libres salen de `Hora_Apertura__c`, `Hora_Cierre__c`, `Dias_Abiertos__c` y `Capacidad_Simultanea__c` (ADR-005, ADR-010).
 - `Pregunta_Preconsulta__c` es el catálogo de preconsulta. Las respuestas van en `Cita__c.Respuestas_Preconsulta__c` (ADR-005).
-- WhatsApp usa `MessagingEndUser` y `MessagingSession`. El enrutamiento lo hace el Agente de Entrada (Opción B) (ADR-013, ADR-025).
+- WhatsApp usa `MessagingEndUser` y `MessagingSession`. Un agente global con un subagente por frente atiende el canal (ADR-013, ADR-025, Opción A).
 - El opt-out de promociones usa `Individual`, `DataUsePurpose` y `ContactPointTypeConsent`; no apaga el recordatorio ni la preconsulta (ADR-009, ADR-044).
 
 ## Implementaciones nuevas propuestas
 
 - Objetos que creamos: `Mascota__c`, `Vacuna_Aplicada__c` y `Pregunta_Preconsulta__c`.
 - Campos que agregamos al modelo oficial: en `Product2`, `Especie__c`, `Edad_Primera_Dosis_Semanas__c` y `Refuerzo_Cada_Meses__c`; en `Cita__c`, `Respuestas_Preconsulta__c` y `Estado_Preconsulta__c`.
-- Flows: `FL_Recordatorio_Cita`, `FL_Mascota_Registrar`, `FL_Vacunas_Consultar` y `FL_Preconsulta_Enviar`.
+- Flows: `Cita_EnviarRecordatorio`, `Mascota_Registrar`, `Vacuna_Consultar` y `Cita_EnviarPreconsulta`.
 - Huecos calculados al momento desde `Sede__c`, reutilizando los campos y el subflow de disponibilidad de f2.
 - La próxima dosis se calcula desde el calendario de `Product2`; `Proxima_Dosis__c` queda solo como histórico.
 - `Vacuna_Aplicada__c.Vacuna__c` es obligatoria por la regla `Vacuna_obligatoria` y necesita permiso de campo explícito (PR de seguridad); en el diseño de página del frente se marca como obligatoria para que se vea el asterisco. El filtro a productos de la familia Vacuna llega en el PR de cierre.
@@ -442,5 +442,5 @@ Su objetivo es dejar la SDO lista y los permisos de Meta en trámite para no ten
 ### Pipeline: tareas frente 3 (Operación Clínica - Juan Diego y equipo)
 
 - **Construcción del modelo y seguridad:** Juan Diego debe iniciar la creación de los objetos personalizados `Mascota__c`, `Vacuna_Aplicada__c` y `Cita__c` en su SDO. Debe configurar los niveles de acceso (OWD) para que el veterinario (Sebastián) pueda leer el historial clínico multisede sin restricciones.
-- **Agente de Entrada (enrutamiento A2A):** Al haberse decidido la Opción B, Juan Diego debe coordinarse con Juan Enrique (F1) para construir el esqueleto de este Agente de Entrada en una de sus SDOs. Este agente inicial recibirá la intención y usará Omni-Channel para derivarla a los agentes especializados de cada frente.
+- **Agente global (ADR-025, Opción A):** un solo agente con un subagente por frente atiende WhatsApp y el chat. Los subagentes llevan el prefijo del frente: para f3 se proponen `F3_Mascotas` (registrar mascota) y `F3_Vacunas` (consultar vacunas), por confirmar con f1 y f2. Juan Diego debe coordinarse con Juan Enrique (F1) para armar el esqueleto del agente global en una de sus SDOs.
 - **Validación de conexión:** Abrir un primer PR de prueba hacia el pipeline para asegurar que la integración de su SDO funciona correctamente.
