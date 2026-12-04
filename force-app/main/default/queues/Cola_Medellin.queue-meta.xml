@@ -13,4 +13,7 @@
     <queueSobject>
         <sobjectType>Cita__c</sobjectType>
     </queueSobject>
+    <queueSobject>
+        <sobjectType>Task</sobjectType>
+    </queueSobject>
 </Queue>
