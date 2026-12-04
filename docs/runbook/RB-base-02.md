@@ -38,11 +38,11 @@ Edgar, con Joan o Duván registrando el paso.
 
 ## Resultado esperado y evidencia
 
-Existen los objetos `Individual`, `ContactPointTypeConsent` y `DataUsePurpose`, y en Contact aparece el campo `IndividualId`. Captura del Object Manager en `docs/runbook/img/`.
+Existen los objetos `Individual`, `ContactPointTypeConsent` y `DataUsePurpose`, y en Contact y en Lead aparece el campo `IndividualId`. Sin `Lead.IndividualId` no despliega `Lead.No_Contactar__c`, la fórmula sobre `Individual.HasOptedOutSolicit`. Captura del Object Manager en `docs/runbook/img/`.
 
 ## Cómo se verifica
 
-Joan o Duván, con el usuario administrador: buscan los tres objetos en Object Manager y confirman el campo `IndividualId` en Contact.
+Joan o Duván, con el usuario administrador: buscan los tres objetos en Object Manager y confirman el campo `IndividualId` en Contact y en Lead (Object Manager > Lead > Fields).
 
 ## Cómo se deshace
 
