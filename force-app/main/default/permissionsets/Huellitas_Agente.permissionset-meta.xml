@@ -72,7 +72,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Cita__c.Contacto__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -102,7 +102,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Cita__c.Tipo__c</field>
         <readable>true</readable>
     </fieldPermissions>
