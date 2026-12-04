@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sede_retiro_obligatoria_en_canje</fullName>
+    <active>true</active>
+    <description>Un canje debe indicar la sede donde se retira.</description>
+    <errorConditionFormula>ISPICKVAL(Type, "Canje") &amp;&amp; ISBLANK(Sede_Retiro__c)</errorConditionFormula>
+    <errorDisplayField>Sede_Retiro__c</errorDisplayField>
+    <errorMessage>Indique la sede donde el cliente retira el canje.</errorMessage>
+</ValidationRule>

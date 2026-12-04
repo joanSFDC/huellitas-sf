@@ -17,7 +17,7 @@ Alineada con el diccionario del modelo de datos (v2) y con el registro de decisi
 | Importancia | [POR DEFINIR] (el expediente no la define) |
 | Esfuerzo | 5 SP / L (estimación propuesta por el PM, pendiente de validar con el equipo) |
 | Prioridad de ejecución | 7 de 17 (propuesta; orden global de las 17 situaciones) |
-| Depende de | f2-s1, f2-s2, f4-s4 |
+| Depende de | f2-s1, f2-s2, f4-s4, PR-B |
 | Habilita a | f3-s4 |
 
 ### HU funcional
@@ -60,14 +60,14 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 **Componentes**
 
 *Objetos y campos*
-- `Cita__c` (de f2): `Estado__c` (Programada, Confirmada, Atendida, Cancelada, No asistió), `Tipo__c`, `Inicio__c`, `Fin__c`, `Cita_Origen__c` y los Lookups `Mascota__c`, `Contacto__c` y `Sede__c`, más el Lookup al veterinario (`VeterinarioId` en el diccionario; nombre de API por confirmar con f2).
+- `Cita__c` (de f2): `Estado__c` (Programada, Confirmada, Atendida, Cancelada, No asistió), `Tipo__c`, `Inicio__c`, `Fin__c`, `Cita_Origen__c` y los Lookups `Mascota__c`, `Contacto__c` y `Sede__c`, más `Veterinario__c` (Lookup a `User`, T5.2 de la base).
 - `Sede__c`: `Hora_Apertura__c`, `Hora_Cierre__c` y, de f2, `Dias_Abiertos__c` y `Capacidad_Simultanea__c`.
 - `Tipo_Cita__mdt` (de f2): duración de la cita por tipo.
 - `MessagingEndUser` y `MessagingSession`.
 - `ContactPointTypeConsent` del propósito Servicio Clínico (lo crea f4, RB-f4-05).
 
 *Flows y acciones*
-- `FL_Recordatorio_Cita` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`.
+- `FL_Recordatorio_Cita` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`. Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
 - Acciones: Confirmar cita, Ofrecer horarios, Mover cita. Las dos últimas reutilizan el subflow de disponibilidad y `Cita_Mover` de f2.
 
 *Canal:* WhatsApp.
@@ -81,7 +81,7 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 
 **Seguridad**
 - Cambia la cita quien escribe desde el número de un `Contact` del hogar de la mascota.
-- Agente: lee `Contact`, `Mascota__c` y `Cita__c`; solo edita `Estado__c`, `Inicio__c` y `Fin__c`; no borra.
+- Agente: lee `Contact`, `Mascota__c` y `Cita__c`; edita `Estado__c`, `Inicio__c` y `Fin__c` y, al mover o cancelar, también `Motivo_Cancelacion__c`, `Canal_Cambio__c` y `Fecha_Cambio__c` (así quedó en la base; la precisión del ADR-024 sigue pendiente de decidir); no borra.
 - Recepción de la sede ve el resultado al refrescar. Veterinario: lectura de su agenda. Cliente: sin acceso a Salesforce.
 
 **Datos de prueba**
@@ -95,6 +95,8 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 - Plantilla `recordatorio_cita` aprobada por Meta (s1-plantillas).
 - Enrutamiento por el Agente de Entrada (Opción B, Omni-Channel) con f1.
 - f4-s4: el propósito Servicio Clínico en `DataUsePurpose`.
+- PR-B de la base (T5.2 `Cita__c` con `Veterinario__c`, T6.5 `MessagingSession.Sede_Destino__c`): el Flow se prueba cuando PR-B esté desplegado.
+- PR-0 (T2.4): Messaging activo en la Org Core, que Edgar activa con el runbook antes de abrir PR-A.
 
 **Despliegue**
 - Por metadata (PR): Flow, acciones y los campos de `Cita__c` que acepte f2.
@@ -114,9 +116,9 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 |---|---|
 | Estado | Prototipada |
 | Importancia | [POR DEFINIR] (el expediente no la define) |
-| Esfuerzo | 3 SP / M (estimación propuesta por el PM, pendiente de validar con el equipo) |
+| Esfuerzo | 2 SP / S (estimación propuesta por el PM, pendiente de validar con el equipo) |
 | Prioridad de ejecución | 5 de 17 (propuesta; orden global de las 17 situaciones) |
-| Depende de | s2-base |
+| Depende de | s2-base, PR-A, PR-B |
 | Habilita a | f3-s3, f4-s1 |
 
 ### HU funcional
@@ -157,7 +159,7 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 
 *Objetos y campos*
 - `Account` (record type Hogar), `Contact` (`MobilePhone`, `AccountId`), `AccountContactRelation` (el rol en el hogar va en `Roles`: Titular, Pagador, Cuidador…), `MessagingEndUser`.
-- `Mascota__c` (se crea): `Name`, `Hogar__c` (Lookup a `Account`, obligatorio, borrado restringido), `Titular__c` (Lookup a `Contact`, informativo), `Especie__c` (Perro, Gato, Otra), `Raza__c`, `Fecha_Nacimiento__c`, `Sexo__c`, `Estado__c`.
+- `Mascota__c` (se crea): `Name`, `Hogar__c` (Lookup a `Account`, obligatorio, borrado restringido), `Titular__c` (Lookup a `Contact`, informativo; la base le puso un filtro que solo admite contactos del mismo hogar, también para Flows y cargas), `Especie__c` (Perro, Gato, Otra), `Raza__c`, `Fecha_Nacimiento__c`, `Sexo__c`, `Estado__c` (empieza en Activa).
 
 *Flows y acciones*
 - `FL_Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, crea el `Account` Hogar, el `Contact` y la mascota; si existe, la crea en su hogar. Mismo nombre y especie en el hogar: avisa y no duplica.
@@ -184,6 +186,9 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - Modelo compartido de la S2 (`Account` Hogar y `Contact`).
 - Frente 1, si quien escribe aún no es cliente (`Lead`): falta acordar qué pasa con un Lead abierto del mismo celular.
 - Cada `Contact` debe tener su `Individual` para Data 360 y el consentimiento: falta decidir si este Flow lo crea y si pide el aviso de datos.
+- PR-A (T3.1 `Account`, T3.2 `Contact` con `IndividualId`, T3.3 roles de `AccountContactRelation`) y PR-B (T4.1 `Mascota__c`).
+- T0.4 (cerrada): `Sexo__c` (Macho, Hembra, Desconocido) y `Estado__c` (Activa, Inactiva) quedaron así en la base; f3 no usa Fallecida ni Transferida.
+- `FL_Mascota_Registrar` debe dejar `Titular__c` vacío o con un contacto del mismo hogar; si la mascota cambia de hogar, se cambia o vacía el titular en el mismo guardado.
 
 **Despliegue**
 - Por metadata (PR): objeto `Mascota__c`, campos, Flow, permission set y acción.
@@ -203,9 +208,9 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 |---|---|
 | Estado | Prototipada |
 | Importancia | [POR DEFINIR] (el expediente no la define) |
-| Esfuerzo | 5 SP / L (estimación propuesta por el PM, pendiente de validar con el equipo) |
+| Esfuerzo | 3 SP / M (estimación propuesta por el PM, pendiente de validar con el equipo) |
 | Prioridad de ejecución | 11 de 17 (propuesta; orden global de las 17 situaciones) |
-| Depende de | f3-s2 |
+| Depende de | f3-s2, PR-B |
 | Habilita a | — |
 
 ### HU funcional
@@ -276,6 +281,7 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 - f3-s2.
 - Esquema de vacunas de ejemplo (Edgar).
 - `Vacuna_Aplicada__c` Master-Detail a `Mascota__c` en el modelo oficial.
+- PR-B (T4.3 `Vacuna_Aplicada__c`, T4.4 campos de vacuna en `Product2`).
 
 **Despliegue**
 - Por metadata (PR): `Vacuna_Aplicada__c`, campos de `Product2`, Flow y acción.
@@ -297,7 +303,7 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 | Importancia | [POR DEFINIR] (el expediente no la define) |
 | Esfuerzo | 3 SP / M (estimación propuesta por el PM, pendiente de validar con el equipo) |
 | Prioridad de ejecución | 12 de 17 (propuesta; orden global de las 17 situaciones) |
-| Depende de | f3-s1 |
+| Depende de | f3-s1, PR-B |
 | Habilita a | — |
 
 ### HU funcional
@@ -337,10 +343,10 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 
 *Objetos y campos*
 - `Pregunta_Preconsulta__c` (se crea): `Name`, `Orden__c`, `Vigente__c`, `Dispara_Ayuno__c`.
-- `Cita__c` (de f2): se agregan `Respuestas_Preconsulta__c` (Long Text) y `Estado_Preconsulta__c` (Pendiente, Respondida, Sin respuesta). Usa `Tipo__c` y el checkbox `Ayuno__c`.
+- `Cita__c` (de f2): se agregan `Respuestas_Preconsulta__c` (Long Text) y `Estado_Preconsulta__c` (Pendiente, Respondida, Sin respuesta; empieza vacío). Usa `Tipo__c` y el checkbox `Ayuno__c`.
 
 *Flows y acciones*
-- `FL_Preconsulta_Enviar`: programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía).
+- `FL_Preconsulta_Enviar`: solo toma citas con `Estado_Preconsulta__c` vacío y lo pasa a Pendiente al enviar, para no enviarla dos veces; programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía). Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
 - El agente recorre las preguntas con `Vigente__c`, guarda el texto en `Respuestas_Preconsulta__c` y marca `Estado_Preconsulta__c`.
 - Lightning page de `Cita__c`: respuestas arriba.
 
@@ -367,6 +373,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 - f3-s1 (`Tipo__c` y plantillas).
 - f2, dueño de `Cita__c`.
 - Edgar: valores de ayuno y esquema.
+- PR-B (T4.5 `Pregunta_Preconsulta__c`, T5.2 `Cita__c` con `Ayuno__c`, `Respuestas_Preconsulta__c` y `Estado_Preconsulta__c`).
 
 **Despliegue**
 - Por metadata (PR): objeto `Pregunta_Preconsulta__c`, campos de `Cita__c`, Flow, página y acción.
@@ -394,6 +401,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 - Flows: `FL_Recordatorio_Cita`, `FL_Mascota_Registrar`, `FL_Vacunas_Consultar` y `FL_Preconsulta_Enviar`.
 - Huecos calculados al momento desde `Sede__c`, reutilizando los campos y el subflow de disponibilidad de f2.
 - La próxima dosis se calcula desde el calendario de `Product2`; `Proxima_Dosis__c` queda solo como histórico.
+- `Vacuna_Aplicada__c.Vacuna__c` es obligatoria por la regla `Vacuna_obligatoria` y necesita permiso de campo explícito (PR de seguridad); en el diseño de página del frente se marca como obligatoria para que se vea el asterisco. El filtro a productos de la familia Vacuna llega en el PR de cierre.
 - Acceso a vacunas: cualquier `Contact` del hogar de la mascota, por el teléfono registrado. `Titular__c` queda solo como dato informativo.
 
 ## Posibles conflictos
