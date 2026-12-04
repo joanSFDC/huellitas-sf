@@ -162,7 +162,7 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - `Mascota__c` (se crea): `Name`, `Hogar__c` (Lookup a `Account`, obligatorio, borrado restringido), `Titular__c` (Lookup a `Contact`, informativo; la base le puso un filtro que solo admite contactos del mismo hogar, también para Flows y cargas), `Especie__c` (Perro, Gato, Otra), `Raza__c`, `Fecha_Nacimiento__c`, `Sexo__c`, `Estado__c` (empieza en Activa).
 
 *Flows y acciones*
-- `FL_FL_Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, exige el nombre completo y crea el `Account` Hogar, el `Contact` (con ese nombre) y la mascota; si existe, la crea en su hogar sin pedir el nombre. Mismo nombre y especie en el hogar: avisa y no duplica.
+- `FL_Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, exige el nombre completo y crea el `Account` Hogar, el `Contact` (con ese nombre) y la mascota; si existe, la crea en su hogar sin pedir el nombre. Mismo nombre y especie en el hogar: avisa y no duplica.
 - Acción: Registrar mascota.
 
 *Canal:* WhatsApp.
@@ -188,7 +188,7 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - Cada `Contact` debe tener su `Individual` para Data 360 y el consentimiento: falta decidir si este Flow lo crea y si pide el aviso de datos.
 - PR-A (T3.1 `Account`, T3.2 `Contact` con `IndividualId`, T3.3 roles de `AccountContactRelation`) y PR-B (T4.1 `Mascota__c`).
 - T0.4 (cerrada): `Sexo__c` (Macho, Hembra, Desconocido) y `Estado__c` (Activa, Inactiva) quedaron así en la base; f3 no usa Fallecida ni Transferida.
-- `FL_FL_Mascota_Registrar` debe dejar `Titular__c` vacío o con un contacto del mismo hogar; si la mascota cambia de hogar, se cambia o vacía el titular en el mismo guardado.
+- `FL_Mascota_Registrar` debe dejar `Titular__c` vacío o con un contacto del mismo hogar; si la mascota cambia de hogar, se cambia o vacía el titular en el mismo guardado.
 
 **Despliegue**
 - Por metadata (PR): objeto `Mascota__c`, campos, Flow, permission set y acción.
@@ -404,7 +404,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 
 - Objetos que creamos: `Mascota__c`, `Vacuna_Aplicada__c` y `Pregunta_Preconsulta__c`.
 - Campos que agregamos al modelo oficial: en `Product2`, `Especie__c`, `Edad_Primera_Dosis_Semanas__c` y `Refuerzo_Cada_Meses__c`; en `Cita__c`, `Respuestas_Preconsulta__c` y `Estado_Preconsulta__c`.
-- Flows: `FL_Recordatorio_Cita`, `FL_FL_Mascota_Registrar`, `FL_Vacunas_Consultar` y `FL_Preconsulta_Enviar`.
+- Flows: `FL_Recordatorio_Cita`, `FL_Mascota_Registrar`, `FL_Vacunas_Consultar` y `FL_Preconsulta_Enviar`.
 - Huecos calculados al momento desde `Sede__c`, reutilizando los campos y el subflow de disponibilidad de f2.
 - La próxima dosis se calcula desde el calendario de `Product2`; `Proxima_Dosis__c` queda solo como histórico.
 - `Vacuna_Aplicada__c.Vacuna__c` es obligatoria por la regla `Vacuna_obligatoria` y necesita permiso de campo explícito (PR de seguridad); en el diseño de página del frente se marca como obligatoria para que se vea el asterisco. El filtro a productos de la familia Vacuna llega en el PR de cierre.
