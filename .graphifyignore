@@ -1,0 +1,50 @@
+# Salesforce Metadata Build & Cache
+.sfdx/
+.sf/
+*.zip
+**/sfdx-project.json
+force-app/
+
+# Node Dependencies & Package Managers
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+dist/
+build/
+.next/
+
+# Environment & Secrets
+.env
+.env.*
+*.secret
+.env.local
+credentials.json
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.log
+
+# Test Coverage & Reports
+coverage/
+.nyc_output/
+test-results/
+
+# OS & Temp
+__pycache__/
+*.pyc
+.cache/
+tmp/
+temp/
+
+# Git-specific
+.git/
+.gitignore
+
+# Graphify self-reference
+graphify-out/
