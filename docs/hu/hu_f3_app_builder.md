@@ -254,6 +254,9 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 
 *Flows y acciones*
 - `FL_Vacunas_Consultar`: cruza el número del `MessagingEndUser` / `MessagingSession`, normalizado a +57, con los `Contact` del hogar. Devuelve las aplicadas y calcula las pendientes.
+- Entradas: `telefono_whatsapp` y `nombre_mascota` (solo si el hogar tiene varias). Salidas: `resultado`, `mensaje`, `mascota_id`, `aplicadas_texto` y `pendientes_texto`.
+- Valores de `resultado`: `OK`, `DATOS_INVALIDOS` (celular sin +57 y diez dígitos), `NO_ENCONTRADO` (ninguna persona con ese celular), `CELULAR_AMBIGUO` (el celular está en más de un perfil: no responde), `SIN_MASCOTAS`, `PREGUNTAR_MASCOTA` (devuelve los nombres para preguntar cuál) y `MASCOTA_NO_ENCONTRADA`.
+- Solo considera mascotas con `Estado__c` = Activa y las vacunas del calendario con la misma especie de la mascota.
 - Acción: Consultar vacunas.
 
 *Canal:* WhatsApp, sin formulario.
@@ -263,6 +266,9 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 - Pendiente sin aplicación: `Fecha_Nacimiento__c` + `Edad_Primera_Dosis_Semanas__c`.
 - Refuerzo: última `Fecha_Aplicacion__c` + `Refuerzo_Cada_Meses__c`.
 - Natalia edita especie, primera dosis y refuerzo en el producto.
+- La próxima dosis se calcula al consultar, no se lee de `Proxima_Dosis__c`. Cada línea indica "(pendiente)" o "(vencido)" cuando la fecha ya pasó.
+- Pendiente de validar con Edgar: el calendario real de vacunas. En `sdo-f3` hay dos productos de ejemplo (Vacuna A para perro y Vacuna B para gato: primera dosis a las 8 semanas, refuerzo cada 12 meses) solo para probar.
+- Pendiente: la respuesta todavía no incluye la sede de cada aplicación.
 - Varias mascotas: el agente pregunta cuál.
 - Si el número corresponde a más de un perfil, el agente pide otro dato y no responde.
 
