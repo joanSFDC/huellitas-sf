@@ -23,7 +23,8 @@ Los 5 Flows sí se despliegan por metadata, pero deben llegar inactivos (`<statu
 - Se ejecuta después de RB-base-03 (las sedes y su campo `Cola__c`).
 - El PR `[f2-s1] Pedir una cita` está fusionado y desplegado en la Org Core. Llegan: los 5 Flows (inactivos), `Tipo_Cita__mdt` con su campo `Duracion_Minutos__c` y el registro `Tipo_Cita.VACUNA` (30 minutos). El registro `VACUNA` sí viaja por metadata (`customMetadata/Tipo_Cita.VACUNA.md-meta.xml`).
 - Existen las colas de las sedes (por ejemplo `Cola_Chia`) y cada sede tiene su nombre en `Sede__c.Cola__c`. Las colas llegan por el PR de seguridad.
-- El usuario con el que corren los Flows (el del agente) puede leer `Account`, `Contact`, `Mascota__c` y `Sede__c`, y leer y crear `Cita__c`. Sin eso, los Flows fallan en `Buscar_contacto`. El conjunto de permisos `Huellitas_Agente` del PR de seguridad da estos permisos de objeto. Además, `Cita_Agendar` escribe los campos `Contacto__c` y `Tipo__c` de la cita, y ese conjunto hoy los da solo como lectura. [POR DEFINIR: confirmar con Juan Rozo y Juan Diego (PR de seguridad) que se les da edición, antes de activar los Flows.]
+- El usuario con el que corren los Flows (el del agente) puede leer `Account`, `Contact`, `Mascota__c` y `Sede__c`, y leer y crear `Cita__c`. Sin eso, los Flows fallan en `Buscar_contacto`. El conjunto de permisos `Huellitas_Agente` del PR de seguridad da estos permisos de objeto. Además, `Cita_Agendar` escribe los campos `Contacto__c` y `Tipo__c` de la cita, así que ese conjunto debe dar edición sobre ellos. Sin eso el Flow no puede crear la cita (probado en `sdo-f2`). Ese cambio viaja en un PR aparte (rama `fix/permission-set/f2-agente-crear-cita`) y debe estar fusionado y desplegado en la Org Core antes de activar los Flows.
+- Quien ejecuta confirma que `Huellitas_Agente` está asignado al usuario del agente. Hoy no se puede asignar a un usuario con licencia Einstein Agent, porque esa licencia rechaza `ContactPointTypeConsent` e `Individual`. Ese punto lo resuelve F1 y es un prerrequisito para que el agente use los Flows.
 
 Supuestos de diseño que los Flows no cambian solos:
 - Hora de Colombia (UTC-5, sin horario de verano). No manejan festivos.
@@ -53,7 +54,7 @@ La HU habla de "4 Flows" (los que usa el agente). Son 5 porque `Cita_HorariosDel
 
 1. Setup > Quick Find "Flows" > Flows.
 2. Para cada Flow de la tabla, en el orden indicado: abrir el Flow, elegir su versión más reciente y hacer clic en "Activate".
-3. Confirmar que en la lista cada Flow tiene la casilla "Active" marcada.
+3. Confirmar que en la lista cada Flow aparece con estado "Active". Antes de activarlos aparecen como "Inactive": es como Salesforce muestra el estado `Draft` del XML.
 
 ## Resultado esperado y evidencia
 
@@ -67,7 +68,7 @@ Joan o Duván, con el usuario administrador:
 sf data query --use-tooling-api --query "SELECT Definition.DeveloperName, VersionNumber, Status FROM Flow WHERE Definition.DeveloperName IN ('Cita_HorariosDelDia','Cita_AsignarColaSede','Cita_ConsultarHorariosLibres','Mascota_ListarPorContacto','Cita_Agendar') ORDER BY Definition.DeveloperName, VersionNumber" --target-org <alias-org-core>
 ```
 
-Cada uno de los 5 Flows debe tener una versión con `Status` = `Active`.
+Cada uno de los 5 Flows debe tener una versión con `Status` = `Active`. Las demás versiones de un Flow pueden salir como `Obsolete` o `Draft`: es normal y no cuenta.
 
 ## Cómo se deshace
 
