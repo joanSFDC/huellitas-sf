@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingCriteriaRules>
+        <fullName>Sede_BOG</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>La administradora de la sede Chapinero edita su propia sede.</description>
+        <label>Sede Chapinero</label>
+        <sharedTo>
+            <role>Administradora_Bogota</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>Codigo__c</field>
+            <operation>equals</operation>
+            <value>BOG</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Sede_CHI</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>La administradora de la sede Chía edita su propia sede.</description>
+        <label>Sede Chía</label>
+        <sharedTo>
+            <role>Administradora_Chia</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>Codigo__c</field>
+            <operation>equals</operation>
+            <value>CHI</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Sede_MED</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>La administradora de la sede Laureles edita su propia sede.</description>
+        <label>Sede Laureles</label>
+        <sharedTo>
+            <role>Administradora_Medellin</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>Codigo__c</field>
+            <operation>equals</operation>
+            <value>MED</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Sede_ENV</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>La administradora de la sede Envigado edita su propia sede.</description>
+        <label>Sede Envigado</label>
+        <sharedTo>
+            <role>Administradora_Envigado</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>Codigo__c</field>
+            <operation>equals</operation>
+            <value>ENV</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Sede_CAL</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>La administradora de la sede San Fernando edita su propia sede.</description>
+        <label>Sede San Fernando</label>
+        <sharedTo>
+            <role>Administradora_Cali</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>Codigo__c</field>
+            <operation>equals</operation>
+            <value>CAL</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Sede_BUC</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>La administradora de la sede Cabecera edita su propia sede.</description>
+        <label>Sede Cabecera</label>
+        <sharedTo>
+            <role>Administradora_Bucaramanga</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>Codigo__c</field>
+            <operation>equals</operation>
+            <value>BUC</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+</SharingRules>

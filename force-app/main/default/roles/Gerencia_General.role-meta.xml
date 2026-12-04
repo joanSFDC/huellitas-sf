@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Role xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseAccessLevel>None</caseAccessLevel>
+    <contactAccessLevel>None</contactAccessLevel>
+    <description>Gerente general: ve los registros de todas las sedes.</description>
+    <name>Gerencia general</name>
+    <opportunityAccessLevel>None</opportunityAccessLevel>
+</Role>

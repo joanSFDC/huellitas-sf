@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingOwnerRules>
+        <fullName>Casos_Bogota</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Casos de la cola de Bogotá visibles para su administradora.</description>
+        <label>Casos Bogotá</label>
+        <sharedFrom>
+            <queue>Cola_Bogota</queue>
+        </sharedFrom>
+        <sharedTo>
+            <role>Administradora_Bogota</role>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Casos_Chia</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Casos de la cola de Chía visibles para su administradora.</description>
+        <label>Casos Chía</label>
+        <sharedFrom>
+            <queue>Cola_Chia</queue>
+        </sharedFrom>
+        <sharedTo>
+            <role>Administradora_Chia</role>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Casos_Medellin</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Casos de la cola de Medellín visibles para su administradora.</description>
+        <label>Casos Medellín</label>
+        <sharedFrom>
+            <queue>Cola_Medellin</queue>
+        </sharedFrom>
+        <sharedTo>
+            <role>Administradora_Medellin</role>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Casos_Envigado</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Casos de la cola de Envigado visibles para su administradora.</description>
+        <label>Casos Envigado</label>
+        <sharedFrom>
+            <queue>Cola_Envigado</queue>
+        </sharedFrom>
+        <sharedTo>
+            <role>Administradora_Envigado</role>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Casos_Cali</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Casos de la cola de Cali visibles para su administradora.</description>
+        <label>Casos Cali</label>
+        <sharedFrom>
+            <queue>Cola_Cali</queue>
+        </sharedFrom>
+        <sharedTo>
+            <role>Administradora_Cali</role>
+        </sharedTo>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Casos_Bucaramanga</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Casos de la cola de Bucaramanga visibles para su administradora.</description>
+        <label>Casos Bucaramanga</label>
+        <sharedFrom>
+            <queue>Cola_Bucaramanga</queue>
+        </sharedFrom>
+        <sharedTo>
+            <role>Administradora_Bucaramanga</role>
+        </sharedTo>
+    </sharingOwnerRules>
+</SharingRules>

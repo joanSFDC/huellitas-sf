@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Queue xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesSendEmailToMembers>false</doesSendEmailToMembers>
+    <name>Cola Bucaramanga (Cabecera)</name>
+    <queueMembers>
+        <publicGroups>
+            <publicGroup>Grupo_Sede_Bucaramanga</publicGroup>
+        </publicGroups>
+    </queueMembers>
+    <queueSobject>
+        <sobjectType>Case</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>Cita__c</sobjectType>
+    </queueSobject>
+</Queue>
