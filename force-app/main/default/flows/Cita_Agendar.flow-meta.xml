@@ -3,6 +3,22 @@
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
+        <name>Asignar_id_nombre</name>
+        <label>Asignar id nombre</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>mascotaId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>idNombre</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Buscar_mascota</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Error_cola</name>
         <label>Error cola</label>
         <locationX>0</locationX>
@@ -48,6 +64,38 @@
         </assignmentItems>
         <connector>
             <targetReference>END_ELEMENT_4</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Error_mascota_duplicada</name>
+        <label>Error mascota duplicada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Hay más de una mascota con ese nombre; dime otro dato para distinguirla.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_10</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Error_mascota_no_encontrada</name>
+        <label>Error mascota no encontrada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No encontré a esa mascota en tu hogar.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_9</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -175,6 +223,29 @@
         </connector>
     </assignments>
     <assignments>
+        <name>Sumar_nombre</name>
+        <label>Sumar nombre</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cantidadNombre</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>idNombre</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Contar_mascotas_nombre.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Contar_mascotas_nombre</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Sumar_ocupadas</name>
         <label>Sumar ocupadas</label>
         <locationX>0</locationX>
@@ -220,6 +291,46 @@
                 <targetReference>Crear_cita</targetReference>
             </connector>
             <label>Ok</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Cuantas_nombre</name>
+        <label>Cuantas nombre</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_mascota_no_encontrada</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Ninguna</defaultConnectorLabel>
+        <rules>
+            <name>Una</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>cantidadNombre</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <numberValue>1.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_id_nombre</targetReference>
+            </connector>
+            <label>Una</label>
+        </rules>
+        <rules>
+            <name>Varias</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>cantidadNombre</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>1.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Error_mascota_duplicada</targetReference>
+            </connector>
+            <label>Varias</label>
         </rules>
     </decisions>
     <decisions>
@@ -363,14 +474,58 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Buscar_mascota</targetReference>
+                <targetReference>Buscar_contacto</targetReference>
             </connector>
             <label>Si existe tipo</label>
         </rules>
     </decisions>
-    <description>Crea una cita de vacunación en estado Programada. Valida que la mascota sea del hogar de la persona, que la hora no haya pasado y que la franja siga con cupo. Asigna la cola de la sede como dueña y devuelve el número de cita y el mensaje de confirmación. Entradas: código de sede, mascota, contacto, fecha, hora (HH:mm) y tipo de cita opcional. Lo usa el agente en f2-s1.</description>
+    <decisions>
+        <name>Usar_nombre</name>
+        <label>Usar nombre</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Buscar_mascota</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Por id</defaultConnectorLabel>
+        <rules>
+            <name>Por_nombre</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>mascotaId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>mascotaNombre</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Buscar_contacto.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_mascotas_nombre</targetReference>
+            </connector>
+            <label>Por nombre</label>
+        </rules>
+    </decisions>
+    <description>Crea una cita de vacunación en estado Programada. Valida que la mascota sea del hogar de la persona, que la hora no haya pasado y que la franja siga con cupo. Asigna la cola de la sede como dueña y devuelve el número de cita y el mensaje de confirmación. Entradas: código de sede, mascota (por Id o por nombre con mascotaNombre, si no se tiene el Id), contacto, fecha, hora (HH:mm) y tipo de cita opcional. Si hay dos mascotas activas con el mismo nombre en el hogar, no crea la cita. Lo usa el agente en f2-s1.</description>
     <ends>
         <name>END_ELEMENT_1</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <ends>
+        <name>END_ELEMENT_10</name>
         <locationX>0</locationX>
         <locationY>0</locationY>
     </ends>
@@ -406,6 +561,11 @@
     </ends>
     <ends>
         <name>END_ELEMENT_8</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <ends>
+        <name>END_ELEMENT_9</name>
         <locationX>0</locationX>
         <locationY>0</locationY>
     </ends>
@@ -465,6 +625,20 @@
         </nextValueConnector>
         <noMoreValuesConnector>
             <targetReference>Hay_cupo</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <name>Contar_mascotas_nombre</name>
+        <label>Contar mascotas nombre</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Buscar_mascotas_nombre</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Sumar_nombre</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Cuantas_nombre</targetReference>
         </noMoreValuesConnector>
     </loops>
     <processMetadataValues>
@@ -605,7 +779,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Datos_validos</targetReference>
+            <targetReference>Usar_nombre</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -628,7 +802,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Buscar_contacto</targetReference>
+            <targetReference>Datos_validos</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -644,6 +818,43 @@
         <queriedFields>Name</queriedFields>
         <queriedFields>Hogar__c</queriedFields>
         <queriedFields>Estado__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Buscar_mascotas_nombre</name>
+        <label>Buscar mascotas nombre</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Contar_mascotas_nombre</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Hogar__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_contacto.AccountId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Estado__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Activa</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>mascotaNombre</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Mascota__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -756,6 +967,17 @@
         </outputAssignments>
     </subflows>
     <variables>
+        <name>cantidadNombre</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
         <description>Id de Salesforce de la cita creada. Dato técnico, no se le dice a la clienta. Vacío si no se creó.</description>
         <name>citaId</name>
         <dataType>String</dataType>
@@ -823,8 +1045,23 @@
         <isOutput>true</isOutput>
     </variables>
     <variables>
-        <description>Id de Salesforce de la mascota (no su nombre). Debe ser una mascota activa del hogar del contacto.</description>
+        <name>idNombre</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id de Salesforce de la mascota (no su nombre). Opcional si se envía mascotaNombre. Debe ser una mascota activa del hogar del contacto.</description>
         <name>mascotaId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Opcional. Nombre de la mascota, tal como lo devuelve Mascota_ListarPorContacto. Se usa solo cuando no se tiene el Id (mascotaId): debe coincidir exacto con una mascota activa del hogar, sin importar mayúsculas.</description>
+        <name>mascotaNombre</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
@@ -839,7 +1076,7 @@
         <isOutput>true</isOutput>
     </variables>
     <variables>
-        <description>Por qué no se creó: la franja ya no tiene cupo, la hora ya pasó, la mascota no es del hogar o no está activa, o no se encontró la sede. Vacío si se creó.</description>
+        <description>Por qué no se creó: la franja ya no tiene cupo, la hora ya pasó, la mascota no es del hogar o no está activa, no se encontró a la mascota por su nombre o hay dos con el mismo nombre, o no se encontró la sede. Vacío si se creó.</description>
         <name>mensajeError</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
