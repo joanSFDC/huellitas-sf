@@ -144,14 +144,14 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - Todo dato es ficticio: no se migran las 9.800 mascotas.
 
 **Preguntas abiertas**
-- ¿Y si quien escribe aún no es cliente? Supuesto: se registra la persona con su celular y luego la mascota.
+- ¿Y si quien escribe aún no es cliente? Se registra la persona con su celular, su nombre completo y luego la mascota. Si el celular ya existe, no se vuelve a pedir el nombre (decisión del 4 dic: el celular identifica a la persona; el nombre solo hace falta cuando se crea).
 - ¿Se pide la sede? Supuesto: no.
 - ¿Raza desconocida? Supuesto: un valor como Mestizo es válido.
 - ¿Se registran las otras personas del hogar aquí? Supuesto: no.
 
 **Criterios de aceptación**
 - **CA1 (Registro único):** Dado que la dueña escribe por WhatsApp, cuando ingresa especie, raza y fecha de nacimiento, el sistema crea un solo registro en `Mascota__c`, validando que no exista otra con el mismo nombre y especie en ese hogar.
-- **CA2 (Creación completa del cliente):** Dado que el número de WhatsApp no existe en la base, cuando la persona escribe para registrar la mascota, el sistema crea primero su `Account` (tipo Hogar), luego su `Contact` con el celular asociado, y finalmente vincula la mascota a ambos.
+- **CA2 (Creación completa del cliente):** Dado que el número de WhatsApp no existe en la base, cuando la persona escribe para registrar la mascota, el sistema crea primero su `Account` (tipo Hogar), luego su `Contact` con el celular y el nombre completo de la persona, y finalmente vincula la mascota a ambos. Si el número ya existe, no pide el nombre.
 
 ### HU técnica
 
@@ -162,7 +162,7 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - `Mascota__c` (se crea): `Name`, `Hogar__c` (Lookup a `Account`, obligatorio, borrado restringido), `Titular__c` (Lookup a `Contact`, informativo; la base le puso un filtro que solo admite contactos del mismo hogar, también para Flows y cargas), `Especie__c` (Perro, Gato, Otra), `Raza__c`, `Fecha_Nacimiento__c`, `Sexo__c`, `Estado__c` (empieza en Activa).
 
 *Flows y acciones*
-- `FL_Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, crea el `Account` Hogar, el `Contact` y la mascota; si existe, la crea en su hogar. Mismo nombre y especie en el hogar: avisa y no duplica.
+- `FL_Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, exige el nombre completo y crea el `Account` Hogar, el `Contact` (con ese nombre) y la mascota; si existe, la crea en su hogar sin pedir el nombre. Mismo nombre y especie en el hogar: avisa y no duplica.
 - Acción: Registrar mascota.
 
 *Canal:* WhatsApp.
@@ -254,6 +254,9 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 
 *Flows y acciones*
 - `FL_Vacunas_Consultar`: cruza el número del `MessagingEndUser` / `MessagingSession`, normalizado a +57, con los `Contact` del hogar. Devuelve las aplicadas y calcula las pendientes.
+- Entradas: `telefono_whatsapp` y `nombre_mascota` (solo si el hogar tiene varias). Salidas: `resultado`, `mensaje`, `mascota_id`, `aplicadas_texto` y `pendientes_texto`.
+- Valores de `resultado`: `OK`, `DATOS_INVALIDOS` (celular sin +57 y diez dígitos), `NO_ENCONTRADO` (ninguna persona con ese celular), `CELULAR_AMBIGUO` (el celular está en más de un perfil: no responde), `SIN_MASCOTAS`, `PREGUNTAR_MASCOTA` (devuelve los nombres para preguntar cuál) y `MASCOTA_NO_ENCONTRADA`.
+- Solo considera mascotas con `Estado__c` = Activa y las vacunas del calendario con la misma especie de la mascota.
 - Acción: Consultar vacunas.
 
 *Canal:* WhatsApp, sin formulario.
@@ -263,6 +266,9 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 - Pendiente sin aplicación: `Fecha_Nacimiento__c` + `Edad_Primera_Dosis_Semanas__c`.
 - Refuerzo: última `Fecha_Aplicacion__c` + `Refuerzo_Cada_Meses__c`.
 - Natalia edita especie, primera dosis y refuerzo en el producto.
+- La próxima dosis se calcula al consultar, no se lee de `Proxima_Dosis__c`. Cada línea indica "(pendiente)" o "(vencido)" cuando la fecha ya pasó.
+- Pendiente de validar con Edgar: el calendario real de vacunas. En `sdo-f3` hay dos productos de ejemplo (Vacuna A para perro y Vacuna B para gato: primera dosis a las 8 semanas, refuerzo cada 12 meses) solo para probar.
+- Pendiente: la respuesta todavía no incluye la sede de cada aplicación.
 - Varias mascotas: el agente pregunta cuál.
 - Si el número corresponde a más de un perfil, el agente pide otro dato y no responde.
 

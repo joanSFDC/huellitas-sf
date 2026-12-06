@@ -42,3 +42,9 @@ sfca_results.json
 server.key
 server.csr
 *.pem
+
+# Graphify
+graphify-out/
+
+# VSCode
+.vscode/
