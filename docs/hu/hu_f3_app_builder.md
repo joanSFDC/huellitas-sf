@@ -93,7 +93,7 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 **Dependencias**
 - f2 (dueño de `Cita__c`, del subflow de disponibilidad y de `Cita_Mover`).
 - Plantilla `recordatorio_cita` aprobada por Meta (s1-plantillas).
-- Enrutamiento por el Agente de Entrada (Opción B, Omni-Channel) con f1.
+- Enrutamiento por el agente global con un subagente por frente (ADR-025, Opción A), con f1. Omni-Channel queda solo para conectar el agente a WhatsApp y al chat web.
 - f4-s4: el propósito Servicio Clínico en `DataUsePurpose`.
 - PR-B de la base (T5.2 `Cita__c` con `Veterinario__c`, T6.5 `MessagingSession.Sede_Destino__c`): el Flow se prueba cuando PR-B esté desplegado.
 - PR-0 (T2.4): Messaging activo en la Org Core, que Edgar activa con el runbook antes de abrir PR-A.
@@ -397,7 +397,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 - `Cita__c` reemplaza a Field Service y a Salesforce Scheduler. `Vacuna_Aplicada__c` es Master-Detail de `Mascota__c`, con Lookup a `Product2` (familia Vacuna) y a `Sede__c` (ADR-005, ADR-011).
 - La sede es `Sede__c` (el modelo oficial no usa `Location`). Los huecos libres salen de `Hora_Apertura__c`, `Hora_Cierre__c`, `Dias_Abiertos__c` y `Capacidad_Simultanea__c` (ADR-005, ADR-010).
 - `Pregunta_Preconsulta__c` es el catálogo de preconsulta. Las respuestas van en `Cita__c.Respuestas_Preconsulta__c` (ADR-005).
-- WhatsApp usa `MessagingEndUser` y `MessagingSession`. El enrutamiento lo hace el Agente de Entrada (Opción B) (ADR-013, ADR-025).
+- WhatsApp usa `MessagingEndUser` y `MessagingSession`. Un agente global con un subagente por frente atiende el canal (ADR-013, ADR-025, Opción A).
 - El opt-out de promociones usa `Individual`, `DataUsePurpose` y `ContactPointTypeConsent`; no apaga el recordatorio ni la preconsulta (ADR-009, ADR-044).
 
 ## Implementaciones nuevas propuestas
@@ -442,5 +442,5 @@ Su objetivo es dejar la SDO lista y los permisos de Meta en trámite para no ten
 ### Pipeline: tareas frente 3 (Operación Clínica - Juan Diego y equipo)
 
 - **Construcción del modelo y seguridad:** Juan Diego debe iniciar la creación de los objetos personalizados `Mascota__c`, `Vacuna_Aplicada__c` y `Cita__c` en su SDO. Debe configurar los niveles de acceso (OWD) para que el veterinario (Sebastián) pueda leer el historial clínico multisede sin restricciones.
-- **Agente de Entrada (enrutamiento A2A):** Al haberse decidido la Opción B, Juan Diego debe coordinarse con Juan Enrique (F1) para construir el esqueleto de este Agente de Entrada en una de sus SDOs. Este agente inicial recibirá la intención y usará Omni-Channel para derivarla a los agentes especializados de cada frente.
+- **Agente global (ADR-025, Opción A):** un solo agente con un subagente por frente atiende WhatsApp y el chat. Los subagentes llevan el prefijo del frente: para f3 se proponen `F3_Mascotas` (registrar mascota) y `F3_Vacunas` (consultar vacunas), por confirmar con f1 y f2. Juan Diego debe coordinarse con Juan Enrique (F1) para armar el esqueleto del agente global en una de sus SDOs.
 - **Validación de conexión:** Abrir un primer PR de prueba hacia el pipeline para asegurar que la integración de su SDO funciona correctamente.
