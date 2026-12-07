@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Deja el mensaje de error cuando el nombre del día no se reconoce. La fecha queda vacía.</description>
+        <name>Asignar_error_dia</name>
+        <label>Asignar error de día</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fMensajeError</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Calcula la fecha como el primer día con el nombre pedido, a partir de mañana.</description>
+        <name>Asignar_por_dia</name>
+        <label>Asignar por día de la semana</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>fecha</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fFechaPorDia</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Asignar_textos</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Calcula la fecha como hoy más los días pedidos (0 si no se pidió ninguno).</description>
+        <name>Asignar_por_suma</name>
+        <label>Asignar por suma de días</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>fecha</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fFechaPorSuma</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Asignar_textos</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Escribe la fecha en formato dd/mm/aaaa y el nombre del día en español.</description>
+        <name>Asignar_textos</name>
+        <label>Asignar textos de la fecha</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>fechaTexto</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fFechaTexto</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>diaSemana</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fNombreDia</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Revisa que el nombre del día sea uno de los siete días de la semana.</description>
+        <name>Dia_reconocido</name>
+        <label>¿El día se reconoce?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_error_dia</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No se reconoce</defaultConnectorLabel>
+        <rules>
+            <name>Si_se_reconoce</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fIndiceBuscado</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_por_dia</targetReference>
+            </connector>
+            <label>Se reconoce</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Si llegó un día de la semana, lo busca; si no, suma los días pedidos a hoy.</description>
+        <name>Pidio_dia</name>
+        <label>¿Pidió un día de la semana?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_por_suma</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No pidió día</defaultConnectorLabel>
+        <rules>
+            <name>Si_pidio_dia</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fPidioDia</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Dia_reconocido</targetReference>
+            </connector>
+            <label>Pidió día</label>
+        </rules>
+    </decisions>
+    <description>Devuelve una fecha calculada con la zona horaria del usuario que ejecuta el Flow (America/Bogota para el agente). Sin entradas devuelve hoy. Con diasASumar devuelve hoy más esos días. Con diaSemanaBuscado devuelve el primer día con ese nombre a partir de mañana (si hoy es domingo y piden domingo, el domingo siguiente). Si llegan las dos entradas, manda diaSemanaBuscado. Sirve para que el agente no calcule hoy, mañana o el lunes con la fecha en UTC. No lee ni escribe registros.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Cuántos días faltan para el día pedido, de 1 a 7, contando desde mañana.</description>
+        <name>fDiasHastaDia</name>
+        <dataType>Number</dataType>
+        <expression>MOD({!fIndiceBuscado} - {!fIndiceHoy} + 6, 7) + 1</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Fecha del primer día con el nombre pedido, a partir de mañana.</description>
+        <name>fFechaPorDia</name>
+        <dataType>Date</dataType>
+        <expression>{!$Flow.CurrentDate} + {!fDiasHastaDia}</expression>
+    </formulas>
+    <formulas>
+        <description>Fecha de hoy más los días pedidos (0 si no llegó el número).</description>
+        <name>fFechaPorSuma</name>
+        <dataType>Date</dataType>
+        <expression>{!$Flow.CurrentDate} + IF(ISNULL({!diasASumar}), 0, {!diasASumar})</expression>
+    </formulas>
+    <formulas>
+        <description>Fecha calculada escrita como dd/mm/aaaa.</description>
+        <name>fFechaTexto</name>
+        <dataType>String</dataType>
+        <expression>LPAD(TEXT(DAY({!fecha})), 2, &quot;0&quot;) &amp; &quot;/&quot; &amp; LPAD(TEXT(MONTH({!fecha})), 2, &quot;0&quot;) &amp; &quot;/&quot; &amp; TEXT(YEAR({!fecha}))</expression>
+    </formulas>
+    <formulas>
+        <description>Número del día pedido: 0 domingo, 1 lunes, 2 martes, 3 miércoles, 4 jueves, 5 viernes, 6 sábado. -1 si no se reconoce.</description>
+        <name>fIndiceBuscado</name>
+        <dataType>Number</dataType>
+        <expression>CASE({!fTextoDia}, &quot;domingo&quot;, 0, &quot;lunes&quot;, 1, &quot;martes&quot;, 2, &quot;miercoles&quot;, 3, &quot;jueves&quot;, 4, &quot;viernes&quot;, 5, &quot;sabado&quot;, 6, -1)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Número del día de la semana de hoy: 0 domingo a 6 sábado (el 7 de enero de 1900 fue domingo).</description>
+        <name>fIndiceHoy</name>
+        <dataType>Number</dataType>
+        <expression>MOD({!$Flow.CurrentDate} - DATE(1900, 1, 7), 7)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Mensaje cuando el nombre del día no es uno de los siete días de la semana.</description>
+        <name>fMensajeError</name>
+        <dataType>String</dataType>
+        <expression>&quot;No reconozco ese día de la semana. Usa lunes, martes, miércoles, jueves, viernes, sábado o domingo.&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Nombre en español del día de la semana de la fecha calculada.</description>
+        <name>fNombreDia</name>
+        <dataType>String</dataType>
+        <expression>CASE(MOD({!fecha} - DATE(1900, 1, 7), 7), 0, &quot;domingo&quot;, 1, &quot;lunes&quot;, 2, &quot;martes&quot;, 3, &quot;miércoles&quot;, 4, &quot;jueves&quot;, 5, &quot;viernes&quot;, 6, &quot;sábado&quot;, &quot;&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>Verdadero si llegó un día de la semana con texto (un texto vacío o solo espacios cuenta como que no lo pidió).</description>
+        <name>fPidioDia</name>
+        <dataType>Boolean</dataType>
+        <expression>LEN(TRIM({!diaSemanaBuscado})) &gt; 0</expression>
+    </formulas>
+    <formulas>
+        <description>Texto del día pedido en minúscula, sin espacios sobrantes y sin tildes.</description>
+        <name>fTextoDia</name>
+        <dataType>String</dataType>
+        <expression>SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(LOWER(TRIM({!diaSemanaBuscado})), &quot;á&quot;, &quot;a&quot;), &quot;é&quot;, &quot;e&quot;), &quot;í&quot;, &quot;i&quot;), &quot;ó&quot;, &quot;o&quot;), &quot;ú&quot;, &quot;u&quot;)</expression>
+    </formulas>
+    <interviewLabel>Fecha obtener hoy {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Fecha_ObtenerHoy</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Pidio_dia</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <description>Cuántos días sumar a hoy. Opcional, por defecto 0 (hoy). Por ejemplo 1 para mañana. Se ignora si se pide un día de la semana.</description>
+        <name>diasASumar</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Nombre en español del día de la semana de la fecha calculada, en minúscula (lunes, martes, miércoles, jueves, viernes, sábado o domingo). Vacío si hubo error.</description>
+        <name>diaSemana</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Día de la semana que pide la clienta, por ejemplo lunes o sábado (con o sin tilde). Opcional. Devuelve el primer día con ese nombre a partir de mañana.</description>
+        <name>diaSemanaBuscado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Fecha calculada (aaaa-mm-dd), en la zona horaria del usuario que ejecuta el Flow. Vacía si hubo error.</description>
+        <name>fecha</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Fecha calculada escrita como dd/mm/aaaa, lista para decírsela a la clienta. Vacía si hubo error.</description>
+        <name>fechaTexto</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Problema encontrado: el día de la semana pedido no se reconoce. Vacío si todo salió bien.</description>
+        <name>mensajeError</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>
