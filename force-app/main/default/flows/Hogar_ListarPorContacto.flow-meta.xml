@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>No llegó el Id del contacto.</description>
+        <name>Error_sin_contacto</name>
+        <label>Error sin contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cantidad</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No llegó el contacto.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El contacto no tiene ningún hogar activo (o no existe).</description>
+        <name>Error_sin_hogar</name>
+        <label>Error sin hogar</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cantidad</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No encontré un hogar para este contacto.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Ruta de fallo de las consultas: mensaje propio, sin cambiar nada.</description>
+        <name>Fallo_consulta</name>
+        <label>Fallo consulta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cantidad</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No pude buscar los hogares por un problema técnico. Intenta de nuevo en un momento.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Agrega el Id de la cuenta a la lista que filtra los hogares.</description>
+        <name>Sumar_cuenta</name>
+        <label>Sumar cuenta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>idsCuentas</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Reunir_cuentas.AccountId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Reunir_cuentas</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Agrega el Id del hogar a la salida y suma 1.</description>
+        <name>Sumar_hogar</name>
+        <label>Sumar hogar</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>hogarIds</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Reunir_hogares.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>cantidad</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Reunir_hogares</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <description>Revisa que llegue el Id del contacto.</description>
+        <name>Contacto_indicado</name>
+        <label>Contacto indicado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_contacto</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin contacto</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contactoId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_tipo_hogar</targetReference>
+            </connector>
+            <label>Si hay contacto</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que haya salido algún hogar de la búsqueda de cuentas.</description>
+        <name>Hay_hogares</name>
+        <label>Hay hogares</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_hogar</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin hogares</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_hogares</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_hogares</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Reunir_hogares</targetReference>
+            </connector>
+            <label>Si hay hogares</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que el contacto tenga relaciones activas con cuentas.</description>
+        <name>Hay_relaciones</name>
+        <label>Hay relaciones</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_hogar</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin relaciones</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_relaciones</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_relaciones</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Reunir_cuentas</targetReference>
+            </connector>
+            <label>Si hay relaciones</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que exista el tipo de registro Hogar.</description>
+        <name>Hay_tipo</name>
+        <label>Hay tipo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_hogar</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin tipo</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_tipo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_tipo_hogar.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_relaciones</targetReference>
+            </connector>
+            <label>Si hay tipo</label>
+        </rules>
+    </decisions>
+    <description>Lista los hogares de un contacto: las cuentas de tipo Hogar con las que tiene una relación activa (AccountContactRelation, directa o como cuidador, pagador, etc.). Las cuentas de empresa no cuentan. Devuelve los Id de los hogares, cuántos son y un mensaje si no hay ninguno. No cambia ningún registro. Es global: lo usan todos los frentes para saber de qué hogares es una persona.</description>
+    <environments>Default</environments>
+    <interviewLabel>Hogar ListarPorContacto {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Hogar ListarPorContacto</label>
+    <loops>
+        <description>Recorre las relaciones activas y reúne los Id de las cuentas. Solo asigna.</description>
+        <name>Reunir_cuentas</name>
+        <label>Reunir cuentas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Buscar_relaciones</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Sumar_cuenta</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Buscar_hogares</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Recorre los hogares y los suma a la salida. Solo asigna.</description>
+        <name>Reunir_hogares</name>
+        <label>Reunir hogares</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Buscar_hogares</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Sumar_hogar</targetReference>
+        </nextValueConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>De las cuentas candidatas, deja solo las de tipo Hogar. Las empresas quedan fuera.</description>
+        <name>Buscar_hogares</name>
+        <label>Buscar hogares</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_hogares</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>In</operator>
+            <value>
+                <elementReference>idsCuentas</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_tipo_hogar.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Account</object>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Relaciones activas del contacto con cuentas (la directa y las de cuidador, pagador, etc.).</description>
+        <name>Buscar_relaciones</name>
+        <label>Buscar relaciones</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_relaciones</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>ContactId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>AccountContactRelation</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Busca el tipo de registro Hogar de Account por su nombre de API, sin Id fijo.</description>
+        <name>Buscar_tipo_hogar</name>
+        <label>Buscar tipo hogar</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_tipo</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Account</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Hogar</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Contacto_indicado</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <description>Cuántos hogares tiene el contacto: 0 si ninguno o si hubo un error.</description>
+        <name>cantidad</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Id de Salesforce del contacto de la persona que escribe. De ahí salen sus hogares.</description>
+        <name>contactoId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id de Salesforce de cada hogar del contacto (un contacto puede tener más de uno). Dato técnico, no se le dice a la persona. Vacía si no hay hogares.</description>
+        <name>hogarIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Id de las cuentas con las que el contacto tiene una relación activa, antes de quitar las que no son hogar. Dato técnico.</description>
+        <name>idsCuentas</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Problema encontrado: no llegó el contacto, no tiene hogar o falla técnica. Vacío si se encontró al menos un hogar.</description>
+        <name>mensajeError</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>
