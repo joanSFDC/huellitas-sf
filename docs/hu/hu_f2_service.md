@@ -55,15 +55,6 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - S-1: una cita de vacunación dura 30 minutos.
 - S-2: «horario libre» es una franja de 30 minutos, dentro del horario de la sede, donde las citas programadas o confirmadas que se cruzan son menos que la capacidad de la sede. La capacidad de Chía en producción queda por confirmar; en las pruebas es 1.
 - S-3: si no hay horarios libres, se ofrece primero otro día en la misma sede. Ofrecer la sede más cercana queda fuera de esta HU.
-- S-4: no se migra el calendario de Google de Laureles; se parte de una agenda nueva.
-- S-5: Rocky ya está registrado como mascota del hogar. Si no lo está, depende de f3-s2 y esta HU no lo registra.
-- S-6: en el chat de la página la clienta se identifica con su celular. El mecanismo exacto queda por confirmar en la org.
-- S-7: «el sábado» es el primer sábado desde mañana en adelante. Confirma Juan Palma.
-- S-8: las franjas libres se calculan con el horario y la capacidad de la sede; no se crean citas en estado Libre.
-- S-9: cualquier persona activa del hogar (titular, pagador o cuidador) puede agendar para las mascotas del hogar.
-- S-10: la franja que se ofrece no se reserva; solo queda tomada cuando se crea la cita.
-- S-11: los festivos no cambian las franjas. Qué hace Huellitas en un festivo no está en la historia.
-- S-12: la cita se crea con tipo Vacuna a partir de lo que pide la clienta. No se pregunta qué vacuna: lo decide el veterinario. Las vacunas ya puestas son de f3-s3 y no intervienen.
 
 **Autor:** Juan Palma.
 
