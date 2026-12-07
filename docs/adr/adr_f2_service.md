@@ -369,7 +369,7 @@ La clienta pide una vacuna para el sábado en Chía. Dos clientas pueden ver la 
 - El agente ofrece como máximo 5 franjas de 30 minutos del día pedido, entre las 7:00 a. m. y las 6:30 p. m., ordenadas de la más temprana a la más tardía.
 - **La franja ofrecida no se reserva:** la cita se crea en Programada cuando la clienta elige, después de volver a comprobar la capacidad.
 - La cita queda con la cola de la sede como dueña (leída de `Sede__c.Cola__c`).
-- Sin cupo, se ofrece el siguiente día abierto dentro de 14 días. Un domingo se responde con el horario y el sábado anterior o el lunes siguiente.
+- Sin cupo, se ofrece el siguiente día abierto dentro de 14 días (el día pedido cuenta como el día 1). Un domingo se responde con el horario y hasta 5 franjas: hasta 3 del sábado anterior, si es hoy o más adelante, y el resto del lunes siguiente. No hay anticipación mínima. El agente consulta `Cita_ConsultarHorariosLibres` dos veces, una por día; el Flow no cambia.
 
 ### Alternativas consideradas
 

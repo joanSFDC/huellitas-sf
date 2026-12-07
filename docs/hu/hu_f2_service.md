@@ -39,7 +39,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 5. La cita queda en Programada: agendada, a la espera de que la clienta la confirme cuando le llegue el recordatorio. El estado Confirmada lo pone f3-s1, no esta HU.
 6. La recepción de Chía ve la cita en la vista «Agenda Sede Chía». Si con esa cita se llena la capacidad de la franja, la franja deja de ofrecerse a otra clienta.
 7. Si el sábado no tiene franjas libres en Chía, el agente lo dice y ofrece el siguiente día abierto con franjas libres en Chía, dentro de los próximos 14 días. Si no hay ninguno, lo dice y no ofrece nada. No crea ninguna cita hasta que la clienta elija una.
-8. Si pide un domingo, el agente le explica el horario (lunes a sábado, de 7:00 a. m. a 7:00 p. m.) y le ofrece el sábado anterior o el lunes siguiente.
+8. Si pide un domingo, el agente le explica el horario (lunes a sábado, de 7:00 a. m. a 7:00 p. m.) y le ofrece como máximo 5 franjas libres de 30 minutos, de la más temprana a la más tardía: hasta 3 del sábado anterior, solo si ese sábado es hoy o más adelante y tiene franjas que no han pasado, y el resto del lunes siguiente. Si el sábado no tiene franjas, ofrece solo las del lunes. Al final pregunta si quiere ver más horarios. No hay anticipación mínima: se ofrece cualquier franja que no haya empezado.
 9. Los criterios 2 a 8 se cumplen igual por el chat web de la página. Ahí la clienta se identifica con su celular (ver S-6).
 10. En el camino que sí tiene cupo, desde el primer mensaje hasta el mensaje de la cita la clienta escribe como máximo 4 mensajes, y la conversación no pasa a una persona.
 
