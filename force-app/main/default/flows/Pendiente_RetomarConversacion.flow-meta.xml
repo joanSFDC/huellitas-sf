@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>La Task se creó en la cola de la sede.</description>
+        <name>Asignar_creada</name>
+        <label>Asignar creada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>creada</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>La sede no tiene cola configurada o la cola no existe: no se crea nada.</description>
+        <name>Error_cola</name>
+        <label>Error cola</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>creada</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>subColaError</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>No llegó el código de la sede: no se crea nada. El agente debe preguntar la sede.</description>
+        <name>Error_sin_sede</name>
+        <label>Error sin sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>creada</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No llegó la sede. Pregúntale a la persona de qué sede es y vuelve a intentar.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El código de sede no corresponde a ninguna sede activa: no se crea nada.</description>
+        <name>Error_sede</name>
+        <label>Error sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>creada</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No encontré la sede indicada.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Ruta de fallo de la consulta de la sede y de la creación de la Task: mensaje propio.</description>
+        <name>Fallo_pendiente</name>
+        <label>Fallo pendiente</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>creada</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No pude dejar el pendiente para una persona de Huellitas por un problema técnico.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <constants>
+        <description>Asunto de la Task. Es el mismo que usan f2-s3, f2-s4 y la verificación (ADR-027).</description>
+        <name>cAsunto</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Retomar conversación</stringValue>
+        </value>
+    </constants>
+    <decisions>
+        <description>Revisa que la cola de la sede exista.</description>
+        <name>Cola_ok</name>
+        <label>Cola ok</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_cola</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin cola</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_cola</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>subColaId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Crear_pendiente</targetReference>
+            </connector>
+            <label>Si hay cola</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que llegue el código de la sede. No hay cola por defecto.</description>
+        <name>Sede_indicada</name>
+        <label>Sede indicada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_sede</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin sede</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_sede</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fCodigo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_sede</targetReference>
+            </connector>
+            <label>Si hay sede</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que el código corresponda a una sede activa.</description>
+        <name>Sede_existe</name>
+        <label>Sede existe</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sede</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_sede.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_cola</targetReference>
+            </connector>
+            <label>Si existe</label>
+        </rules>
+    </decisions>
+    <description>Deja una Task «Retomar conversación» en la cola de la sede para que una persona de Huellitas contacte a quien escribió (ADR-027). Se usa cuando el agente no puede resolver: no hay cita, no se identifica a la persona, no hay respuesta publicada o la verificación falló. No hay cola por defecto: si no llega la sede o no existe, no crea nada y devuelve un mensaje (el agente debe preguntar la sede). Guarda el motivo, el canal, el resumen y el celular en la Descripción. Lo usan f2-s2, f2-s3, f2-s4 y la verificación de identidad.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Código de la sede en mayúscula y sin espacios sobrantes. Vacío si no llegó.</description>
+        <name>fCodigo</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!codigoSede}), &quot;&quot;, UPPER(TRIM({!codigoSede})))</expression>
+    </formulas>
+    <formulas>
+        <description>Texto de la Task: motivo, canal, celular y resumen de la conversación, uno por línea.</description>
+        <name>fDescripcion</name>
+        <dataType>String</dataType>
+        <expression>&quot;Motivo: &quot; &amp; IF(ISBLANK({!motivo}), &quot;sin motivo&quot;, {!motivo}) &amp; IF(ISBLANK({!canal}), &quot;&quot;, BR() &amp; &quot;Canal: &quot; &amp; {!canal}) &amp; IF(ISBLANK({!celular}), &quot;&quot;, BR() &amp; &quot;Celular: &quot; &amp; {!celular}) &amp; IF(ISBLANK({!resumen}), &quot;&quot;, BR() &amp; &quot;Resumen: &quot; &amp; {!resumen})</expression>
+    </formulas>
+    <formulas>
+        <description>High si se marcó como urgente; si no, Normal.</description>
+        <name>fPrioridad</name>
+        <dataType>String</dataType>
+        <expression>IF({!urgente} = true, &quot;High&quot;, &quot;Normal&quot;)</expression>
+    </formulas>
+    <interviewLabel>Pendiente RetomarConversacion {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Pendiente RetomarConversacion</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Crea la Task en la cola de la sede. Si hay contacto, la deja ligada a él.</description>
+        <name>Crear_pendiente</name>
+        <label>Crear pendiente</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_creada</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_pendiente</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>fDescripcion</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>subColaId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <elementReference>fPrioridad</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>cAsunto</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhoId</field>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordCreates>
+    <recordLookups>
+        <description>Busca la sede activa por su código (por ejemplo CHI para Chía).</description>
+        <name>Buscar_sede</name>
+        <label>Buscar sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Sede_existe</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_pendiente</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Codigo__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fCodigo</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Sede__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Sede_indicada</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <subflows>
+        <description>Cita_AsignarColaSede: devuelve el Id de la cola de la sede (el nombre guardado en Sede__c.Cola__c).</description>
+        <name>Asignar_cola</name>
+        <label>Asignar cola</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Cola_ok</targetReference>
+        </connector>
+        <flowName>Cita_AsignarColaSede</flowName>
+        <inputAssignments>
+            <name>sedeId</name>
+            <value>
+                <elementReference>Buscar_sede.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>subColaId</assignToReference>
+            <name>colaId</name>
+        </outputAssignments>
+        <outputAssignments>
+            <assignToReference>subColaError</assignToReference>
+            <name>mensajeError</name>
+        </outputAssignments>
+    </subflows>
+    <variables>
+        <description>Opcional. Canal por el que escribió la persona: WhatsApp o Chat web. Se guarda en la Descripción de la Task.</description>
+        <name>canal</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Opcional. Celular de la persona, para que quien retome la conversación pueda llamarla. Se guarda en la Descripción de la Task.</description>
+        <name>celular</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Código de la sede cuya cola recibe el pendiente, por ejemplo CHI para Chía. Obligatorio: si no se conoce, el agente debe preguntarla antes. No hay cola por defecto.</description>
+        <name>codigoSede</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Opcional. Id de Salesforce del contacto, si se sabe quién es. La Task queda ligada a él.</description>
+        <name>contactoId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Verdadero si la Task se creó en la cola de la sede. Falso si no, y entonces mensajeError dice por qué.</description>
+        <name>creada</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Por qué no se creó: falta la sede, la sede no existe, la sede no tiene cola o falla técnica. Vacío si se creó.</description>
+        <name>mensajeError</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Por qué la persona necesita que alguien la contacte, en pocas palabras. Por ejemplo: no encuentro una cita a tu nombre, reclamo, la verificación falló.</description>
+        <name>motivo</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Opcional. Resumen corto de lo que pidió la persona, para que quien retome no tenga que volver a preguntar. Se guarda en la Descripción de la Task.</description>
+        <name>resumen</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Mensaje de error que devolvió Cita_AsignarColaSede. Dato técnico.</description>
+        <name>subColaError</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id de la cola de la sede que devolvió Cita_AsignarColaSede. Dato técnico.</description>
+        <name>subColaId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Opcional. Verdadero si el caso es urgente: la Task queda con prioridad High. Por defecto es Normal.</description>
+        <name>urgente</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
