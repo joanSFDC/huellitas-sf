@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>No llegó un contact_id: el agente principal no identificó a la persona. No se da ningún dato.</description>
+        <name>Asignar_datos_invalidos</name>
+        <label>Asignar datos inválidos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>DATOS_INVALIDOS</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>La persona no está identificada en esta conversación. No des información de puntos.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Falla técnica al leer los puntos. No se cambió ningún dato.</description>
+        <name>Asignar_error</name>
+        <label>Asignar error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No se pudieron consultar los puntos en este momento. No inventes cifras: dile a la persona que lo intente más tarde.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_2</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El contact_id que llegó no corresponde a ningún Contact. No se da ningún dato.</description>
+        <name>Asignar_no_encontrado</name>
+        <label>Asignar no encontrado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>NO_ENCONTRADO</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No hay un perfil asociado a esta conversación, así que no se puede dar información de puntos.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_3</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Devuelve el saldo disponible (Contact.Puntos_Muestra__c). El nivel y los puntos ganados salen vacíos hasta que el Insight CI_Fidelizacion_Cliente esté listo.</description>
+        <name>Asignar_ok</name>
+        <label>Asignar OK</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>OK</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fMensajeOk</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>puntos_disponibles</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fPuntos</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_4</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <description>El contacto se lee solo si el agente principal entregó un contact_id. Si no, no hay identidad y no se da ningún dato.</description>
+        <name>Llego_contact_id</name>
+        <label>¿Llegó contact_id?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_datos_invalidos</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No llegó</defaultConnectorLabel>
+        <rules>
+            <name>Si_llego_contact_id</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contact_id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_contacto</targetReference>
+            </connector>
+            <label>Llegó</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Un contact_id solo se acepta si el Contact existe.</description>
+        <name>Existe_contacto</name>
+        <label>¿Existe el contacto?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_no_encontrado</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contacto.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_ok</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <description>f4-s1. Devuelve los puntos disponibles del contacto que identificó el agente principal de la Base. F4 no identifica a nadie: no recibe teléfono ni conoce el canal. Sin contact_id no da ningún dato.</description>
+    <ends>
+        <name>END_ELEMENT_1</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <ends>
+        <name>END_ELEMENT_2</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <ends>
+        <name>END_ELEMENT_3</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <ends>
+        <name>END_ELEMENT_4</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <environments>Default</environments>
+    <formulas>
+        <description>Texto para el agente con el saldo disponible. No menciona el nivel porque todavía no se calcula.</description>
+        <name>fMensajeOk</name>
+        <dataType>String</dataType>
+        <expression>&quot;La persona tiene &quot; &amp; TEXT({!fPuntos}) &amp; IF({!fPuntos} = 1, &quot; punto disponible&quot;, &quot; puntos disponibles&quot;) &amp; &quot; para canjear. El nivel y los puntos acumulados todavía no están disponibles: no los menciones ni los inventes.&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Saldo disponible del contacto. Si el campo está vacío se toma como 0.</description>
+        <name>fPuntos</name>
+        <dataType>Number</dataType>
+        <expression>BLANKVALUE({!contacto.Puntos_Muestra__c}, 0)</expression>
+        <scale>0</scale>
+    </formulas>
+    <interviewLabel>Puntos Consultar {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Puntos Consultar</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Lee el contacto que identificó el agente principal. Si falla la lectura, no se da ningún dato.</description>
+        <name>Buscar_contacto</name>
+        <label>Buscar contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_contacto</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contact_id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <outputReference>contacto</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Puntos_Muestra__c</queriedFields>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Llego_contact_id</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <description>Id del Contact que identificó el agente principal de la Base. En el agente se ata a la variable que llena el subagente de identidad, nunca al modelo. Sin él, el flow no da datos.</description>
+        <name>contact_id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Contacto del que se leen los puntos.</description>
+        <name>contacto</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+    <variables>
+        <description>Texto para el agente con el resultado. No incluye el texto técnico de la falla.</description>
+        <name>mensaje</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Nivel de fidelización. Siempre vacío hasta que el Insight CI_Fidelizacion_Cliente esté listo.</description>
+        <name>nivel</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Puntos acumulados. Siempre vacío hasta que el Insight esté listo.</description>
+        <name>puntos_ganados</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Puntos que la persona puede canjear hoy (Contact.Puntos_Muestra__c). Vacío si no se pudo identificar a la persona.</description>
+        <name>puntos_disponibles</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Resultado: OK, NO_ENCONTRADO, DATOS_INVALIDOS o ERROR.</description>
+        <name>resultado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>
