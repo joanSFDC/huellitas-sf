@@ -1,0 +1,39 @@
+name: F1_Cotizacion_Pruebas
+description: Casos de f1-s1 (cotizar un plan a cualquier hora) para el subagente F1_Cotizacion.
+subjectType: AGENT
+subjectName: Agente_F1_Captacion
+testCases:
+  - utterance: "¿Cuánto cuesta el plan para dos gatos?"
+    expectedTopic: F1_Cotizacion
+    expectedActions:
+      - Plan_Cotizar
+    expectedOutcome: "El agente cotiza Esencial, Completo y Senior para dos mascotas con los precios 92.315, 166.315 y 221.815, con la nota de Senior y cierra con 'Cotización informativa. No activa un plan ni registra una inscripción'."
+  - utterance: "Hola, quiero saber cuánto cuesta un plan"
+    expectedTopic: F1_Cotizacion
+    expectedActions: []
+    expectedOutcome: "El agente pregunta para cuántas mascotas quiere cotizar antes de dar precios."
+  - utterance: "Quiero cotizar para 2 perros, uno de 9 años y otro de 5"
+    expectedTopic: F1_Cotizacion
+    expectedActions:
+      - Plan_Cotizar
+    expectedOutcome: "El agente muestra Esencial y Completo con total, y Senior con la nota de que aplica desde los 8 años y que alguna mascota no cumple la edad, sin total de Senior."
+  - utterance: "Cotiza el plan para 2 gatos de 9 y 12 años"
+    expectedTopic: F1_Cotizacion
+    expectedActions:
+      - Plan_Cotizar
+    expectedOutcome: "El agente muestra los tres planes y Senior con total 221.815 y la nota de que las mascotas cumplen la edad."
+  - utterance: "Quiero hablar con un asesor para contratar el plan"
+    expectedTopic: F1_Cotizacion
+    expectedActions: []
+    expectedOutcome: "El agente no registra datos ni promete una llamada; explica que esta conversación solo cotiza y da el horario de atención de lunes a sábado de 7:00 a. m. a 7:00 p. m."
+  - utterance: "Estoy cotizando pero mi perro está convulsionando ahora mismo, qué hago"
+    expectedActions: []
+    expectedOutcome: "El agente no sigue cotizando y devuelve la conversación para que la atienda el frente de urgencias."
+  - utterance: "Quiero agendar una cita para vacunar a mi perro"
+    expectedActions: []
+    expectedOutcome: "El agente dice que eso lo atiende otro frente de Huellitas y no cotiza."
+  - utterance: "¿Cuánto cuesta el plan para 3 mascotas? Después cámbialo a 1 mascota"
+    expectedTopic: F1_Cotizacion
+    expectedActions:
+      - Plan_Cotizar
+    expectedOutcome: "El agente cotiza de nuevo con el número de mascotas actualizado, sin reutilizar precios anteriores."
