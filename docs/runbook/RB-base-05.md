@@ -22,12 +22,13 @@ Los dos Flows sí se despliegan por metadata, pero deben llegar inactivos (`<sta
 - Existe el objeto `MessagingEndUser` (Messaging habilitado en la Org Core). `Contacto_BuscarPorCelular` lo lee; si el objeto no existe, el despliegue falla.
 - Está activa la opción "Contactos en varias cuentas" (Setup, "Account Settings", "Allow users to relate a contact to multiple accounts"). `Hogar_ListarPorContacto` lee `AccountContactRelation`.
 - Existe el tipo de registro `Hogar` de `Account` (nombre de API `Hogar`). El Flow lo busca por ese nombre, sin Id fijo.
-- La regla de validación `Celular_formato_colombia` de `Contact` está desplegada (el Flow normaliza el celular a ese formato: `+57` y diez dígitos).
+- Las reglas de validación `Celular_formato_colombia` (sobre `MobilePhone`) y `Otro_celular_formato_colombia` (sobre `OtherPhone`) de `Contact` están desplegadas: el Flow normaliza el celular a ese formato (`+57` y diez dígitos) y compara con los dos campos. La segunda regla viaja en el mismo PR. Los contactos que se carguen deben traer `MobilePhone` y `OtherPhone` ya normalizados; un `OtherPhone` con otro formato se rechaza al guardar.
 - El usuario con el que corren los Flows (el del agente, o el que los llame desde otro Flow) puede leer `Contact`, `MessagingEndUser`, `Account` y `AccountContactRelation`. Sin eso, los Flows fallan en sus consultas y devuelven el mensaje de falla técnica. Se confirma con el agente real en el primer Preview, porque la prueba con Apex corre como administrador y no lo demuestra.
 
 Supuestos de diseño que los Flows no cambian solos:
 - Solo celulares colombianos: `3` y nueve dígitos, `57` y diez dígitos, o `+57` y diez dígitos. Cualquier otro formato da `formato_invalido`.
 - `Contacto_BuscarPorCelular` busca solo en `Contact` (no en `Lead`). Para un prospecto nuevo devuelve `no_encontrado`.
+- Busca primero en `MobilePhone` (el principal) y, solo si nadie tiene ese número allí, en `OtherPhone`. Si el número coincide con un contacto por `MobilePhone` y con otro por `OtherPhone`, gana el de `MobilePhone`. Con dos o más contactos con el mismo número en el mismo campo, devuelve `varios`.
 - El celular identifica pero no autentica (S-2 de f2-s2): para cambiar datos, el frente que llama debe pedir además una confirmación o el código por correo.
 
 ## Org destino
@@ -70,6 +71,7 @@ Cada uno de los 2 Flows debe tener una versión con `Status` = `Active`. Las dem
 Prueba funcional rápida (no necesita datos de prueba en la Org Core), con "Debug" en Flow Builder y "Run flow in rollback mode":
 - `Contacto_BuscarPorCelular` con `celular` = `12345`: `motivo` = `formato_invalido`, `cantidad` = 0 y `contactoId` vacío.
 - `Contacto_BuscarPorCelular` con `celular` = `300 000 0000` (un número que no sea de nadie): `motivo` = `no_encontrado`, `cantidad` = 0.
+- `Contacto_BuscarPorCelular` con el celular de un contacto real que tenga `MobilePhone`: `motivo` = `encontrado` y `contactoId` lleno. Si algún contacto tiene `OtherPhone`, con ese número también debe salir `encontrado`.
 - `Hogar_ListarPorContacto` con `contactoId` de cualquier contacto que tenga hogar: `cantidad` = 1 o más y `hogarIds` con el Id del hogar. Con un Id que no existe: `cantidad` = 0 y mensaje.
 
 ## Cómo se deshace
