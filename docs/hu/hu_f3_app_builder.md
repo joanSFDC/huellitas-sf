@@ -67,7 +67,7 @@ Carolina Méndez. La recepción ve la cita confirmada o cambiada.
 - `ContactPointTypeConsent` del propósito Servicio Clínico (lo crea f4, RB-f4-05).
 
 *Flows y acciones*
-- `FL_Recordatorio_Cita` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`. Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
+- `Cita_EnviarRecordatorio` (programado, al inicio del horario de la sede): citas del día siguiente en Programada, envía la plantilla `recordatorio_cita`. Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
 - Acciones: Confirmar cita, Ofrecer horarios, Mover cita. Las dos últimas reutilizan el subflow de disponibilidad y `Cita_Mover` de f2.
 
 *Canal:* WhatsApp.
@@ -162,7 +162,7 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - `Mascota__c` (se crea): `Name`, `Hogar__c` (Lookup a `Account`, obligatorio, borrado restringido), `Titular__c` (Lookup a `Contact`, informativo; la base le puso un filtro que solo admite contactos del mismo hogar, también para Flows y cargas), `Especie__c` (Perro, Gato, Otra), `Raza__c`, `Fecha_Nacimiento__c`, `Sexo__c`, `Estado__c` (empieza en Activa).
 
 *Flows y acciones*
-- `FL_Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, exige el nombre completo y crea el `Account` Hogar, el `Contact` (con ese nombre) y la mascota; si existe, la crea en su hogar sin pedir el nombre. Mismo nombre y especie en el hogar: avisa y no duplica.
+- `Mascota_Registrar` (autolaunched): busca a la persona por el celular normalizado (+57 y diez dígitos). Si el número no existe, exige el nombre completo y crea el `Account` Hogar, el `Contact` (con ese nombre) y la mascota; si existe, la crea en su hogar sin pedir el nombre. Mismo nombre y especie en el hogar: avisa y no duplica.
 - Acción: Registrar mascota.
 
 *Canal:* WhatsApp.
@@ -188,7 +188,7 @@ El cliente (referencia: Carolina). Sebastián Ortiz la ve en cualquier sede.
 - Cada `Contact` debe tener su `Individual` para Data 360 y el consentimiento: falta decidir si este Flow lo crea y si pide el aviso de datos.
 - PR-A (T3.1 `Account`, T3.2 `Contact` con `IndividualId`, T3.3 roles de `AccountContactRelation`) y PR-B (T4.1 `Mascota__c`).
 - T0.4 (cerrada): `Sexo__c` (Macho, Hembra, Desconocido) y `Estado__c` (Activa, Inactiva) quedaron así en la base; f3 no usa Fallecida ni Transferida.
-- `FL_Mascota_Registrar` debe dejar `Titular__c` vacío o con un contacto del mismo hogar; si la mascota cambia de hogar, se cambia o vacía el titular en el mismo guardado.
+- `Mascota_Registrar` debe dejar `Titular__c` vacío o con un contacto del mismo hogar; si la mascota cambia de hogar, se cambia o vacía el titular en el mismo guardado.
 
 **Despliegue**
 - Por metadata (PR): objeto `Mascota__c`, campos, Flow, permission set y acción.
@@ -253,7 +253,7 @@ La dueña de Lola. Sebastián quiere ver las vacunas de otra sede.
 - `Product2` (familia Vacuna): se agregan `Especie__c`, `Edad_Primera_Dosis_Semanas__c` y `Refuerzo_Cada_Meses__c`.
 
 *Flows y acciones*
-- `FL_Vacunas_Consultar`: cruza el número del `MessagingEndUser` / `MessagingSession`, normalizado a +57, con los `Contact` del hogar. Devuelve las aplicadas y calcula las pendientes.
+- `Vacuna_Consultar`: cruza el número del `MessagingEndUser` / `MessagingSession`, normalizado a +57, con los `Contact` del hogar. Devuelve las aplicadas y calcula las pendientes.
 - Entradas: `telefono_whatsapp` y `nombre_mascota` (solo si el hogar tiene varias). Salidas: `resultado`, `mensaje`, `mascota_id`, `aplicadas_texto` y `pendientes_texto`.
 - Valores de `resultado`: `OK`, `DATOS_INVALIDOS` (celular sin +57 y diez dígitos), `NO_ENCONTRADO` (ninguna persona con ese celular), `CELULAR_AMBIGUO` (el celular está en más de un perfil: no responde), `SIN_MASCOTAS`, `PREGUNTAR_MASCOTA` (devuelve los nombres para preguntar cuál) y `MASCOTA_NO_ENCONTRADA`.
 - Solo considera mascotas con `Estado__c` = Activa y las vacunas del calendario con la misma especie de la mascota.
@@ -352,7 +352,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 - `Cita__c` (de f2): se agregan `Respuestas_Preconsulta__c` (Long Text) y `Estado_Preconsulta__c` (Pendiente, Respondida, Sin respuesta; empieza vacío). Usa `Tipo__c` y el checkbox `Ayuno__c`.
 
 *Flows y acciones*
-- `FL_Preconsulta_Enviar`: solo toma citas con `Estado_Preconsulta__c` vacío y lo pasa a Pendiente al enviar, para no enviarla dos veces; programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía). Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
+- `Cita_EnviarPreconsulta`: solo toma citas con `Estado_Preconsulta__c` vacío y lo pasa a Pendiente al enviar, para no enviarla dos veces; programado (dos días antes) y al crear la cita (de inmediato si faltan menos de 48 h). Filtra por `Tipo__c` (Consulta o Cirugía). Solo para mascotas con `Mascota__c.Estado__c` = Activa (valores cerrados en la base: Activa e Inactiva).
 - El agente recorre las preguntas con `Vigente__c`, guarda el texto en `Respuestas_Preconsulta__c` y marca `Estado_Preconsulta__c`.
 - Lightning page de `Cita__c`: respuestas arriba.
 
@@ -404,7 +404,7 @@ El cliente. Sebastián lee las respuestas; Natalia cambia las preguntas.
 
 - Objetos que creamos: `Mascota__c`, `Vacuna_Aplicada__c` y `Pregunta_Preconsulta__c`.
 - Campos que agregamos al modelo oficial: en `Product2`, `Especie__c`, `Edad_Primera_Dosis_Semanas__c` y `Refuerzo_Cada_Meses__c`; en `Cita__c`, `Respuestas_Preconsulta__c` y `Estado_Preconsulta__c`.
-- Flows: `FL_Recordatorio_Cita`, `FL_Mascota_Registrar`, `FL_Vacunas_Consultar` y `FL_Preconsulta_Enviar`.
+- Flows: `Cita_EnviarRecordatorio`, `Mascota_Registrar`, `Vacuna_Consultar` y `Cita_EnviarPreconsulta`.
 - Huecos calculados al momento desde `Sede__c`, reutilizando los campos y el subflow de disponibilidad de f2.
 - La próxima dosis se calcula desde el calendario de `Product2`; `Proxima_Dosis__c` queda solo como histórico.
 - `Vacuna_Aplicada__c.Vacuna__c` es obligatoria por la regla `Vacuna_obligatoria` y necesita permiso de campo explícito (PR de seguridad); en el diseño de página del frente se marca como obligatoria para que se vea el asterisco. El filtro a productos de la familia Vacuna llega en el PR de cierre.
