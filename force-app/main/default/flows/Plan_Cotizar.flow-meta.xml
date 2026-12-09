@@ -1,0 +1,1010 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>numero_mascotas no es un entero positivo: no cotiza.</description>
+        <name>Asignar_datos_invalidos</name>
+        <label>Asignar datos invalidos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>DATOS_INVALIDOS</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>El número de mascotas debe ser un entero mayor que cero. Pregunta de nuevo cuántas mascotas son.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Ruta de fallo de las consultas: mensaje propio, sin cambiar nada.</description>
+        <name>Asignar_error</name>
+        <label>Asignar error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No pude calcular la cotización por un problema técnico. Intenta de nuevo en un momento.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Cuenta una edad recibida.</description>
+        <name>Contar_edad</name>
+        <label>Contar edad</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>edadesTotal</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Edad_menor</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Cuenta una edad menor a la mínima de Senior.</description>
+        <name>Sumar_menor</name>
+        <label>Sumar menor</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>edadesMenores</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Recorrer_edades</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Plan Esencial con precio vigente: primera mascota, adicionales con 15 % y total.</description>
+        <name>Asignar_esencial</name>
+        <label>Asignar esencial</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>esencial_estado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>COTIZACION_CALCULADA</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>esencial_precio_primera</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Esencial.UnitPrice</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>esencial_precio_adicional</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fAdicionalEsencial</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>esencial_total_mensual</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fTotalEsencial</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Completo_hay</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Plan Esencial sin PricebookEntry vigente: no se reutiliza ningún precio anterior.</description>
+        <name>Asignar_esencial_falta</name>
+        <label>Asignar esencial falta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>esencial_estado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>PRECIO_NO_DISPONIBLE</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Completo_hay</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Plan Completo con precio vigente: primera mascota, adicionales con 15 % y total.</description>
+        <name>Asignar_completo</name>
+        <label>Asignar completo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>completo_estado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>COTIZACION_CALCULADA</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>completo_precio_primera</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Completo.UnitPrice</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>completo_precio_adicional</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fAdicionalCompleto</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>completo_total_mensual</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fTotalCompleto</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Senior_hay</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Plan Completo sin PricebookEntry vigente: no se reutiliza ningún precio anterior.</description>
+        <name>Asignar_completo_falta</name>
+        <label>Asignar completo falta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>completo_estado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>PRECIO_NO_DISPONIBLE</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Senior_hay</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Sin edades: Senior se cotiza con la nota sujeto a la edad.</description>
+        <name>Asignar_senior_sin_edades</name>
+        <label>Asignar senior sin edades</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>senior_estado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>COTIZACION_CALCULADA</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>senior_precio_primera</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Senior.UnitPrice</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>senior_precio_adicional</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fAdicionalSenior</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>senior_total_mensual</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fTotalSenior</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>nota_senior</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Aplica desde los 8 años. Sujeto a la edad de tus mascotas.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Cierre</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Todas las mascotas con 8 años o más: Senior se cotiza.</description>
+        <name>Asignar_senior_cumple</name>
+        <label>Asignar senior cumple</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>senior_estado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>COTIZACION_CALCULADA</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>senior_precio_primera</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Senior.UnitPrice</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>senior_precio_adicional</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fAdicionalSenior</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>senior_total_mensual</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fTotalSenior</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>nota_senior</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Aplica desde los 8 años. Tus mascotas cumplen la edad.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Cierre</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Alguna mascota con menos de 8 años: Senior va con la nota y sin total.</description>
+        <name>Asignar_senior_no_cumple</name>
+        <label>Asignar senior no cumple</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>senior_estado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>COTIZACION_CALCULADA</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>senior_precio_primera</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Senior.UnitPrice</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>senior_precio_adicional</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fAdicionalSenior</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>nota_senior</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Aplica desde los 8 años. Alguna de tus mascotas no cumple la edad; un asesor puede ayudarte a combinar planes.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Cierre</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Senior sin PricebookEntry vigente.</description>
+        <name>Asignar_senior_falta</name>
+        <label>Asignar senior falta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>senior_estado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>PRECIO_NO_DISPONIBLE</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>nota_senior</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Aplica desde los 8 años.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Cierre</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Los tres planes con precio.</description>
+        <name>Asignar_ok</name>
+        <label>Asignar ok</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>COTIZACION_CALCULADA</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Cotización calculada. Es informativa: no activa un plan ni registra una inscripción.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Falta el precio de al menos un plan: se dice solo de ese plan y se muestran los otros.</description>
+        <name>Asignar_parcial</name>
+        <label>Asignar parcial</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>PRECIO_NO_DISPONIBLE</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Al menos un plan no tiene precio disponible. Dilo solo de ese plan, muestra los otros y ofrece un asesor. No muestres totales aproximados.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>numero_mascotas debe ser un entero positivo.</description>
+        <name>Validar_entrada</name>
+        <label>Validar entrada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Pricebook</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Datos validos</defaultConnectorLabel>
+        <rules>
+            <name>Datos_invalidos</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fEntradaInvalida</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_datos_invalidos</targetReference>
+            </connector>
+            <label>Datos invalidos</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Edad menor a la mínima de Senior.</description>
+        <name>Edad_menor</name>
+        <label>Edad menor</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Recorrer_edades</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Cumple</defaultConnectorLabel>
+        <rules>
+            <name>Es_menor</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Recorrer_edades</leftValueReference>
+                <operator>LessThan</operator>
+                <rightValue>
+                    <elementReference>edadMinimaSenior</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Sumar_menor</targetReference>
+            </connector>
+            <label>Es menor</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Esencial tiene PricebookEntry vigente.</description>
+        <name>Esencial_hay</name>
+        <label>Esencial hay</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_esencial_falta</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin precio</defaultConnectorLabel>
+        <rules>
+            <name>Esencial_existe</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Esencial.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_esencial</targetReference>
+            </connector>
+            <label>Esencial existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Completo tiene PricebookEntry vigente.</description>
+        <name>Completo_hay</name>
+        <label>Completo hay</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_completo_falta</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin precio</defaultConnectorLabel>
+        <rules>
+            <name>Completo_existe</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Completo.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_completo</targetReference>
+            </connector>
+            <label>Completo existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Senior tiene PricebookEntry vigente.</description>
+        <name>Senior_hay</name>
+        <label>Senior hay</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_senior_falta</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin precio</defaultConnectorLabel>
+        <rules>
+            <name>Senior_existe</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Senior.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Senior_edades</targetReference>
+            </connector>
+            <label>Senior existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Reglas de elegibilidad de Senior según las edades.</description>
+        <name>Senior_edades</name>
+        <label>Senior edades</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_senior_cumple</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Todas cumplen</defaultConnectorLabel>
+        <rules>
+            <name>Alguna_menor</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>edadesMenores</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_senior_no_cumple</targetReference>
+            </connector>
+            <label>Alguna menor</label>
+        </rules>
+        <rules>
+            <name>Sin_edades</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>edadesTotal</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_senior_sin_edades</targetReference>
+            </connector>
+            <label>Sin edades</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Si algún plan no tiene precio, el resultado es PRECIO_NO_DISPONIBLE.</description>
+        <name>Cierre</name>
+        <label>Cierre</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_ok</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Todos con precio</defaultConnectorLabel>
+        <rules>
+            <name>Hay_falta</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>esencial_estado</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>PRECIO_NO_DISPONIBLE</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>completo_estado</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>PRECIO_NO_DISPONIBLE</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>senior_estado</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>PRECIO_NO_DISPONIBLE</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_parcial</targetReference>
+            </connector>
+            <label>Hay falta</label>
+        </rules>
+    </decisions>
+    <description>Cotiza los planes Esencial, Completo y Senior de Huellitas (f1-s1). Entradas: numero_mascotas (entero positivo, obligatoria) y edades (años de cada mascota, opcional). Lee el precio de cada plan en la lista de precios estándar (PricebookEntry vigente, por ProductCode PLAN_ESENCIAL, PLAN_COMPLETO y PLAN_SENIOR); desde la segunda mascota aplica 15 % con ROUND(precio x 0,85; 0). Senior se cotiza sin total si alguna mascota tiene menos de 8 años. Un plan sin precio vigente devuelve PRECIO_NO_DISPONIBLE solo para ese plan. No crea ni modifica registros. Códigos de resultado: COTIZACION_CALCULADA, PRECIO_NO_DISPONIBLE, DATOS_INVALIDOS y ERROR.</description>
+    <formulas>
+        <description>Precio de Esencial desde la segunda mascota: 15 % de descuento redondeado.</description>
+        <name>fAdicionalEsencial</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <expression>ROUND({!Get_Esencial.UnitPrice} * 0.85, 0)</expression>
+    </formulas>
+    <formulas>
+        <description>Precio de Completo desde la segunda mascota: 15 % de descuento redondeado.</description>
+        <name>fAdicionalCompleto</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <expression>ROUND({!Get_Completo.UnitPrice} * 0.85, 0)</expression>
+    </formulas>
+    <formulas>
+        <description>Precio de Senior desde la segunda mascota: 15 % de descuento redondeado.</description>
+        <name>fAdicionalSenior</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <expression>ROUND({!Get_Senior.UnitPrice} * 0.85, 0)</expression>
+    </formulas>
+    <formulas>
+        <description>Total mensual de Esencial: la primera a precio completo y las demás con descuento.</description>
+        <name>fTotalEsencial</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <expression>{!Get_Esencial.UnitPrice} + ({!numero_mascotas} - 1) * ROUND({!Get_Esencial.UnitPrice} * 0.85, 0)</expression>
+    </formulas>
+    <formulas>
+        <description>Total mensual de Completo: la primera a precio completo y las demás con descuento.</description>
+        <name>fTotalCompleto</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <expression>{!Get_Completo.UnitPrice} + ({!numero_mascotas} - 1) * ROUND({!Get_Completo.UnitPrice} * 0.85, 0)</expression>
+    </formulas>
+    <formulas>
+        <description>Total mensual de Senior: la primera a precio completo y las demás con descuento.</description>
+        <name>fTotalSenior</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <expression>{!Get_Senior.UnitPrice} + ({!numero_mascotas} - 1) * ROUND({!Get_Senior.UnitPrice} * 0.85, 0)</expression>
+    </formulas>
+    <formulas>
+        <description>Verdadero si numero_mascotas falta, es menor que 1 o no es entero.</description>
+        <name>fEntradaInvalida</name>
+        <dataType>Boolean</dataType>
+        <expression>IF(ISNULL({!numero_mascotas}), true, OR({!numero_mascotas} &lt; 1, {!numero_mascotas} &lt;&gt; FLOOR({!numero_mascotas})))</expression>
+    </formulas>
+    <interviewLabel>Plan cotizar {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Plan_Cotizar</label>
+    <loops>
+        <description>Recorre las edades para saber si alguna es menor a la mínima de Senior.</description>
+        <name>Recorrer_edades</name>
+        <label>Recorrer edades</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>edades</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Contar_edad</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Esencial_hay</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Busca la lista de precios estándar.</description>
+        <name>Get_Pricebook</name>
+        <label>Get Pricebook</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Esencial</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>IsStandard</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Pricebook2</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Busca la PricebookEntry vigente de Esencial en la lista estándar.</description>
+        <name>Get_Esencial</name>
+        <label>Get Esencial</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Completo</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Pricebook2Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Pricebook.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>ProductCode</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>PLAN_ESENCIAL</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PricebookEntry</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Busca la PricebookEntry vigente de Completo en la lista estándar.</description>
+        <name>Get_Completo</name>
+        <label>Get Completo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Senior</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Pricebook2Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Pricebook.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>ProductCode</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>PLAN_COMPLETO</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PricebookEntry</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Busca la PricebookEntry vigente de Senior en la lista estándar.</description>
+        <name>Get_Senior</name>
+        <label>Get Senior</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Recorrer_edades</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Pricebook2Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Pricebook.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>ProductCode</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>PLAN_SENIOR</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PricebookEntry</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Validar_entrada</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <constants>
+        <description>Edad mínima, en años, para el plan Senior (S-4 de f1-s1: 8 años o más, pendiente de confirmar con Edgar).</description>
+        <name>edadMinimaSenior</name>
+        <dataType>Number</dataType>
+        <value>
+            <numberValue>8.0</numberValue>
+        </value>
+    </constants>
+    <variables>
+        <description>Estado del plan Completo: COTIZACION_CALCULADA o PRECIO_NO_DISPONIBLE.</description>
+        <name>completo_estado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Precio de Completo desde la segunda mascota, con 15 % de descuento.</description>
+        <name>completo_precio_adicional</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Precio mensual de Completo para la primera mascota.</description>
+        <name>completo_precio_primera</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Total mensual de Completo para todas las mascotas.</description>
+        <name>completo_total_mensual</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Edad en años de cada mascota. Opcional: sin edades, Senior se cotiza sujeto a la edad.</description>
+        <name>edades</name>
+        <dataType>Number</dataType>
+        <isCollection>true</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Cuántas edades son menores a la mínima de Senior.</description>
+        <name>edadesMenores</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Cuántas edades llegaron.</description>
+        <name>edadesTotal</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Estado del plan Esencial: COTIZACION_CALCULADA o PRECIO_NO_DISPONIBLE.</description>
+        <name>esencial_estado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Precio de Esencial desde la segunda mascota, con 15 % de descuento.</description>
+        <name>esencial_precio_adicional</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Precio mensual de Esencial para la primera mascota.</description>
+        <name>esencial_precio_primera</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Total mensual de Esencial para todas las mascotas.</description>
+        <name>esencial_total_mensual</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Texto de apoyo para el agente según el resultado.</description>
+        <name>mensaje</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Nota de elegibilidad de Senior. Siempre dice que aplica desde los 8 años.</description>
+        <name>nota_senior</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Número de mascotas a cotizar. Entero positivo, obligatorio.</description>
+        <name>numero_mascotas</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>COTIZACION_CALCULADA, PRECIO_NO_DISPONIBLE, DATOS_INVALIDOS o ERROR.</description>
+        <name>resultado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Estado del plan Senior: COTIZACION_CALCULADA o PRECIO_NO_DISPONIBLE.</description>
+        <name>senior_estado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Precio de Senior desde la segunda mascota, con 15 % de descuento.</description>
+        <name>senior_precio_adicional</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Precio mensual de Senior para la primera mascota.</description>
+        <name>senior_precio_primera</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Total mensual de Senior. Vacío si alguna mascota no cumple la edad.</description>
+        <name>senior_total_mensual</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+</Flow>
