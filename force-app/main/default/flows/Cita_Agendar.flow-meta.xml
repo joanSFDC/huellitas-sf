@@ -43,7 +43,7 @@
             <assignToReference>mensajeError</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>No pude crear la cita</stringValue>
+                <stringValue>No pude crear la cita.</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -107,7 +107,7 @@
             <assignToReference>mensajeError</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Esa hora ya paso.</stringValue>
+                <stringValue>Esa hora ya pasó.</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -123,7 +123,7 @@
             <assignToReference>mensajeError</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>No encontre la sede indicada.</stringValue>
+                <stringValue>No encontré la sede indicada.</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -155,7 +155,7 @@
             <assignToReference>mensajeError</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>No reconozco ese tipo de cita</stringValue>
+                <stringValue>No reconozco ese tipo de cita.</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -367,10 +367,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Buscar_mascota.Hogar__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>subHogarIds</leftValueReference>
+                <operator>Contains</operator>
                 <rightValue>
-                    <elementReference>Buscar_contacto.AccountId</elementReference>
+                    <elementReference>Buscar_mascota.Hogar__c</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -518,7 +518,7 @@
             <label>Por nombre</label>
         </rules>
     </decisions>
-    <description>Crea una cita de vacunación en estado Programada. Valida que la mascota sea del hogar de la persona, que la hora no haya pasado y que la franja siga con cupo. Asigna la cola de la sede como dueña y devuelve el número de cita y el mensaje de confirmación. Entradas: código de sede, mascota (por Id o por nombre con mascotaNombre, si no se tiene el Id), contacto, fecha, hora (HH:mm) y tipo de cita opcional. Si hay dos mascotas activas con el mismo nombre en el hogar, no crea la cita. Lo usa el agente en f2-s1.</description>
+    <description>Crea una cita de vacunación en estado Programada. Valida que la mascota sea de alguno de los hogares de la persona (el suyo o uno donde es cuidadora), que la hora no haya pasado y que la franja siga con cupo. Asigna la cola de la sede como dueña y devuelve el número de cita y el mensaje de confirmación. Entradas: código de sede, mascota (por Id o por nombre con mascotaNombre, si no se tiene el Id), contacto, fecha, hora (HH:mm) y tipo de cita opcional. Si hay dos mascotas activas con el mismo nombre en sus hogares, no crea la cita. Lo usa el agente en f2-s1 y f2-s2.</description>
     <ends>
         <name>END_ELEMENT_1</name>
         <locationX>0</locationX>
@@ -779,7 +779,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Usar_nombre</targetReference>
+            <targetReference>Listar_hogares</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -792,7 +792,6 @@
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contact</object>
         <queriedFields>Id</queriedFields>
-        <queriedFields>AccountId</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -832,9 +831,9 @@
         <filterLogic>and</filterLogic>
         <filters>
             <field>Hogar__c</field>
-            <operator>EqualTo</operator>
+            <operator>In</operator>
             <value>
-                <elementReference>Buscar_contacto.AccountId</elementReference>
+                <elementReference>subHogarIds</elementReference>
             </value>
         </filters>
         <filters>
@@ -943,6 +942,27 @@
     </start>
     <status>Draft</status>
     <subflows>
+        <description>Busca los hogares del contacto con Hogar_ListarPorContacto: el suyo y los demás en los que tiene una relación activa (por ejemplo, como cuidadora).</description>
+        <name>Listar_hogares</name>
+        <label>Listar hogares</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Usar_nombre</targetReference>
+        </connector>
+        <flowName>Hogar_ListarPorContacto</flowName>
+        <inputAssignments>
+            <name>contactoId</name>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>subHogarIds</assignToReference>
+            <name>hogarIds</name>
+        </outputAssignments>
+    </subflows>
+    <subflows>
         <name>Asignar_cola</name>
         <label>Asignar cola</label>
         <locationX>0</locationX>
@@ -966,6 +986,14 @@
             <name>mensajeError</name>
         </outputAssignments>
     </subflows>
+    <variables>
+        <description>Id de los hogares del contacto, según Hogar_ListarPorContacto. La mascota debe ser de alguno de ellos. Dato técnico.</description>
+        <name>subHogarIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
     <variables>
         <name>cantidadNombre</name>
         <dataType>Number</dataType>

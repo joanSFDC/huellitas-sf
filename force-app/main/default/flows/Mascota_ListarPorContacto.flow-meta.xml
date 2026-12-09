@@ -132,10 +132,10 @@
             <name>Si_tiene_hogar</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Buscar_contacto.AccountId</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>subHogarCantidad</leftValueReference>
+                <operator>GreaterThan</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <numberValue>0.0</numberValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -184,7 +184,7 @@
             <label>Una</label>
         </rules>
     </decisions>
-    <description>Lista las mascotas activas del hogar de un contacto (cantidad, nombres y Id si hay una sola). Lo usa el agente en f2-s1.</description>
+    <description>Lista las mascotas activas de los hogares de un contacto (cantidad, nombres y Id si hay una sola). Incluye las mascotas de todos los hogares en los que la persona tiene una relación activa, por ejemplo como cuidadora, no solo las del hogar de su contacto. Lo usa el agente en f2-s1 y f2-s2.</description>
     <ends>
         <name>END_ELEMENT_1</name>
         <locationX>534</locationX>
@@ -237,27 +237,6 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Buscar_contacto</name>
-        <label>Buscar contacto</label>
-        <locationX>534</locationX>
-        <locationY>134</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Contacto_tiene_hogar</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>contactoId</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Contact</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>Buscar_mascotas</name>
         <label>Buscar mascotas</label>
         <locationX>314</locationX>
@@ -269,9 +248,9 @@
         <filterLogic>and</filterLogic>
         <filters>
             <field>Hogar__c</field>
-            <operator>EqualTo</operator>
+            <operator>In</operator>
             <value>
-                <elementReference>Buscar_contacto.AccountId</elementReference>
+                <elementReference>subHogarIds</elementReference>
             </value>
         </filters>
         <filters>
@@ -291,10 +270,52 @@
         <locationX>408</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Buscar_contacto</targetReference>
+            <targetReference>Listar_hogares</targetReference>
         </connector>
     </start>
     <status>Draft</status>
+    <subflows>
+        <description>Busca los hogares del contacto con Hogar_ListarPorContacto: el suyo y los demás en los que tiene una relación activa (por ejemplo, como cuidadora).</description>
+        <name>Listar_hogares</name>
+        <label>Listar hogares</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Contacto_tiene_hogar</targetReference>
+        </connector>
+        <flowName>Hogar_ListarPorContacto</flowName>
+        <inputAssignments>
+            <name>contactoId</name>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>subHogarCantidad</assignToReference>
+            <name>cantidad</name>
+        </outputAssignments>
+        <outputAssignments>
+            <assignToReference>subHogarIds</assignToReference>
+            <name>hogarIds</name>
+        </outputAssignments>
+    </subflows>
+    <variables>
+        <description>Cuántos hogares tiene el contacto, según Hogar_ListarPorContacto. Dato técnico.</description>
+        <name>subHogarCantidad</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Id de los hogares del contacto, según Hogar_ListarPorContacto. Se usan para filtrar las mascotas. Dato técnico.</description>
+        <name>subHogarIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
     <variables>
         <description>Cantidad de mascotas activas del hogar del contacto. 0 si no hay o si no se encontró el hogar.</description>
         <name>cantidadMascotas</name>
