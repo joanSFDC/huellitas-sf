@@ -3,16 +3,16 @@
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
-        <description>La conversación ya está ligada a un contacto: se usa directo, sin buscar por celular.</description>
-        <name>Asignar_directo</name>
-        <label>Asignar directo</label>
+        <description>Guarda el primer contacto encontrado y cuenta 1.</description>
+        <name>Guardar_primero</name>
+        <label>Guardar primero</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
-            <assignToReference>contactoId</assignToReference>
+            <assignToReference>contactoPrimero</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>Buscar_endUser.ContactId</elementReference>
+                <elementReference>Recorrer_contactos.Id</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -22,113 +22,8 @@
                 <numberValue>1.0</numberValue>
             </value>
         </assignmentItems>
-        <assignmentItems>
-            <assignToReference>motivo</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>encontrado</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeError</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <description>El celular no se pudo llevar al formato +57 y diez dígitos, o no llegó ningún celular.</description>
-        <name>Asignar_invalido</name>
-        <label>Asignar invalido</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>cantidad</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0.0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>contactoId</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>celularNormalizado</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>motivo</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>formato_invalido</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeError</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>El celular no tiene un formato válido. Debe ser un celular colombiano de diez dígitos, por ejemplo 300 111 2233.</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <description>Ningún contacto tiene ese celular.</description>
-        <name>Asignar_no_encontrado</name>
-        <label>Asignar no encontrado</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>cantidad</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0.0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>contactoId</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>motivo</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>no_encontrado</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeError</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>No encontré a una persona con ese celular.</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <description>Deja el celular ya normalizado en la salida.</description>
-        <name>Asignar_normalizado</name>
-        <label>Asignar normalizado</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>celularNormalizado</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>fNormalizado</elementReference>
-            </value>
-        </assignmentItems>
         <connector>
-            <targetReference>Buscar_contactos</targetReference>
+            <targetReference>Recorrer_contactos</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -193,6 +88,135 @@
                 <stringValue>Hay más de una persona con ese celular. Una persona de Huellitas debe revisarlo.</stringValue>
             </value>
         </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Ningún contacto tiene ese celular.</description>
+        <name>Asignar_no_encontrado</name>
+        <label>Asignar no encontrado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cantidad</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>contactoId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>motivo</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>no_encontrado</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No encontré a una persona con ese celular.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El celular no se pudo llevar al formato +57 y diez dígitos, o no llegó ningún celular.</description>
+        <name>Asignar_invalido</name>
+        <label>Asignar invalido</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cantidad</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>contactoId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>celularNormalizado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>motivo</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>formato_invalido</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>El celular no tiene un formato válido. Debe ser un celular colombiano de diez dígitos, por ejemplo 300 111 2233.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>La conversación ya está ligada a un contacto: se usa directo, sin buscar por celular.</description>
+        <name>Asignar_directo</name>
+        <label>Asignar directo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>contactoId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_endUser.ContactId</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>cantidad</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>motivo</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>encontrado</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Deja el celular ya normalizado en la salida.</description>
+        <name>Asignar_normalizado</name>
+        <label>Asignar normalizado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>celularNormalizado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fNormalizado</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Buscar_contactos</targetReference>
+        </connector>
     </assignments>
     <assignments>
         <description>Ruta de fallo de las consultas: mensaje propio, sin cambiar nada.</description>
@@ -264,16 +288,16 @@
         </connector>
     </assignments>
     <assignments>
-        <description>Guarda el primer contacto encontrado y cuenta 1.</description>
-        <name>Guardar_primero</name>
-        <label>Guardar primero</label>
+        <description>Guarda el primer contacto encontrado por OtherPhone y cuenta 1.</description>
+        <name>Guardar_primero_otro</name>
+        <label>Guardar primero otro</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>contactoPrimero</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>Recorrer_contactos.Id</elementReference>
+                <elementReference>Recorrer_otros.Id</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -284,7 +308,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Recorrer_contactos</targetReference>
+            <targetReference>Recorrer_otros</targetReference>
         </connector>
     </assignments>
     <decisions>
@@ -381,32 +405,6 @@
         </rules>
     </decisions>
     <decisions>
-        <description>El primer contacto se guarda; si hay un segundo, hay varios y se corta el recorrido.</description>
-        <name>Es_el_primero</name>
-        <label>Es el primero</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Asignar_varios</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Ya había uno</defaultConnectorLabel>
-        <rules>
-            <name>Si_es_el_primero</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>cantidad</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <numberValue>0.0</numberValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Guardar_primero</targetReference>
-            </connector>
-            <label>Es el primero</label>
-        </rules>
-    </decisions>
-    <decisions>
         <description>Revisa que el celular haya quedado como +57 y diez dígitos.</description>
         <name>Formato_valido</name>
         <label>Formato valido</label>
@@ -433,13 +431,13 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Revisa si la búsqueda devolvió contactos.</description>
+        <description>Revisa si la búsqueda por MobilePhone devolvió contactos. Si no, busca en OtherPhone.</description>
         <name>Hay_contactos</name>
         <label>Hay contactos</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Asignar_no_encontrado</targetReference>
+            <targetReference>Buscar_otros</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Ninguno</defaultConnectorLabel>
         <rules>
@@ -484,7 +482,85 @@
             <label>Si hay endUser</label>
         </rules>
     </decisions>
-    <description>Busca a una persona por su celular. Lleva el celular a +57 y diez dígitos (acepta espacios, guiones, paréntesis y puntos; 10 dígitos que empiezan por 3, 57 con 12 dígitos o +57 con 10 dígitos). Si llega un MessagingEndUser que ya tiene contacto, lo usa directo. Devuelve el Id del contacto solo si hay exactamente uno; con dos o más no adivina. No devuelve el nombre de la persona. El celular identifica pero no autentica. Es global: lo usan todos los frentes.</description>
+    <decisions>
+        <description>El primer contacto se guarda; si hay un segundo, hay varios y se corta el recorrido.</description>
+        <name>Es_el_primero</name>
+        <label>Es el primero</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_varios</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Ya había uno</defaultConnectorLabel>
+        <rules>
+            <name>Si_es_el_primero</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>cantidad</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Guardar_primero</targetReference>
+            </connector>
+            <label>Es el primero</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El primero por OtherPhone se guarda; si hay un segundo, hay varios y se corta el recorrido.</description>
+        <name>Es_el_primero_otro</name>
+        <label>Es el primero otro</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_varios</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Ya había uno</defaultConnectorLabel>
+        <rules>
+            <name>Si_es_el_primero_otro</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>cantidad</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Guardar_primero_otro</targetReference>
+            </connector>
+            <label>Es el primero</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa si la búsqueda por OtherPhone devolvió contactos. Solo se llega aquí si nadie tiene ese número en MobilePhone.</description>
+        <name>Hay_otros</name>
+        <label>Hay otros</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_no_encontrado</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Ninguno</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_otros</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_otros</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Recorrer_otros</targetReference>
+            </connector>
+            <label>Si hay otros</label>
+        </rules>
+    </decisions>
+    <description>Busca a una persona por su celular, primero en MobilePhone (el principal) y, si nadie lo tiene, en OtherPhone. Lleva el celular a +57 y diez dígitos (acepta espacios, guiones, paréntesis y puntos; 10 dígitos que empiezan por 3, 57 con 12 dígitos o +57 con 10 dígitos). Si llega un MessagingEndUser que ya tiene contacto, lo usa directo. Devuelve el Id del contacto solo si hay exactamente uno; con dos o más no adivina. No devuelve el nombre de la persona. El celular identifica pero no autentica. Es global: lo usan todos los frentes.</description>
     <environments>Default</environments>
     <formulas>
         <description>Número del MessagingEndUser en minúscula y sin el prefijo whatsapp:.</description>
@@ -531,6 +607,21 @@
     <interviewLabel>Contacto BuscarPorCelular {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Contacto BuscarPorCelular</label>
     <loops>
+        <description>Cuenta los contactos con ese número en OtherPhone, sin pasar de dos. Solo asigna.</description>
+        <name>Recorrer_otros</name>
+        <label>Recorrer otros</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Buscar_otros</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Es_el_primero_otro</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Cerrar</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
         <description>Cuenta los contactos con ese celular, sin pasar de dos. Solo asigna.</description>
         <name>Recorrer_contactos</name>
         <label>Recorrer contactos</label>
@@ -565,21 +656,21 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <description>Contactos cuyo celular es igual al número normalizado.</description>
-        <name>Buscar_contactos</name>
-        <label>Buscar contactos</label>
+        <description>Contactos cuyo OtherPhone es igual al número normalizado. Solo se consulta si nadie lo tiene en MobilePhone (el principal siempre gana).</description>
+        <name>Buscar_otros</name>
+        <label>Buscar otros</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Hay_contactos</targetReference>
+            <targetReference>Hay_otros</targetReference>
         </connector>
         <faultConnector>
             <targetReference>Fallo_consulta</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>MobilePhone</field>
+            <field>OtherPhone</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>celularNormalizado</elementReference>
@@ -614,6 +705,31 @@
         <object>MessagingEndUser</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <description>Contactos cuyo celular es igual al número normalizado.</description>
+        <name>Buscar_contactos</name>
+        <label>Buscar contactos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_contactos</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>MobilePhone</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>celularNormalizado</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
@@ -622,6 +738,14 @@
         </connector>
     </start>
     <status>Draft</status>
+    <variables>
+        <description>Opcional. Celular como lo escribió la persona, con espacios, guiones, paréntesis o puntos si los puso. Por ejemplo 300 111 2233 o +57 300-111-2233. Si llega, gana sobre el número del MessagingEndUser.</description>
+        <name>celular</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
     <variables>
         <description>Cuántos contactos tienen ese celular: 0, 1 o 2 (2 significa dos o más).</description>
         <name>cantidad</name>
@@ -633,14 +757,6 @@
         <value>
             <numberValue>0.0</numberValue>
         </value>
-    </variables>
-    <variables>
-        <description>Opcional. Celular como lo escribió la persona, con espacios, guiones, paréntesis o puntos si los puso. Por ejemplo 300 111 2233 o +57 300-111-2233. Si llega, gana sobre el número del MessagingEndUser.</description>
-        <name>celular</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
     </variables>
     <variables>
         <description>El celular en formato +57 y diez dígitos, por ejemplo +573001112233. Vacío si el formato es inválido.</description>
