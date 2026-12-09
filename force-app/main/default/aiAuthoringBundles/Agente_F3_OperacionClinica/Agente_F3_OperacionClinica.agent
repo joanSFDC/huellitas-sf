@@ -20,7 +20,7 @@ system:
 
 config:
     developer_name: "Agente_F3_OperacionClinica"
-    default_agent_user: "NEW AGENT USER"
+    default_agent_user: "agente.f3.operacion@huellitas-core.test"
     agent_label: "Agente F3 Operacion Clinica"
     description: "Agente conectado de Huellitas para operación clínica: responde al recordatorio de cita, registra mascotas, consulta vacunas y recoge el cuestionario previo a la consulta."
 
