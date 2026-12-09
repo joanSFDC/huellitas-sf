@@ -3,58 +3,30 @@
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
-        <description>Faltan datos obligatorios.</description>
-        <name>Error_datos</name>
-        <label>Error datos</label>
+        <description>La cita quedó cancelada.</description>
+        <name>Asignar_cancelada</name>
+        <label>Asignar cancelada</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>cancelada</assignToReference>
             <operator>Assign</operator>
             <value>
-                <booleanValue>false</booleanValue>
+                <booleanValue>true</booleanValue>
             </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>mensajeConfirmacion</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue></stringValue>
+                <elementReference>fMensaje</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>mensajeError</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Faltan el contacto o el número de la cita.</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <description>La identidad no está verificada: no se cambia nada.</description>
-        <name>Error_no_verificado</name>
-        <label>Error no verificado</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>cancelada</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeConfirmacion</assignToReference>
-            <operator>Assign</operator>
-            <value>
                 <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeError</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Falta verificar la identidad de la persona antes de cancelar.</stringValue>
             </value>
         </assignmentItems>
     </assignments>
@@ -87,9 +59,9 @@
         </assignmentItems>
     </assignments>
     <assignments>
-        <description>El contacto no tiene hogar.</description>
-        <name>Error_sin_hogar</name>
-        <label>Error sin hogar</label>
+        <description>Faltan datos obligatorios.</description>
+        <name>Error_datos</name>
+        <label>Error datos</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
@@ -110,35 +82,7 @@
             <assignToReference>mensajeError</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>No encontré un hogar para este contacto.</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <description>La cita no existe o no es de uno de sus hogares (mismo mensaje para no revelar si existe).</description>
-        <name>Error_no_encontrada</name>
-        <label>Error no encontrada</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>cancelada</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeConfirmacion</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeError</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>No encontré esa cita entre las citas de tu hogar.</stringValue>
+                <stringValue>Faltan el contacto o el número de la cita.</stringValue>
             </value>
         </assignmentItems>
     </assignments>
@@ -171,6 +115,90 @@
         </assignmentItems>
     </assignments>
     <assignments>
+        <description>La cita no existe o no es de uno de sus hogares (mismo mensaje para no revelar si existe).</description>
+        <name>Error_no_encontrada</name>
+        <label>Error no encontrada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cancelada</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeConfirmacion</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No encontré esa cita entre las citas de tu hogar.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>La identidad no está verificada: no se cambia nada.</description>
+        <name>Error_no_verificado</name>
+        <label>Error no verificado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cancelada</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeConfirmacion</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Falta verificar la identidad de la persona antes de cancelar.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El contacto no tiene hogar.</description>
+        <name>Error_sin_hogar</name>
+        <label>Error sin hogar</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cancelada</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeConfirmacion</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No encontré un hogar para este contacto.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
         <description>Ruta de fallo de las consultas y de la actualización: mensaje propio.</description>
         <name>Fallo_consulta</name>
         <label>Fallo consulta</label>
@@ -195,34 +223,6 @@
             <operator>Assign</operator>
             <value>
                 <stringValue>No pude cancelar la cita por un problema técnico. Intenta de nuevo en un momento.</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <description>La cita quedó cancelada.</description>
-        <name>Asignar_cancelada</name>
-        <label>Asignar cancelada</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>cancelada</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeConfirmacion</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>fMensaje</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeError</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
             </value>
         </assignmentItems>
     </assignments>
@@ -265,14 +265,6 @@
         </connector>
     </assignments>
     <constants>
-        <description>Horas de diferencia entre UTC y Bogotá (UTC menos 5, sin horario de verano).</description>
-        <name>cOffsetHoras</name>
-        <dataType>Number</dataType>
-        <value>
-            <numberValue>5.0</numberValue>
-        </value>
-    </constants>
-    <constants>
         <description>Motivo que queda en la cita cancelada.</description>
         <name>cMotivo</name>
         <dataType>String</dataType>
@@ -280,65 +272,14 @@
             <stringValue>Cancelada por la clienta</stringValue>
         </value>
     </constants>
-    <decisions>
-        <description>Revisa que lleguen el contacto y el número de cita.</description>
-        <name>Datos_completos</name>
-        <label>Datos completos</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Error_datos</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Faltan datos</defaultConnectorLabel>
-        <rules>
-            <name>Si_hay_datos</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>contactoId</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>numeroCita</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Identidad_verificada</targetReference>
-            </connector>
-            <label>Si hay datos</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>Segunda llave: el agente debe haber verificado a la persona. No reemplaza la validación por hogar de más abajo.</description>
-        <name>Identidad_verificada</name>
-        <label>Identidad verificada</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Error_no_verificado</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No verificado</defaultConnectorLabel>
-        <rules>
-            <name>Si_verificado</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>clienteVerificado</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Canal_valido</targetReference>
-            </connector>
-            <label>Si está verificado</label>
-        </rules>
-    </decisions>
+    <constants>
+        <description>Horas de diferencia entre UTC y Bogotá (UTC menos 5, sin horario de verano).</description>
+        <name>cOffsetHoras</name>
+        <dataType>Number</dataType>
+        <value>
+            <numberValue>5.0</numberValue>
+        </value>
+    </constants>
     <decisions>
         <description>El canal debe ser WhatsApp o Chat web.</description>
         <name>Canal_valido</name>
@@ -373,32 +314,6 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Revisa que el contacto tenga hogar.</description>
-        <name>Tiene_hogar</name>
-        <label>Tiene hogar</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Error_sin_hogar</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Sin hogar</defaultConnectorLabel>
-        <rules>
-            <name>Si_tiene_hogar</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>subHogarCantidad</leftValueReference>
-                <operator>GreaterThan</operator>
-                <rightValue>
-                    <numberValue>0.0</numberValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Buscar_cita</targetReference>
-            </connector>
-            <label>Si tiene hogar</label>
-        </rules>
-    </decisions>
-    <decisions>
         <description>Revisa que la cita exista.</description>
         <name>Cita_existe</name>
         <label>Cita existe</label>
@@ -422,6 +337,39 @@
                 <targetReference>Buscar_mascota</targetReference>
             </connector>
             <label>Si existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que lleguen el contacto y el número de cita.</description>
+        <name>Datos_completos</name>
+        <label>Datos completos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_datos</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Faltan datos</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_datos</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contactoId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>numeroCita</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Identidad_verificada</targetReference>
+            </connector>
+            <label>Si hay datos</label>
         </rules>
     </decisions>
     <decisions>
@@ -455,6 +403,32 @@
                 <targetReference>Buscar_sede</targetReference>
             </connector>
             <label>Si es del hogar</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Segunda llave: el agente debe haber verificado a la persona. No reemplaza la validación por hogar de más abajo.</description>
+        <name>Identidad_verificada</name>
+        <label>Identidad verificada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_no_verificado</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No verificado</defaultConnectorLabel>
+        <rules>
+            <name>Si_verificado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>clienteVerificado</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Canal_valido</targetReference>
+            </connector>
+            <label>Si está verificado</label>
         </rules>
     </decisions>
     <decisions>
@@ -497,8 +471,46 @@
             <label>Si se puede</label>
         </rules>
     </decisions>
+    <decisions>
+        <description>Revisa que el contacto tenga hogar.</description>
+        <name>Tiene_hogar</name>
+        <label>Tiene hogar</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_hogar</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin hogar</defaultConnectorLabel>
+        <rules>
+            <name>Si_tiene_hogar</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>subHogarCantidad</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_cita</targetReference>
+            </connector>
+            <label>Si tiene hogar</label>
+        </rules>
+    </decisions>
     <description>Cancela una cita de la persona. Valida que haya identidad verificada, que la cita sea de uno de sus hogares (el suyo o aquel donde es cuidadora), que esté Programada o Confirmada y que sea futura; si no, no cambia nada. Deja Estado__c = Cancelada, Motivo_Cancelacion__c = Cancelada por la clienta, el canal y la fecha del cambio. Devuelve un mensaje con la mascota, la fecha, la hora y la sede. Sin límite de anticipación (S-1). El horario cancelado vuelve a quedar libre. Lo usa el agente en f2-s2.</description>
     <environments>Default</environments>
+    <formulas>
+        <description>Fecha de la cita, dd/mm/aaaa.</description>
+        <name>fFechaTexto</name>
+        <dataType>String</dataType>
+        <expression>LPAD(TEXT(DAY(DATEVALUE({!fLocal}))),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; LPAD(TEXT(MONTH(DATEVALUE({!fLocal}))),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; TEXT(YEAR(DATEVALUE({!fLocal})))</expression>
+    </formulas>
+    <formulas>
+        <description>Hora de la cita, HH:mm.</description>
+        <name>fHoraTexto</name>
+        <dataType>String</dataType>
+        <expression>LPAD(TEXT(HOUR(TIMEVALUE({!fLocal}))),2,&quot;0&quot;) &amp; &quot;:&quot; &amp; LPAD(TEXT(MINUTE(TIMEVALUE({!fLocal}))),2,&quot;0&quot;)</expression>
+    </formulas>
     <formulas>
         <description>Inicio de la cita en hora de Bogotá.</description>
         <name>fLocal</name>
@@ -506,22 +518,10 @@
         <expression>{!Buscar_cita.Inicio__c} - {!cOffsetHoras}/24</expression>
     </formulas>
     <formulas>
-        <description>Fecha de la cita, dd/mm/aaaa.</description>
-        <name>fFechaTexto</name>
-        <dataType>String</dataType>
-        <expression>LPAD(TEXT(DAY(DATEVALUE({!fLocal}))),2,"0") &amp; "/" &amp; LPAD(TEXT(MONTH(DATEVALUE({!fLocal}))),2,"0") &amp; "/" &amp; TEXT(YEAR(DATEVALUE({!fLocal})))</expression>
-    </formulas>
-    <formulas>
-        <description>Hora de la cita, HH:mm.</description>
-        <name>fHoraTexto</name>
-        <dataType>String</dataType>
-        <expression>LPAD(TEXT(HOUR(TIMEVALUE({!fLocal}))),2,"0") &amp; ":" &amp; LPAD(TEXT(MINUTE(TIMEVALUE({!fLocal}))),2,"0")</expression>
-    </formulas>
-    <formulas>
         <description>Confirmación con mascota, fecha, hora y sede.</description>
         <name>fMensaje</name>
         <dataType>String</dataType>
-        <expression>"Listo. Cancelé la cita de " &amp; {!Buscar_mascota.Name} &amp; " del " &amp; {!fFechaTexto} &amp; " a las " &amp; {!fHoraTexto} &amp; " en la sede " &amp; {!Buscar_sede.Name} &amp; "."</expression>
+        <expression>&quot;Listo. Cancelé la cita de &quot; &amp; {!Buscar_mascota.Name} &amp; &quot; del &quot; &amp; {!fFechaTexto} &amp; &quot; a las &quot; &amp; {!fHoraTexto} &amp; &quot; en la sede &quot; &amp; {!Buscar_sede.Name} &amp; &quot;.&quot;</expression>
     </formulas>
     <interviewLabel>Cita Cancelar {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Cita Cancelar</label>

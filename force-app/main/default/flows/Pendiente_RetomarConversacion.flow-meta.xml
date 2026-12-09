@@ -45,27 +45,6 @@
         </assignmentItems>
     </assignments>
     <assignments>
-        <description>No llegó el código de la sede: no se crea nada. El agente debe preguntar la sede.</description>
-        <name>Error_sin_sede</name>
-        <label>Error sin sede</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>creada</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeError</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>No llegó la sede. Pregúntale a la persona de qué sede es y vuelve a intentar.</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
         <description>El código de sede no corresponde a ninguna sede activa: no se crea nada.</description>
         <name>Error_sede</name>
         <label>Error sede</label>
@@ -83,6 +62,27 @@
             <operator>Assign</operator>
             <value>
                 <stringValue>No encontré la sede indicada.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>No llegó el código de la sede: no se crea nada. El agente debe preguntar la sede.</description>
+        <name>Error_sin_sede</name>
+        <label>Error sin sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>creada</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No llegó la sede. Pregúntale a la persona de qué sede es y vuelve a intentar.</stringValue>
             </value>
         </assignmentItems>
     </assignments>
@@ -142,32 +142,6 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Revisa que llegue el código de la sede. No hay cola por defecto.</description>
-        <name>Sede_indicada</name>
-        <label>Sede indicada</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Error_sin_sede</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Sin sede</defaultConnectorLabel>
-        <rules>
-            <name>Si_hay_sede</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>fCodigo</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Buscar_sede</targetReference>
-            </connector>
-            <label>Si hay sede</label>
-        </rules>
-    </decisions>
-    <decisions>
         <description>Revisa que el código corresponda a una sede activa.</description>
         <name>Sede_existe</name>
         <label>Sede existe</label>
@@ -191,6 +165,32 @@
                 <targetReference>Asignar_cola</targetReference>
             </connector>
             <label>Si existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que llegue el código de la sede. No hay cola por defecto.</description>
+        <name>Sede_indicada</name>
+        <label>Sede indicada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_sede</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin sede</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_sede</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fCodigo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_sede</targetReference>
+            </connector>
+            <label>Si hay sede</label>
         </rules>
     </decisions>
     <description>Deja una Task «Retomar conversación» en la cola de la sede para que una persona de Huellitas contacte a quien escribió (ADR-027). Se usa cuando el agente no puede resolver: no hay cita, no se identifica a la persona, no hay respuesta publicada o la verificación falló. No hay cola por defecto: si no llega la sede o no existe, no crea nada y devuelve un mensaje (el agente debe preguntar la sede). Guarda el motivo, el canal, el resumen y el celular en la Descripción. Lo usan f2-s2, f2-s3, f2-s4 y la verificación de identidad.</description>

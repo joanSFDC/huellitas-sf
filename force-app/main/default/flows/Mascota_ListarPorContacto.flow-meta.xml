@@ -5,8 +5,8 @@
     <assignments>
         <name>Asignar_error_sin_hogar</name>
         <label>Asignar error sin hogar</label>
-        <locationX>754</locationX>
-        <locationY>350</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>cantidadMascotas</assignToReference>
             <operator>Assign</operator>
@@ -28,8 +28,8 @@
     <assignments>
         <name>Asignar_error_sin_mascotas</name>
         <label>Asignar error sin mascotas</label>
-        <locationX>50</locationX>
-        <locationY>1082</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>mensajeError</assignToReference>
             <operator>Assign</operator>
@@ -44,8 +44,8 @@
     <assignments>
         <name>Asignar_mascota_unica</name>
         <label>Asignar mascota unica</label>
-        <locationX>314</locationX>
-        <locationY>1082</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>mascotaIdUnica</assignToReference>
             <operator>Assign</operator>
@@ -60,8 +60,8 @@
     <assignments>
         <name>Cerrar_resultado</name>
         <label>Cerrar resultado</label>
-        <locationX>314</locationX>
-        <locationY>866</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>resumenMascotas</assignToReference>
             <operator>Assign</operator>
@@ -76,8 +76,8 @@
     <assignments>
         <name>Inicializar</name>
         <label>Inicializar</label>
-        <locationX>314</locationX>
-        <locationY>350</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>cantidadMascotas</assignToReference>
             <operator>Assign</operator>
@@ -92,8 +92,8 @@
     <assignments>
         <name>Sumar</name>
         <label>Sumar mascota</label>
-        <locationX>402</locationX>
-        <locationY>674</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>cantidadMascotas</assignToReference>
             <operator>Add</operator>
@@ -122,8 +122,8 @@
     <decisions>
         <name>Contacto_tiene_hogar</name>
         <label>Contacto tiene hogar</label>
-        <locationX>534</locationX>
-        <locationY>242</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <defaultConnector>
             <targetReference>Asignar_error_sin_hogar</targetReference>
         </defaultConnector>
@@ -147,8 +147,8 @@
     <decisions>
         <name>Cuantas_mascotas</name>
         <label>Cuantas mascotas</label>
-        <locationX>314</locationX>
-        <locationY>974</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <defaultConnector>
             <targetReference>END_ELEMENT_1</targetReference>
         </defaultConnector>
@@ -187,8 +187,8 @@
     <description>Lista las mascotas activas de los hogares de un contacto (cantidad, nombres y Id si hay una sola). Incluye las mascotas de todos los hogares en los que la persona tiene una relación activa, por ejemplo como cuidadora, no solo las del hogar de su contacto. Lo usa el agente en f2-s1 y f2-s2.</description>
     <ends>
         <name>END_ELEMENT_1</name>
-        <locationX>534</locationX>
-        <locationY>1358</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
     </ends>
     <environments>Default</environments>
     <formulas>
@@ -206,8 +206,8 @@
     <loops>
         <name>Recorrer_mascotas</name>
         <label>Recorrer mascotas</label>
-        <locationX>314</locationX>
-        <locationY>566</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <collectionReference>Buscar_mascotas</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
@@ -239,8 +239,8 @@
     <recordLookups>
         <name>Buscar_mascotas</name>
         <label>Buscar mascotas</label>
-        <locationX>314</locationX>
-        <locationY>458</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Recorrer_mascotas</targetReference>
@@ -267,7 +267,7 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>408</locationX>
+        <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Listar_hogares</targetReference>
@@ -299,23 +299,6 @@
             <name>hogarIds</name>
         </outputAssignments>
     </subflows>
-    <variables>
-        <description>Cuántos hogares tiene el contacto, según Hogar_ListarPorContacto. Dato técnico.</description>
-        <name>subHogarCantidad</name>
-        <dataType>Number</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <scale>0</scale>
-    </variables>
-    <variables>
-        <description>Id de los hogares del contacto, según Hogar_ListarPorContacto. Se usan para filtrar las mascotas. Dato técnico.</description>
-        <name>subHogarIds</name>
-        <dataType>String</dataType>
-        <isCollection>true</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
     <variables>
         <description>Cantidad de mascotas activas del hogar del contacto. 0 si no hay o si no se encontró el hogar.</description>
         <name>cantidadMascotas</name>
@@ -356,6 +339,23 @@
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Cuántos hogares tiene el contacto, según Hogar_ListarPorContacto. Dato técnico.</description>
+        <name>subHogarCantidad</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Id de los hogares del contacto, según Hogar_ListarPorContacto. Se usan para filtrar las mascotas. Dato técnico.</description>
+        <name>subHogarIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
     </variables>
     <variables>
         <name>varLista</name>
