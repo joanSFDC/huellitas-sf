@@ -1,2 +1,7 @@
 # GitHub Actions
 .github/
+
+# Flows renombrados de F3 (RB-f3-04): el pipeline no debe borrarlos de la Org Core.
+# Quitar estas dos líneas en un PR posterior, después de fusionar el renombre.
+force-app/main/default/flows/FL_Mascota_Registrar.flow-meta.xml
+force-app/main/default/flows/FL_Vacunas_Consultar.flow-meta.xml
