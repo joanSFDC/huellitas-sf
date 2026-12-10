@@ -37,14 +37,17 @@ async function principal() {
   await leer('contactos', `SELECT Id, FirstName, LastName, AccountId, Description, IndividualId FROM Contact WHERE AccountId IN (${lista(idsCuentas.length ? idsCuentas : [''])})`, 'Contact');
   const nombresContactos = SEMILLA.hogares.map((h) => `${h.contacto.nombre}|${h.contacto.apellido}`);
   ids.contactos = ids.contactos.filter((c) => nombresContactos.includes(`${c.FirstName}|${c.LastName}`));
+  // Mascota__c no lleva marca: solo se toman mascotas de hogares que SI llevan la marca.
+  const idsCuentasMarcadas = ids.cuentas.filter((c) => c.Description === MARCA).map((c) => c.Id);
   await leer('mascotas', `SELECT Id, Name, Hogar__c FROM Mascota__c WHERE Hogar__c IN (${lista(idsCuentas.length ? idsCuentas : [''])})`, 'Mascota__c');
   const nombresMascotas = SEMILLA.hogares.flatMap((h) => h.mascotas.map((m) => m.nombre));
-  ids.mascotas = ids.mascotas.filter((m) => nombresMascotas.includes(m.Name));
+  ids.mascotas = ids.mascotas.filter((m) => nombresMascotas.includes(m.Name) && idsCuentasMarcadas.includes(m.Hogar__c));
   await leer('assets', `SELECT Id, Name, Description FROM Asset WHERE AccountId IN (${lista(idsCuentas.length ? idsCuentas : [''])})`, 'Asset');
   ids.assets = ids.assets.filter((a) => a.Description === MARCA);
 
   const idsMascotas = ids.mascotas.map((m) => m.Id);
-  const ind = ids.contactos.map((c) => c.IndividualId).filter(Boolean);
+  // Solo los Individual de contactos con la marca: nunca los de contactos ajenos con el mismo nombre.
+  const ind = ids.contactos.filter((c) => c.Description === MARCA).map((c) => c.IndividualId).filter(Boolean);
   const idsContactos = ids.contactos.map((c) => c.Id);
   const fechaCita = SEMILLA.hogares.find((h) => h.citaAtendida)?.citaAtendida.inicio.replace('.000Z', 'Z');
   await leer('citas', idsMascotas.length && fechaCita
@@ -74,11 +77,11 @@ async function principal() {
 
   const pasos = [
     ['ContactPointTypeConsent', () => borrarObjeto({ org, sobject: 'ContactPointTypeConsent', ids: ids.consents.map((c) => c.Id), log, etiqueta: 'ContactPointTypeConsent' })],
-    ['Individual', () => borrarObjeto({ org, sobject: 'Individual', ids: ids.individuos.map((i) => i.Id), nombres: new Map(ids.individuos.map((i) => [i.Id, i.LastName])), log, etiqueta: 'Individual' })],
     ['Cita', () => borrarObjeto({ org, sobject: 'Cita__c', ids: ids.citas.map((c) => c.Id), log, etiqueta: 'Cita__c' })],
     ['Asset', () => borrarObjeto({ org, sobject: 'Asset', ids: ids.assets.map((a) => a.Id), nombres: new Map(ids.assets.map((a) => [a.Id, a.Name])), log, etiqueta: 'Asset' })],
     ['Mascota', () => borrarObjeto({ org, sobject: 'Mascota__c', ids: idsMascotas, nombres: new Map(ids.mascotas.map((m) => [m.Id, m.Name])), log, etiqueta: 'Mascota__c' })],
     ['Contact', () => borrarObjeto({ org, sobject: 'Contact', ids: contactos.map((c) => c.Id), nombres: new Map(contactos.map((c) => [c.Id, `${c.FirstName} ${c.LastName}`])), log, etiqueta: 'Contact' })],
+    ['Individual', () => borrarObjeto({ org, sobject: 'Individual', ids: ids.individuos.map((i) => i.Id), nombres: new Map(ids.individuos.map((i) => [i.Id, i.LastName])), log, etiqueta: 'Individual' })],
     ['Account', () => borrarObjeto({ org, sobject: 'Account', ids: cuentas.map((c) => c.Id), nombres: new Map(cuentas.map((c) => [c.Id, c.Name])), log, etiqueta: 'Account' })],
     ['PricebookEntry', () => borrarObjeto({ org, sobject: 'PricebookEntry', ids: ids.precios.map((p) => p.Id), nombres: new Map(ids.precios.map((p) => [p.Id, p.Product2?.Name])), log, etiqueta: 'PricebookEntry' })],
     ['Product2', () => borrarObjeto({ org, sobject: 'Product2', ids: ids.productos.map((p) => p.Id), nombres: new Map(ids.productos.map((p) => [p.Id, p.Name])), log, etiqueta: 'Product2' })],
