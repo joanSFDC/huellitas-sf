@@ -31,7 +31,7 @@ const CAMPOS_CONOCIDOS = [
   'Valor_Cobrado__c', 'Tipo__c', 'Notas__c', 'Contacto__c', 'Clave__c', 'Plata_Desde__c', 'Oro_Desde__c',
   'Descuento_Bronce__c', 'Descuento_Plata__c', 'Descuento_Oro__c', 'Puntos_Muestra__c', 'IndividualId',
   'MobilePhone', 'Description', 'Valor_Mensual__c', 'Status', 'Puntos_Canje__c', 'ProductCode', 'Family',
-  'BillingCity', 'RecordTypeId'
+  'BillingCity', 'RecordTypeId', 'CurrencyIsoCode', 'PurchaseDate', 'UsageEndDate'
 ];
 
 // Convierte el texto de --values (k='v' k=1 k=true) a objeto.
@@ -82,6 +82,7 @@ function consultar(soql) {
   if (/^SELECT Profile\.PermissionsModifyAllData FROM User WHERE Username/.test(soql)) return [{ Profile: { PermissionsModifyAllData: true } }];
   if (/FROM RecordType/.test(soql)) return [{ Id: '012FAKEHOGAR00000' }];
   if (/FROM Pricebook2/.test(soql)) return [{ Id: '01sFAKESTANDARD0' }];
+  if (/FROM CurrencyType/.test(soql)) return [{ IsoCode: 'COP', IsActive: true }, { IsoCode: 'USD', IsActive: true }];
   if (/FROM Group/.test(soql)) return [{ DeveloperName: 'Cola_Bogota' }];
   const m = soql.match(/FROM (\w+)(?: (WHERE.*))?$/);
   if (!m) return [];

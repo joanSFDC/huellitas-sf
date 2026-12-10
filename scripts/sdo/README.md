@@ -87,6 +87,10 @@ Estos valores están aprobados para la prueba y viven en `datos/semilla.json`:
 - `Asset` del plan: `Status` = `Installed`.
 - Canal de consentimiento `CaptureContactPointType` = `Phone`. El picklist de la org no tiene `WhatsApp`; los valores válidos son Email, Phone, Web, Social, MailingAddress, InPerson y Video.
 - Bulto de canje `CANJE-BULTO` (200 puntos, precio 0).
+- Moneda `COP` (`moneda` en el manifiesto). Se envía como `CurrencyIsoCode` a `PricebookEntry`, `Asset` y `Cita__c` solo si la org es multimoneda. `Product2` no tiene moneda. Si la moneda no está activa en la org, el script aborta antes de escribir.
+- Fechas del plan `QA-Plan Completo Mishi`: `PurchaseDate` 2026-04-01 y `UsageEndDate` 2027-04-01 (`fechaCompra` y `fechaFin` en el manifiesto).
+- `reutilizarExistente`: SKUs que la semilla reutiliza si ya existen en la org sin marca (hoy `CON-SEN-7`, el producto provisional de Juan Diego). No se renombran ni se modifican; el log lo marca como `(reutilizado)`. Cualquier otro SKU sigue exigiendo la marca.
+- Los hogares de la semilla usan los nombres del juego de Juandi (`QA-Hogar Méndez`, `QA-Hogar Pérez (Esteban)`, `QA-Hogar Pérez (Adriana)`), y sus mascotas se llaman `Mishi`, `Tomate`, `Thor` y `Rex`. La carga los reconoce y los deja como `[EXISTE]`.
 - Tipos de org permitidos: `Developer Edition` y `Enterprise Edition` (ver `config/proteccion.json`).
 
 ## Tests

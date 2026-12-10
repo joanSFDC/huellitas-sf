@@ -1,6 +1,8 @@
 {
   "_comentario": "Manifiesto de la semilla CRM (opcion A: solo las clientas/os de la HU F4). Las sedes se leen de docs/runbook/datos/RB-base-03-sedes.csv. Los valores fueron aprobados por el equipo para la prueba.",
   "marca": "QA-semilla-huellitas",
+  "moneda": "COP",
+  "reutilizarExistente": ["CON-SEN-7"],
   "controles": {
     "carolinaTotalCSVCOP": 341500,
     "carolinaPuntosCSV": 34,
@@ -46,23 +48,25 @@
   "hogares": [
     {
       "clave": "carolina",
-      "cuenta": "QA-Hogar Carolina",
+      "cuenta": "QA-Hogar Méndez",
       "ciudad": "Bogotá",
       "contacto": { "nombre": "Carolina", "apellido": "Méndez", "celular": "+573157713320", "correo": "caromendez@mail.example", "puntosMuestra": 250 },
       "mascotas": [
-        { "nombre": "QA-Mishi", "especie": "Gato", "fechaNacimiento": null },
-        { "nombre": "QA-Tomate", "especie": "Gato", "fechaNacimiento": null }
+        { "nombre": "Mishi", "especie": "Gato", "fechaNacimiento": null },
+        { "nombre": "Tomate", "especie": "Gato", "fechaNacimiento": null }
       ],
       "plan": {
         "nombre": "QA-Plan Completo Mishi",
         "producto": "PLAN-COMPLETO",
-        "mascota": "QA-Mishi",
+        "mascota": "Mishi",
         "valorMensual": 89900,
         "estadoAsset": "Installed",
+        "fechaCompra": "2026-04-01",
+        "fechaFin": "2027-04-01",
         "nota": "Estado Installed: el asset queda activo en la semilla."
       },
       "citaAtendida": {
-        "mascota": "QA-Mishi",
+        "mascota": "Mishi",
         "sede": "BOG",
         "tipo": "Consulta",
         "estado": "Atendida",
@@ -75,11 +79,11 @@
     },
     {
       "clave": "esteban",
-      "cuenta": "QA-Hogar Esteban",
+      "cuenta": "QA-Hogar Pérez (Esteban)",
       "ciudad": "Chía",
       "contacto": { "nombre": "Esteban", "apellido": "Pérez", "celular": "+573018689420", "correo": "esteban.perez@example.com" },
       "mascotas": [
-        { "nombre": "QA-Thor", "especie": "Perro", "fechaNacimiento": "2016-05-01" }
+        { "nombre": "Thor", "especie": "Perro", "fechaNacimiento": "2016-05-01" }
       ],
       "consentimientos": [
         { "proposito": "Promociones", "estado": "OptIn" },
@@ -88,11 +92,11 @@
     },
     {
       "clave": "adriana",
-      "cuenta": "QA-Hogar Adriana",
+      "cuenta": "QA-Hogar Pérez (Adriana)",
       "ciudad": "Medellín",
       "contacto": { "nombre": "Adriana", "apellido": "Pérez", "celular": "+573002231456", "correo": "adriana.perez@correo.example" },
       "mascotas": [
-        { "nombre": "QA-Rex", "especie": "Perro", "fechaNacimiento": "2017-03-01" }
+        { "nombre": "Rex", "especie": "Perro", "fechaNacimiento": "2017-03-01" }
       ],
       "consentimientos": [
         { "proposito": "Promociones", "estado": "OptOut" },

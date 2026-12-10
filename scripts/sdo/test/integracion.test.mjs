@@ -163,13 +163,75 @@ test('cargar-semilla no reutiliza un Individual ajeno con el mismo nombre', () =
 });
 
 test('cargar-semilla no reutiliza un producto ajeno con el mismo ProductCode', () => {
+  // CON-PER-8 no esta en reutilizarExistente: la regla de la marca sigue aplicando.
   estadoInicial({
-    Product2: [{ Id: '01tAJENO00000001', Name: 'Concentrado Senior 7+ (PROVISIONAL)', ProductCode: 'CON-SEN-7', Description: 'Producto provisional' }]
+    Product2: [{ Id: '01tAJENO00000001', Name: 'Concentrado adulto perro 8 kg (PROVISIONAL)', ProductCode: 'CON-PER-8', Description: 'Producto provisional' }]
   });
   const r = correr('cargar-semilla.mjs', ['--ejecutar']);
   assert.equal(r.code, 0, r.salida);
   const productos = cargarEstado().registros.Product2;
   assert.ok(productos.some((p) => p.Id === '01tAJENO00000001'), 'el producto ajeno sigue intacto');
-  const propios = productos.filter((p) => p.ProductCode === 'CON-SEN-7' && String(p.Description).startsWith('QA-semilla-huellitas'));
-  assert.equal(propios.length, 1, 'la semilla crea su propio CON-SEN-7');
+  const propios = productos.filter((p) => p.ProductCode === 'CON-PER-8' && String(p.Description).startsWith('QA-semilla-huellitas'));
+  assert.equal(propios.length, 1, 'la semilla crea su propio CON-PER-8');
+});
+
+test('cargar-semilla reutiliza el CON-SEN-7 de la org (en reutilizarExistente) sin modificarlo ni duplicarlo', () => {
+  estadoInicial({
+    Product2: [{ Id: '01tJUANDI0000001', Name: 'Concentrado Senior 7+ (PROVISIONAL)', ProductCode: 'CON-SEN-7', Description: 'Producto provisional', CurrencyIsoCode: 'COP' }]
+  });
+  const r = correr('cargar-semilla.mjs', ['--ejecutar']);
+  assert.equal(r.code, 0, r.salida);
+  const productos = cargarEstado().registros.Product2;
+  const sen = productos.filter((p) => p.ProductCode === 'CON-SEN-7');
+  assert.equal(sen.length, 1, 'no se crea un segundo CON-SEN-7');
+  assert.equal(sen[0].Name, 'Concentrado Senior 7+ (PROVISIONAL)', 'no se renombra');
+  assert.match(r.salida, /\[EXISTE\] Product2 .*reutilizado/);
+});
+
+test('cargar-semilla envia CurrencyIsoCode COP a PricebookEntry, Asset y Cita__c, y las fechas del plan', () => {
+  estadoInicial();
+  const r = correr('cargar-semilla.mjs', ['--ejecutar']);
+  assert.equal(r.code, 0, r.salida);
+  const estado = cargarEstado().registros;
+  assert.ok(estado.PricebookEntry.every((e) => e.CurrencyIsoCode === 'COP'), 'todas las entradas en COP');
+  assert.ok(estado.Asset.every((a) => a.CurrencyIsoCode === 'COP'), 'asset en COP');
+  assert.ok(estado.Cita__c.every((c) => c.CurrencyIsoCode === 'COP'), 'cita en COP');
+  const asset = estado.Asset[0];
+  assert.equal(asset.PurchaseDate, '2026-04-01');
+  assert.equal(asset.UsageEndDate, '2027-04-01');
+});
+
+test('cargar-semilla no pide ni envia moneda a Product2 (el campo no existe ahi)', () => {
+  estadoInicial();
+  correr('cargar-semilla.mjs', ['--ejecutar']);
+  const productos = cargarEstado().registros.Product2;
+  assert.ok(productos.every((p) => p.CurrencyIsoCode === undefined), 'Product2 no recibe moneda');
+});
+
+test('limpiar-semilla no borra mascotas ni Individual de un juego sin marca con los mismos nombres', () => {
+  // Juego de otra persona: mismos nombres de la semilla, pero sin la marca QA-semilla-huellitas.
+  estadoInicial({
+    Account: [{ Id: '001JUANDI', Name: 'QA-Hogar Méndez', Description: '', RecordTypeId: 'x' }],
+    Contact: [{ Id: '003JUANDI', FirstName: 'Carolina', LastName: 'Méndez', AccountId: '001JUANDI', IndividualId: '0PKJUANDI', Description: '' }],
+    Individual: [{ Id: '0PKJUANDI', FirstName: 'Carolina', LastName: 'Méndez' }],
+    Mascota__c: [{ Id: 'a4pJUANDI', Name: 'Mishi', Hogar__c: '001JUANDI' }]
+  });
+  const r = correr('limpiar-semilla.mjs', ['--ejecutar']);
+  assert.equal(r.code, 0, r.salida);
+  const estado = cargarEstado().registros;
+  assert.ok(estado.Mascota__c.some((m) => m.Id === 'a4pJUANDI'), 'la mascota ajena sigue');
+  assert.ok(estado.Individual.some((i) => i.Id === '0PKJUANDI'), 'el Individual ajeno sigue');
+  assert.ok(estado.Account.some((a) => a.Id === '001JUANDI'), 'la cuenta ajena sigue');
+  assert.ok(estado.Contact.some((c) => c.Id === '003JUANDI'), 'el contacto ajeno sigue');
+  assert.equal(r.log.filter((l) => l.startsWith('BORRAR')).length, 0, 'no debe haber borrados');
+});
+
+test('limpiar-semilla borra los contactos antes que sus Individual', () => {
+  estadoInicial();
+  correr('cargar-semilla.mjs', ['--ejecutar']);
+  const r = correr('limpiar-semilla.mjs', ['--ejecutar']);
+  assert.equal(r.code, 0, r.salida);
+  const pos = (obj) => r.log.findIndex((l) => l.startsWith(`BORRAR ${obj} `));
+  assert.ok(pos('Contact') >= 0 && pos('Individual') >= 0, 'deben borrarse contactos e individuos');
+  assert.ok(pos('Contact') < pos('Individual'), 'el Individual se borra despues de su contacto');
 });

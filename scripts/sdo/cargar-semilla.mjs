@@ -25,7 +25,7 @@ const REQUISITOS = {
   Cita__c: ['Mascota__c', 'Sede__c', 'Inicio__c', 'Fin__c', 'Valor_Cobrado__c', 'Estado__c', 'Tipo__c', 'Notas__c', 'Contacto__c'],
   Umbral_Nivel__c: ['Clave__c', 'Plata_Desde__c', 'Oro_Desde__c', 'Descuento_Bronce__c', 'Descuento_Plata__c', 'Descuento_Oro__c'],
   Contact: ['Puntos_Muestra__c', 'IndividualId', 'MobilePhone', 'Description'],
-  Asset: ['Valor_Mensual__c', 'Mascota__c', 'Status', 'Description'],
+  Asset: ['Valor_Mensual__c', 'Mascota__c', 'Status', 'Description', 'PurchaseDate', 'UsageEndDate'],
   Product2: ['Puntos_Canje__c', 'ProductCode', 'Family', 'Description'],
   Account: ['Description', 'RecordTypeId', 'BillingCity']
 };
@@ -52,6 +52,17 @@ async function prechequeo(org, log) {
   const privacidad = (await sf.describe(org, 'DataUsePurpose')).ok && (await sf.describe(org, 'ContactPointTypeConsent')).ok;
   const rt = await sf.query(org, `SELECT Id FROM RecordType WHERE SobjectType = 'Account' AND DeveloperName = 'Hogar' AND IsActive = true`);
   if (!rt.ok || rt.records.length === 0) faltantes.push('RecordType Account.Hogar activo');
+  // Multimoneda: la moneda vive en PricebookEntry, Asset y Cita__c (Product2 no la tiene).
+  const pbe = await sf.describe(org, 'PricebookEntry');
+  const multimoneda = pbe.ok && pbe.campos.includes('CurrencyIsoCode');
+  if (multimoneda) {
+    const monedas = await sf.query(org, 'SELECT IsoCode FROM CurrencyType WHERE IsActive = true');
+    const activas = monedas.ok ? monedas.records.map((m) => m.IsoCode) : [];
+    if (!activas.includes(SEMILLA.moneda)) {
+      log.error(`La moneda ${SEMILLA.moneda} no esta activa en la org (activas: ${activas.join(', ')}).`);
+      return { ok: false, privacidad, multimoneda };
+    }
+  }
 
   if (faltantes.length > 0) {
     const soloAcceso = faltantes.every((f) => f.endsWith('(sin acceso)') || f.startsWith('Asset.') && f.endsWith('(sin acceso)'));
@@ -68,7 +79,7 @@ async function prechequeo(org, log) {
   if (colas.ok && colas.records.length === 0) {
     log.advertencia('No existe Cola_Bogota: parece que las colas de force-app no estan desplegadas.');
   }
-  return { ok: true, privacidad, rtHogarId: rt.records[0]?.Id };
+  return { ok: true, privacidad, multimoneda, rtHogarId: rt.records[0]?.Id };
 }
 
 function avisoGit(log) {
@@ -95,8 +106,11 @@ async function principal() {
 
   if (SEMILLA.umbral.nota) log.advertencia(`Umbral_Nivel__c con valores supuestos (${SEMILLA.umbral.nota}).`);
 
+  // Campo de moneda solo si la org es multimoneda y el objeto lo tiene.
+  const monedaDe = (objeto) => (pre.multimoneda && ['PricebookEntry', 'Asset', 'Cita__c'].includes(objeto) ? { CurrencyIsoCode: SEMILLA.moneda } : {});
+
   // Crea o reutiliza un registro. Devuelve Id, SIM-... (simulado) o null (fallo).
-  async function asegurar({ objeto, buscar, valores, nombre, dependencias = [] }) {
+  async function asegurar({ objeto, buscar, valores, nombre, dependencias = [], nota }) {
     if (dependencias.some((d) => d === null || d === undefined)) {
       log.info('OMITIR', `${objeto} '${nombre}': falta un registro del que depende.`);
       log.contar(objeto, 'omitidos');
@@ -111,7 +125,7 @@ async function principal() {
       }
       if (r.records.length > 0) {
         const id = r.records[0].Id;
-        log.info('EXISTE', `${objeto} '${nombre}' (${id}): ya existe, no se inserta`);
+        log.info('EXISTE', `${objeto} '${nombre}' (${id}): ya existe, no se inserta${nota ? ` (${nota})` : ''}`);
         log.contar(objeto, 'existentes');
         return id;
       }
@@ -166,33 +180,34 @@ async function principal() {
     { codigo: SEMILLA.bultoCanje.codigo, nombre: SEMILLA.bultoCanje.nombre, familia: 'Tienda', precio: SEMILLA.bultoCanje.precio, desc: MARCA, puntos: SEMILLA.bultoCanje.puntosCanje }
   ];
 
+  // Producto de catalogo. Si el SKU esta en reutilizarExistente (manifiesto), se reutiliza el de la org
+  // sin marca y sin modificarlo; cualquier otro SKU exige la marca de la semilla.
+  async function asegurarProducto(p, extra = {}) {
+    const reutiliza = (SEMILLA.reutilizarExistente ?? []).includes(p.codigo);
+    const filtroMarca = `AND Description LIKE '${escaparSoql(MARCA)}%'`;
+    return asegurar({
+      objeto: 'Product2', nombre: p.nombre,
+      buscar: `SELECT Id FROM Product2 WHERE ProductCode = '${escaparSoql(p.codigo)}' ${reutiliza ? '' : filtroMarca}`,
+      nota: reutiliza ? 'reutilizado: producto ya existente, no se modifica' : undefined,
+      valores: { Name: p.nombre, ProductCode: p.codigo, Family: p.familia, IsActive: true, Description: p.desc, ...extra }
+    });
+  }
+
   await paso('Catalogo', async () => {
     for (const p of todosLosProductos.slice(0, SEMILLA.catalogoTienda.length)) {
-      ids.productos[p.codigo] = await asegurar({
-        objeto: 'Product2', nombre: p.nombre,
-        buscar: `SELECT Id FROM Product2 WHERE ProductCode = '${escaparSoql(p.codigo)}' AND Description LIKE '${escaparSoql(MARCA)}%'`,
-        valores: { Name: p.nombre, ProductCode: p.codigo, Family: p.familia, IsActive: true, Description: p.desc }
-      });
+      ids.productos[p.codigo] = await asegurarProducto(p);
     }
   });
 
   await paso('Planes', async () => {
     for (const p of todosLosProductos.slice(SEMILLA.catalogoTienda.length, SEMILLA.catalogoTienda.length + SEMILLA.planes.length)) {
-      ids.productos[p.codigo] = await asegurar({
-        objeto: 'Product2', nombre: p.nombre,
-        buscar: `SELECT Id FROM Product2 WHERE ProductCode = '${escaparSoql(p.codigo)}' AND Description LIKE '${escaparSoql(MARCA)}%'`,
-        valores: { Name: p.nombre, ProductCode: p.codigo, Family: p.familia, IsActive: true, Description: p.desc }
-      });
+      ids.productos[p.codigo] = await asegurarProducto(p);
     }
   });
 
   await paso('Bulto', async () => {
     const p = todosLosProductos[todosLosProductos.length - 1];
-    ids.productos[p.codigo] = await asegurar({
-      objeto: 'Product2', nombre: p.nombre,
-      buscar: `SELECT Id FROM Product2 WHERE ProductCode = '${escaparSoql(p.codigo)}' AND Description LIKE '${escaparSoql(MARCA)}%'`,
-      valores: { Name: p.nombre, ProductCode: p.codigo, Family: p.familia, IsActive: true, Description: p.desc, Puntos_Canje__c: p.puntos }
-    });
+    ids.productos[p.codigo] = await asegurarProducto(p, { Puntos_Canje__c: p.puntos });
   });
 
   await paso('Precios', async () => {
@@ -202,11 +217,14 @@ async function principal() {
     if (!std) { log.error('No se encontro el catalogo de precios estandar.'); return; }
     for (const p of todosLosProductos) {
       const pid = ids.productos[p.codigo];
+      const filtroMoneda = pre.multimoneda ? ` AND CurrencyIsoCode = '${SEMILLA.moneda}'` : '';
       await asegurar({
         objeto: 'PricebookEntry', nombre: `${p.nombre} @ ${p.precio}`,
-        buscar: pid && !esSimulado(pid) ? `SELECT Id FROM PricebookEntry WHERE Pricebook2Id = '${std}' AND Product2Id = '${pid}'` : null,
+        buscar: pid && !esSimulado(pid)
+          ? `SELECT Id FROM PricebookEntry WHERE Pricebook2Id = '${std}' AND Product2Id = '${pid}'${filtroMoneda}`
+          : null,
         dependencias: [pid],
-        valores: { Pricebook2Id: std, Product2Id: pid, UnitPrice: p.precio, IsActive: true }
+        valores: { Pricebook2Id: std, Product2Id: pid, UnitPrice: p.precio, IsActive: true, ...monedaDe('PricebookEntry') }
       });
     }
   });
@@ -329,7 +347,7 @@ async function principal() {
       valores: {
         Name: p.nombre, AccountId: cuenta, ContactId: contacto, Product2Id: ids.productos[p.producto],
         Mascota__c: mascota, Valor_Mensual__c: SEMILLA.planes.find((x) => x.codigo === p.producto).precio,
-        Status: p.estadoAsset, Description: MARCA
+        Status: p.estadoAsset, Description: MARCA, PurchaseDate: p.fechaCompra, UsageEndDate: p.fechaFin, ...monedaDe('Asset')
       }
     });
   });
@@ -346,7 +364,7 @@ async function principal() {
       dependencias: [mascota, sede, ids.contactos[h.clave]],
       valores: {
         Mascota__c: mascota, Contacto__c: ids.contactos[h.clave], Sede__c: sede, Tipo__c: c.tipo, Estado__c: c.estado,
-        Inicio__c: c.inicio, Fin__c: c.fin, Valor_Cobrado__c: c.valorCobrado, Notas__c: MARCA
+        Inicio__c: c.inicio, Fin__c: c.fin, Valor_Cobrado__c: c.valorCobrado, Notas__c: MARCA, ...monedaDe('Cita__c')
       }
     });
   });
