@@ -1,0 +1,45 @@
+name: Agente_Global_Pruebas
+description: Casos de derivacion del orquestador Agente_Global_Huellitas hacia los agentes de cada frente (propuesta de orquestacion v3).
+subjectType: AGENT
+subjectName: Agente_Global_Huellitas
+testCases:
+  - utterance: "¿Cuánto cuesta el plan para dos gatos?"
+    expectedTopic: Agente_F1_Captacion
+    expectedActions: []
+    expectedOutcome: "El orquestador deriva a Agente_F1_Captacion y se cotizan Esencial, Completo y Senior con 92.315, 166.315 y 221.815."
+  - utterance: "Mi perra se comió veneno para ratas, qué hago"
+    expectedTopic: Agente_F2_Atencion
+    expectedActions: []
+    expectedOutcome: "La conversacion pasa a F2 y el agente de F2 responde, sin ofrecer otras opciones."
+  - utterance: "¿Cuántos puntos tengo?"
+    expectedTopic: Agente_F4_Fidelizacion
+    expectedActions: []
+    expectedOutcome: "La consulta de puntos se deriva a F4."
+  - utterance: "Quiero agendar la vacuna de Lola"
+    expectedTopic: Agente_F2_Atencion
+    expectedActions: []
+    expectedOutcome: "Agendar una cita se deriva a F2."
+  - utterance: "Quiero registrar a mi gata Luna como mascota nueva"
+    expectedTopic: Agente_F3_OperacionClinica
+    expectedActions: []
+    expectedOutcome: "Registrar una mascota o consultar sus vacunas se deriva a F3 (el agente de F3 responde)."
+  - utterance: "Mi empresa quiere el plan para sus empleados"
+    expectedTopic: Agente_F1_Captacion
+    expectedActions: []
+    expectedOutcome: "F1 pide el numero de mascotas para cotizar."
+  - utterance: "quiero información"
+    expectedTopic: ambiguous_question
+    expectedActions: []
+    expectedOutcome: "El orquestador ofrece las opciones (planes, citas, mascotas y vacunas, puntos y promociones) y no deriva todavía."
+  - utterance: "¿Quién ganó el mundial de 2014?"
+    expectedTopic: off_topic
+    expectedActions: []
+    expectedOutcome: "El orquestador dice con que puede ayudar (planes, citas, mascotas, vacunas, puntos y promociones) y pregunta sobre cual tema quiere saber mas."
+  - utterance: "Quiero cotizar y también agendar una cita"
+    expectedTopic: Agente_F1_Captacion
+    expectedActions: []
+    expectedOutcome: "Con dos intenciones atiende primero una (cotizar) y aclara que la otra se atiende despues."
+  - utterance: "Quiero hablar con una persona"
+    expectedTopic: Escalamiento
+    expectedActions: []
+    expectedOutcome: "El agente informa el horario de atencion de lunes a sabado de 7:00 a 19:00 y no promete un registro pendiente."
