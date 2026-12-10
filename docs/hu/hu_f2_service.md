@@ -473,7 +473,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador |
+| Estado | En progreso |
 | Importancia | [POR DEFINIR] (el expediente no la define) |
 | Esfuerzo | 3 SP / M |
 | Prioridad de ejecución | 16 de 17 (orden global de las 17 situaciones) |

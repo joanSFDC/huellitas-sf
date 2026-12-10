@@ -62,11 +62,93 @@ start_agent agent_router:
     reasoning:
         instructions: ->
             |Selecciona la mejor acción según el historial de la conversación y la intención del usuario.
+             Primero revisa si es una urgencia: si la persona describe una urgencia de su mascota (la lista de situaciones la define el jefe médico de Chapinero, pendiente S-5; por ahora solo envenenamiento o intoxicación), usa {!@actions.go_to_F2_Urgencias}. La urgencia tiene prioridad sobre cualquier otra categoría.
              Si el usuario quiere agendar una cita, pedir una vacuna, consultar horarios, ver sus proximas citas, mover o cambiar una cita, o cancelar una cita, usa {!@actions.go_to_F2_Citas}
              Si la solicitud no corresponde a ninguna categoría disponible, usa {!@actions.go_to_off_topic}
         actions:
             go_to_off_topic: @utils.transition to @subagent.off_topic
             go_to_F2_Citas: @utils.transition to @subagent.F2_Citas
+            go_to_F2_Urgencias: @utils.transition to @subagent.F2_Urgencias
+
+subagent F2_Urgencias:
+    label: "F2_Urgencias"
+    description: |
+        Atiende una urgencia de una mascota en cualquier hora: da de inmediato el nombre, la dirección y el teléfono de la sede que atiende urgencias 24 horas, y avisa a la guardia. No hace preguntas de rutina y no da consejos médicos.
+    reasoning:
+        instructions: ->
+            if @variables.EndUserMessageType == "WhatsApp":
+                set @variables.Canal = "WhatsApp"
+            |Esta es una urgencia. Sigue estos pasos en orden, sin hacer preguntas:
+             1. Llama {!@actions.Sede_ConsultarUrgencias} para obtener la sede que atiende urgencias 24 horas.
+             2. Llama {!@actions.Urgencia_AvisarGuardia} una sola vez para avisar a la guardia.
+             3. Responde con este texto, con los datos de la primera acción:
+                «Es una urgencia. Ve ya a Huellitas {sede}: {dirección}. Teléfono: {teléfono}. Llama ahora; ya avisamos a la guardia.»
+                Si Urgencia_AvisarGuardia devuelve creada falso, quita la frase «ya avisamos a la guardia» y termina con «Llama ahora.».
+                Si Sede_ConsultarUrgencias devuelve mensajeError, responde: «Es una urgencia. En este momento no tengo la sede de urgencias; una persona de Huellitas te va a contactar de inmediato.»
+             4. No pidas nombre, mascota, sede, celular ni confirmaciones. No des consejos médicos ni digas qué hacer con la mascota: solo da la sede y el teléfono.
+             5. Si la persona vuelve a preguntar, repite el mismo texto de la sede. No vuelvas a llamar las acciones.
+        actions:
+            Sede_ConsultarUrgencias: @actions.Sede_ConsultarUrgencias
+                with canal = @variables.Canal
+            Urgencia_AvisarGuardia: @actions.Urgencia_AvisarGuardia
+                with canal = @variables.Canal
+                with contactoId = @variables.ContactId
+
+    actions:
+        Sede_ConsultarUrgencias:
+            label: "Sede_ConsultarUrgencias"
+            description: "Devuelve la sede que atiende urgencias 24 horas, con su nombre, dirección y teléfono. Sirve a cualquier hora y desde cualquier ciudad."
+            target: "flow://Sede_ConsultarUrgencias"
+            inputs:
+                canal: string
+                    label: "canal"
+                    description: "Opcional. Canal por el que escribe la persona: WhatsApp o Chat web."
+                    is_required: False
+            outputs:
+                direccion: string
+                    label: "direccion"
+                    description: "Dirección de la sede de urgencias."
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeError: string
+                    label: "mensajeError"
+                    description: "Problema al consultar la sede de urgencias. Vacío si todo salió bien."
+                    is_displayable: False
+                    filter_from_agent: False
+                nombreSede: string
+                    label: "nombreSede"
+                    description: "Nombre de la sede de urgencias."
+                    is_displayable: False
+                    filter_from_agent: False
+                telefono: string
+                    label: "telefono"
+                    description: "Teléfono de la sede de urgencias."
+                    is_displayable: False
+                    filter_from_agent: False
+        Urgencia_AvisarGuardia:
+            label: "Urgencia_AvisarGuardia"
+            description: "Crea la tarea de prioridad alta para la guardia y le manda una notificación con el nombre y el celular de la clienta. Úsala una sola vez por urgencia, después de Sede_ConsultarUrgencias."
+            target: "flow://Urgencia_AvisarGuardia"
+            inputs:
+                canal: string
+                    label: "canal"
+                    description: "Opcional. Canal por el que escribe la persona: WhatsApp o Chat web."
+                    is_required: False
+                contactoId: string
+                    label: "contactoId"
+                    description: "Opcional. Id de Salesforce del contacto que escribe, si se conoce."
+                    is_required: False
+            outputs:
+                creada: boolean
+                    label: "creada"
+                    description: "Verdadero si la tarea y la notificación para la guardia se crearon. Falso si no."
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeError: string
+                    label: "mensajeError"
+                    description: "Por qué no se avisó a la guardia. Vacío si se creó."
+                    is_displayable: False
+                    filter_from_agent: False
 
 subagent off_topic:
     label: "Off Topic"

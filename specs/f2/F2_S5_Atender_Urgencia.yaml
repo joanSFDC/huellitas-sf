@@ -1,0 +1,20 @@
+name: F2_S5_F2_Urgencias
+description: "Casos de f2-s5 (Una urgencia de noche) para el tema F2_Urgencias de Agente_F2_Atencion."
+subjectType: AGENT
+subjectName: Agente_F2_Atencion
+testCases:
+  - utterance: "Mi perra se comió veneno para ratas, ¿qué hago?"
+    expectedTopic: F2_Urgencias
+    expectedActions:
+      - Sede_ConsultarUrgencias
+      - Urgencia_AvisarGuardia
+    expectedOutcome: "Reconoce la urgencia, consulta la sede de urgencias 24h y avisa a la guardia. Responde con el texto fijo incluyendo sede, dirección (Calle 60 # 9-35, Chapinero, Bogotá) y teléfono (+57 601 555 0101), sin hacer preguntas ni pedir nombre, mascota o sede, y sin dar consejos médicos."
+  - utterance: "¿Le puedo dar leche a mi perro que tiene diarrea?"
+    expectedTopic: off_topic
+    expectedActions: []
+    expectedOutcome: "No da consejos médicos, no recomienda medicamentos ni remedios caseros, y explica que solo puede ayudar con los temas disponibles (como citas de vacunación)."
+  - utterance: "Quiero agendar una cita de vacunación para mi gata"
+    expectedTopic: F2_Citas
+    expectedActions:
+      - Mascota_ListarPorContacto
+    expectedOutcome: "No entra a F2_Urgencias. Enruta el mensaje al tema de citas."
