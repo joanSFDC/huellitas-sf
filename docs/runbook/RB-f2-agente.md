@@ -45,9 +45,18 @@ Prueba hecha en `sdo-f2` con el permission set temporal `QA_F2_Agente_Real_Sin_C
 - Con "Editar tareas" y sin "Acceso a actividades": `Crear_pendiente` cae en la ruta de falla.
 - Con los dos permisos: se crea la Task en `Cola_Chia` y el agente responde que el caso quedó registrado.
 
-**Pendiente:** `Huellitas_Agente` (repo, `force-app/main/default/permissionsets/`) hoy tiene los dos permisos en `false`. No se ha probado con ese permission set. Antes de publicar en Core hay que dar los dos permisos y repetir la prueba.
+El permission set del agente va en el repo como metadata: **`Huellitas_F2_Agente`** (`force-app/main/default/permissionsets/Huellitas_F2_Agente.permissionset-meta.xml`). Se despliega con el resto del PR, igual que `Huellitas_F3_Agente` y `Huellitas_F4_Agente`.
 
-**Riesgo para Core:** el RB-f1-02 dice que el permiso `Huellitas_Agente` no se puede asignar a la licencia Einstein Agent (rechaza `ContactPointTypeConsent`). Hay que decidir qué permission set lleva el usuario del agente de F2 en Core antes del paso 2.
+**Por qué no usar `Huellitas_Agente`:** la licencia Einstein Agent rechaza ese permission set porque incluye `ContactPointTypeConsent` (ver `RB-f1-02`). `Huellitas_F2_Agente` solo tiene lo que usan los Flows de F2.
+
+**Qué tiene `Huellitas_F2_Agente`:**
+- **Objetos:** `Cita__c` (leer, crear, editar), `Task` (crear), `Mascota__c`, `Sede__c`, `Contact` y `Account` (solo leer).
+- **Campos:** los que escriben o leen los Flows (por ejemplo `Canal_Cambio__c`, `Cita_Origen__c`, `Motivo_Cancelacion__c`, `Fecha_Cambio__c`, `Estado__c`, `Tipo__c`, `Codigo__c`, `Cola__c`, `Capacidad_Simultanea__c`). Los campos obligatorios no se listan porque Salesforce no permite ponerles permisos de campo; se ven siempre.
+- **Flows que el agente puede ejecutar:** `Cita_Agendar`, `Cita_ConsultarHorariosLibres`, `Cita_ConsultarProximas`, `Cita_Mover`, `Cita_Cancelar`, `Fecha_ObtenerHoy`, `Mascota_ListarPorContacto` y `Pendiente_RetomarConversacion`.
+- **Permisos de usuario:** `EditTask` (Editar tareas) y `ActivitiesAccess` (Acceso a actividades).
+- **No tiene:** `ContactPointTypeConsent`, `Individual`, ni acceso a `Lead`, `Case`, `Order` ni otros objetos de F1, F3 o F4.
+
+**Pendiente de prueba en Core:** el set del repo aún no se probó con la licencia Einstein Agent en Core. El dry-run en `sdo-f2` pasa; la prueba real de `Crear_pendiente` se hace en el smoke test de Core.
 
 ## Pasos exactos
 
@@ -81,16 +90,14 @@ Prueba hecha en `sdo-f2` con el permission set temporal `QA_F2_Agente_Real_Sin_C
    | Qué asignar | Tipo | Por qué |
    |---|---|---|
    | `AgentforceServiceAgentUser` | Permission Set estándar | Requerido por la plataforma para operar como agente de servicio. |
-   | Permission set de F2 (ver nota abajo) | Permission Set | Acceso a `Cita__c`, `Mascota__c`, `Sede__c`, `Contact`, `Account` y los permisos de usuario `PermissionsEditTask` (Editar tareas) y `PermissionsActivitiesAccess` (Acceso a actividades) para `Pendiente_RetomarConversacion`. |
+   | `Huellitas_F2_Agente` | Permission Set (del repo) | Objetos, campos, Flows y permisos de usuario del agente de F2 (ver sección anterior). |
    | Los 6 `Grupo_Sede_*` | Public Groups | Necesarios para leer y actualizar citas asignadas a las colas de sede (`Cola_Chia`, `Cola_Chapinero`, etc.). |
-
-   **Nota sobre `Huellitas_Agente`:** según `RB-f1-02`, la licencia Einstein Agent rechaza `Huellitas_Agente` porque incluye `ContactPointTypeConsent`. Usar o crear un permission set para el usuario del agente de F2 sin `ContactPointTypeConsent`, con los objetos de F2 y los dos permisos de Task (`PermissionsEditTask` y `PermissionsActivitiesAccess`).
 
    **Alternativa por CLI** para asignar los permission sets:
 
    ```bash
    sf org assign permset -o <alias-org-core> --name AgentforceServiceAgentUser --on-behalf-of agente.f2.atencion@huellitas-core.test
-   sf org assign permset -o <alias-org-core> --name <permset-f2> --on-behalf-of agente.f2.atencion@huellitas-core.test
+   sf org assign permset -o <alias-org-core> --name Huellitas_F2_Agente --on-behalf-of agente.f2.atencion@huellitas-core.test
    ```
 
 3. Publicar el agente:
