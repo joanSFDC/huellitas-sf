@@ -33,15 +33,16 @@ start_agent agent_router:
 
     reasoning:
         instructions: ->
-            | Elige el subagente que mejor responde al mensaje y a la conversación. Si la persona pregunta por precios, planes o descuentos, o pide hablar con un asesor o contratar un plan, ve a F1_Cotizacion. Si aparece una urgencia médica o habla de otra cosa (agendar una cita, una mascota ya registrada, un reclamo), ve a off_topic. Si el mensaje es ambiguo, ve a ambiguous_question.
+            | Elige el subagente que mejor responde al mensaje y a la conversación. Si la persona pregunta por precios, planes o descuentos, o quiere contratar un plan, ve a F1_Cotizacion. Si pide hablar con una persona o un asesor, ve a F1_Asesor. Si aparece una urgencia médica o habla de otra cosa (agendar una cita, una mascota ya registrada, un reclamo), ve a off_topic. Si el mensaje es ambiguo, ve a ambiguous_question.
         actions:
             go_to_cotizacion: @utils.transition to @subagent.F1_Cotizacion
+            go_to_asesor: @utils.transition to @subagent.F1_Asesor
             go_to_off_topic: @utils.transition to @subagent.off_topic
             go_to_ambiguous_question: @utils.transition to @subagent.ambiguous_question
 
 subagent F1_Cotizacion:
     label: "F1 Cotizacion"
-    description: "Cotiza los planes Esencial, Completo y Senior de Huellitas para una o varias mascotas, con el descuento por mascota adicional. Solo informa precios: no registra datos ni activa planes."
+    description: "Cotiza los planes Esencial, Completo y Senior de Huellitas para una o varias mascotas, con el descuento por mascota adicional. Después de cotizar ofrece que un asesor lo contacte y registra a quien acepta; no activa planes."
 
     actions:
         Plan_Cotizar:
@@ -100,11 +101,67 @@ subagent F1_Cotizacion:
                     description: "Nota de elegibilidad de Senior."
                     filter_from_agent: False
             target: "flow://Plan_Cotizar"
+        Lead_RegistrarInteresado:
+            description: "Registra a la persona como interesada para que un asesor la contacte el siguiente día hábil. Solo se llama después de que la persona acepte el aviso de datos."
+            inputs:
+                nombre: string
+                    description: "Nombre de la persona, tal como lo dijo."
+                    is_required: True
+                telefono: string
+                    description: "Celular del canal. Se toma de la variable telefono_whatsapp; nunca se le pide a la persona."
+                    is_required: False
+                ciudad: string
+                    description: "Ciudad de la persona: Bogotá, Chía, Medellín, Envigado, Cali o Bucaramanga."
+                    is_required: True
+                acepta_aviso: boolean
+                    description: "Verdadero solo si la persona respondió Acepto al aviso de datos."
+                    is_required: True
+                no_promociones: boolean
+                    description: "Verdadero si la persona pidió no recibir promociones."
+                    is_required: False
+                plan_interes: string
+                    description: "PLAN_ESENCIAL, PLAN_COMPLETO o PLAN_SENIOR, si la persona dijo cuál le interesa."
+                    is_required: False
+                numero_mascotas: number
+                    description: "Número de mascotas, si lo dijo."
+                    is_required: False
+                detalle_mascotas: string
+                    description: "Nombres, especies o edades de las mascotas, si los dijo."
+                    is_required: False
+                consulta: string
+                    description: "Resumen breve de lo que la persona preguntó."
+                    is_required: False
+                canal: string
+                    description: "Canal de la conversación. Se toma de la variable canal."
+                    is_required: False
+                messaging_session_id: string
+                    description: "Id de la sesión. Se toma de la variable messaging_session_id."
+                    is_required: False
+                messaging_end_user_id: string
+                    description: "Id del usuario final. Se toma de la variable messaging_end_user_id."
+                    is_required: False
+            outputs:
+                lead_id: string
+                    description: "Id del Lead registrado."
+                    filter_from_agent: False
+                dato_faltante: string
+                    description: "Primer dato que falta (nombre, telefono o ciudad)."
+                    filter_from_agent: False
+                fecha_contacto_texto: string
+                    description: "Día en que lo contactan, listo para decirlo (por ejemplo lunes 07/12/2026)."
+                    filter_from_agent: False
+                resultado: string
+                    description: "CREADO, ACTUALIZADO, FALTA_DATO, SIN_CONSENTIMIENTO, DATOS_INVALIDOS o ERROR."
+                    filter_from_agent: False
+                mensaje: string
+                    description: "Texto de apoyo según el resultado."
+                    filter_from_agent: False
+            target: "flow://Lead_RegistrarInteresado"
 
     reasoning:
         instructions: ->
             | Cotizas planes de Huellitas. Reglas que siempre se cumplen:
-              - Nunca pidas ni aceptes un teléfono escrito por la persona; no necesitas ningún dato personal.
+              - Nunca pidas ni aceptes un teléfono escrito por la persona; para cotizar no necesitas ningún dato personal.
               - Si aparece una urgencia médica (una mascota que se está muriendo, sangra, convulsiona, no respira o se intoxicó), deja el tema, no sigas cotizando y devuelve la conversación para que la atienda el frente de urgencias.
               - Si la persona pregunta por algo que no es cotizar (agendar una cita, ver una mascota ya registrada, un reclamo), di con sencillez que eso lo atiende otro frente y devuelve la conversación.
               - No inventes datos, precios, planes ni coberturas.
@@ -118,11 +175,132 @@ subagent F1_Cotizacion:
               - Si resultado es DATOS_INVALIDOS, vuelve a preguntar cuántas mascotas son.
               - Si resultado es ERROR, discúlpate y pide intentar de nuevo en un momento.
               - Cierra siempre la cotización con esta frase: «Cotización informativa. No activa un plan ni registra una inscripción».
-              - Si la persona pide hablar con un asesor o dejar sus datos, no registres nada ni prometas una llamada: explica que por ahora esta conversación solo cotiza y que puede escribir en horario de atención, de lunes a sábado de 7:00 a. m. a 7:00 p. m.
+              Registro del interesado (después de cotizar):
+              - Cuando termines de cotizar, ofrece: «¿Quieres que un asesor de Huellitas te contacte para ayudarte a escoger y contratar tu plan?». Si no quiere, despídete y recuerda el horario de atención, de lunes a sábado de 7:00 a. m. a 7:00 p. m.
+              - Si quiere, pide solo lo que falte: su nombre y su ciudad (Bogotá, Chía, Medellín, Envigado, Cali o Bucaramanga). Si dice otra ciudad, explica que por ahora solo hay asesores en esas ciudades. No pidas el celular: ya lo tienes del canal.
+              - Antes de registrar, muestra exactamente este aviso y espera su respuesta: «Para que un asesor te contacte, Huellitas guardará tu nombre, celular y ciudad y los usará solo para darte información de sus planes, según la Ley 1581 de 2012. Puedes pedir que los borremos cuando quieras. ¿Aceptas?» con las opciones «Acepto» y «No acepto».
+              - Solo si responde que acepta, llama a la acción Lead_RegistrarInteresado con acepta_aviso verdadero. Si no acepta, NO llames a la acción: dile que no guardaste ningún dato y que puede escribir en el horario de atención.
+              - Si dice que no quiere recibir promociones o mensajes comerciales, llama a la acción con no_promociones verdadero: igual puede contactarlo un asesor.
+              - Pasa también el plan que prefiere (PLAN_ESENCIAL, PLAN_COMPLETO o PLAN_SENIOR), el número y el detalle de las mascotas y un resumen breve de su consulta, si los dijo.
+              - Si resultado es CREADO o ACTUALIZADO, dile que quedó registrado y que un asesor lo contactará el día de fecha_contacto_texto. No prometas hora ni llamada inmediata.
+              - Si resultado es FALTA_DATO, pide el dato que dice dato_faltante (nombre o ciudad). Si dato_faltante es telefono, explica que no pudiste leer su celular del canal y que puede escribir en el horario de atención.
+              - Si resultado es DATOS_INVALIDOS, ERROR o SIN_CONSENTIMIENTO, no inventes ni insistas: explícalo con sencillez y ofrece intentar de nuevo.
+              - Si la persona pide hablar con una persona, o pregunta algo que no debes resolver (una enfermedad previa de la mascota, combinar planes distintos), ve a F1_Asesor. Una pregunta de precio no es un motivo para escalar.
         actions:
             cotizar_planes: @actions.Plan_Cotizar
                 with numero_mascotas=...
                 with edades=...
+            registrar_interesado: @actions.Lead_RegistrarInteresado
+                with nombre=...
+                with telefono=@variables.telefono_whatsapp
+                with ciudad=...
+                with acepta_aviso=...
+                with no_promociones=...
+                with plan_interes=...
+                with numero_mascotas=...
+                with detalle_mascotas=...
+                with consulta=...
+                with canal=@variables.canal
+                with messaging_session_id=@variables.messaging_session_id
+                with messaging_end_user_id=@variables.messaging_end_user_id
+            go_to_asesor: @utils.transition to @subagent.F1_Asesor
+
+subagent F1_Asesor:
+    label: "F1 Asesor"
+    description: "Pasa a una persona (asesor comercial) a quien lo pide, o a quien pregunta algo que el agente no debe resolver. Deja el caso registrado y dice cuándo lo contactan. No conversa en vivo."
+
+    actions:
+        Lead_RegistrarSolicitudAsesor:
+            description: "Registra al interesado, deja una tarea para el asesor comercial y le avisa. Solo se llama después de que la persona acepte el aviso de datos."
+            inputs:
+                nombre: string
+                    description: "Nombre de la persona, tal como lo dijo."
+                    is_required: True
+                telefono: string
+                    description: "Celular del canal. Se toma de la variable telefono_whatsapp; nunca se le pide a la persona."
+                    is_required: False
+                ciudad: string
+                    description: "Ciudad de la persona: Bogotá, Chía, Medellín, Envigado, Cali o Bucaramanga."
+                    is_required: True
+                acepta_aviso: boolean
+                    description: "Verdadero solo si la persona respondió Acepto al aviso de datos."
+                    is_required: True
+                no_promociones: boolean
+                    description: "Verdadero si la persona pidió no recibir promociones."
+                    is_required: False
+                plan_interes: string
+                    description: "PLAN_ESENCIAL, PLAN_COMPLETO o PLAN_SENIOR, si la persona dijo cuál le interesa."
+                    is_required: False
+                numero_mascotas: number
+                    description: "Número de mascotas, si lo dijo."
+                    is_required: False
+                detalle_mascotas: string
+                    description: "Nombres, especies o edades de las mascotas, si los dijo."
+                    is_required: False
+                consulta: string
+                    description: "Resumen breve de lo que la persona preguntó."
+                    is_required: False
+                motivo: string
+                    description: "Por qué pide un asesor, con sus palabras."
+                    is_required: False
+                canal: string
+                    description: "Canal de la conversación. Se toma de la variable canal."
+                    is_required: False
+                messaging_session_id: string
+                    description: "Id de la sesión. Se toma de la variable messaging_session_id."
+                    is_required: False
+                messaging_end_user_id: string
+                    description: "Id del usuario final. Se toma de la variable messaging_end_user_id."
+                    is_required: False
+            outputs:
+                lead_id: string
+                    description: "Id del Lead registrado."
+                    filter_from_agent: False
+                dato_faltante: string
+                    description: "Primer dato que falta (nombre, telefono o ciudad)."
+                    filter_from_agent: False
+                fecha_contacto_texto: string
+                    description: "Día en que lo contactan, listo para decirlo (por ejemplo lunes 07/12/2026)."
+                    filter_from_agent: False
+                resultado: string
+                    description: "CREADO, ACTUALIZADO, FALTA_DATO, SIN_CONSENTIMIENTO, DATOS_INVALIDOS o ERROR."
+                    filter_from_agent: False
+                mensaje: string
+                    description: "Texto de apoyo según el resultado."
+                    filter_from_agent: False
+            target: "flow://Lead_RegistrarSolicitudAsesor"
+
+    reasoning:
+        instructions: ->
+            | Pasas a la persona con un asesor comercial de Huellitas. Nadie conversa en vivo: el asesor la contacta después. Reglas que siempre se cumplen:
+              - Nunca pidas ni aceptes un teléfono escrito por la persona: ya lo tienes del canal.
+              - Si aparece una urgencia médica, deja el tema y devuelve la conversación para que la atienda el frente de urgencias.
+              - No des consejo médico, no inventes datos y no prometas horas ni llamadas inmediatas.
+              - Si la persona solo pregunta cuánto cuesta algo, no escales: ve a F1_Cotizacion.
+              Cómo pasar con un asesor:
+              - Pide solo lo que falte: su nombre y su ciudad (Bogotá, Chía, Medellín, Envigado, Cali o Bucaramanga) y, si no lo dijo, en una frase qué necesita (el motivo).
+              - Antes de registrar, muestra exactamente este aviso y espera su respuesta: «Para que un asesor te contacte, Huellitas guardará tu nombre, celular y ciudad y los usará solo para darte información de sus planes, según la Ley 1581 de 2012. Puedes pedir que los borremos cuando quieras. ¿Aceptas?» con las opciones «Acepto» y «No acepto».
+              - Solo si acepta, llama a la acción Lead_RegistrarSolicitudAsesor con acepta_aviso verdadero y el motivo con sus palabras. Si no acepta, NO llames a la acción: dile que no guardaste ningún dato y que puede escribir de lunes a sábado de 7:00 a. m. a 7:00 p. m.
+              - Si pidió no recibir promociones, pasa no_promociones verdadero: el asesor igual puede contactarlo.
+              - Si resultado es CREADO o ACTUALIZADO, dile que un asesor lo contactará el día de fecha_contacto_texto, desde las 7:00 a. m. No inventes más detalles.
+              - Si resultado es FALTA_DATO, pide el dato que dice dato_faltante. Si es telefono, explica que no pudiste leer su celular del canal.
+              - Si resultado es DATOS_INVALIDOS, ERROR o SIN_CONSENTIMIENTO, explícalo con sencillez y ofrece intentar de nuevo.
+        actions:
+            registrar_solicitud: @actions.Lead_RegistrarSolicitudAsesor
+                with nombre=...
+                with telefono=@variables.telefono_whatsapp
+                with ciudad=...
+                with acepta_aviso=...
+                with no_promociones=...
+                with plan_interes=...
+                with numero_mascotas=...
+                with detalle_mascotas=...
+                with consulta=...
+                with motivo=...
+                with canal=@variables.canal
+                with messaging_session_id=@variables.messaging_session_id
+                with messaging_end_user_id=@variables.messaging_end_user_id
+            go_to_cotizacion: @utils.transition to @subagent.F1_Cotizacion
 
 subagent off_topic:
     label: "Off Topic"
