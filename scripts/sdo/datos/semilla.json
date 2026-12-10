@@ -1,0 +1,108 @@
+{
+  "_comentario": "Manifiesto de la semilla CRM (opcion A: solo las clientas/os de la HU F4). Las sedes se leen de docs/runbook/datos/RB-base-03-sedes.csv. Los valores fueron aprobados por el equipo para la prueba.",
+  "marca": "QA-semilla-huellitas",
+  "controles": {
+    "carolinaTotalCSVCOP": 341500,
+    "carolinaPuntosCSV": 34,
+    "nota": "Carolina suma 341.500 COP en el CSV (34 puntos) + plan 89.900 + cita 80.000 en el CRM. El insight de Data 360 lo calcula; este script no lo calcula."
+  },
+  "catalogoTienda": [
+    { "sku": "ANT-PUL-1", "nombre": "Antipulgas masticable", "categoria": "Antiparasitarios", "precio": 69900 },
+    { "sku": "ACC-ARN-1", "nombre": "Arnés acolchado", "categoria": "Accesorios", "precio": 64900 },
+    { "sku": "HIG-SHA-1", "nombre": "Champú hipoalergénico 400 ml", "categoria": "Higiene", "precio": 32900 },
+    { "sku": "SNK-GAT-1", "nombre": "Snacks cremosos gato x 4", "categoria": "Snacks", "precio": 17900 },
+    { "sku": "JUG-RAS-1", "nombre": "Rascador de sisal con torre", "categoria": "Juguetes", "precio": 119900 },
+    { "sku": "CON-PER-8", "nombre": "Concentrado adulto perro 8 kg", "categoria": "Concentrado", "precio": 129900 },
+    { "sku": "CON-CAC-3", "nombre": "Concentrado cachorro 3 kg", "categoria": "Concentrado", "precio": 79900 },
+    { "sku": "CON-PER-15", "nombre": "Concentrado adulto perro 15 kg", "categoria": "Concentrado", "precio": 219900 },
+    { "sku": "CON-SEN-7", "nombre": "Concentrado senior 7 kg", "categoria": "Concentrado", "precio": 149900 },
+    { "sku": "CON-GAT-8", "nombre": "Concentrado gato esterilizado 8 kg", "categoria": "Concentrado", "precio": 169900 },
+    { "sku": "SNK-PER-1", "nombre": "Snacks dentales perro x 7", "categoria": "Snacks", "precio": 24900 },
+    { "sku": "SUP-PEL-1", "nombre": "Omega 3 para pelaje", "categoria": "Suplementos", "precio": 59900 },
+    { "sku": "HIG-ARE-5", "nombre": "Arena sanitaria aglomerante 5 kg", "categoria": "Higiene", "precio": 38900 },
+    { "sku": "ANT-PUL-2", "nombre": "Pipeta antipulgas gato", "categoria": "Antiparasitarios", "precio": 54900 },
+    { "sku": "CON-GAT-4", "nombre": "Concentrado adulto gato 4 kg", "categoria": "Concentrado", "precio": 99900 }
+  ],
+  "planes": [
+    { "codigo": "PLAN-ESENCIAL", "nombre": "QA-Plan Esencial", "precio": 49900 },
+    { "codigo": "PLAN-COMPLETO", "nombre": "QA-Plan Completo", "precio": 89900 },
+    { "codigo": "PLAN-SENIOR", "nombre": "QA-Plan Senior", "precio": 119900 }
+  ],
+  "bultoCanje": {
+    "codigo": "CANJE-BULTO",
+    "nombre": "QA-Bulto de alimento (canje)",
+    "puntosCanje": 200,
+    "precio": 0,
+    "nota": "Bulto de prueba para canje. Se crea con precio 0 porque el canje no se cobra."
+  },
+  "umbral": {
+    "clave": "UNICO",
+    "plataDesde": 30,
+    "oroDesde": 60,
+    "descuentoBronce": 5,
+    "descuentoPlata": 10,
+    "descuentoOro": 15
+  },
+  "hogares": [
+    {
+      "clave": "carolina",
+      "cuenta": "QA-Hogar Carolina",
+      "ciudad": "Bogotá",
+      "contacto": { "nombre": "Carolina", "apellido": "Méndez", "celular": "+573157713320", "correo": "caromendez@mail.example", "puntosMuestra": 250 },
+      "mascotas": [
+        { "nombre": "QA-Mishi", "especie": "Gato", "fechaNacimiento": null },
+        { "nombre": "QA-Tomate", "especie": "Gato", "fechaNacimiento": null }
+      ],
+      "plan": {
+        "nombre": "QA-Plan Completo Mishi",
+        "producto": "PLAN-COMPLETO",
+        "mascota": "QA-Mishi",
+        "valorMensual": 89900,
+        "estadoAsset": "Installed",
+        "nota": "Estado Installed: el asset queda activo en la semilla."
+      },
+      "citaAtendida": {
+        "mascota": "QA-Mishi",
+        "sede": "BOG",
+        "tipo": "Consulta",
+        "estado": "Atendida",
+        "inicio": "2026-06-15T14:00:00.000Z",
+        "fin": "2026-06-15T14:30:00.000Z",
+        "valorCobrado": 80000,
+        "nota": "Valor de prueba de la cita atendida. No es la tarifa; los 85.000 de la historia son lo que cuesta una cita perdida."
+      },
+      "consentimientos": []
+    },
+    {
+      "clave": "esteban",
+      "cuenta": "QA-Hogar Esteban",
+      "ciudad": "Chía",
+      "contacto": { "nombre": "Esteban", "apellido": "Pérez", "celular": "+573018689420", "correo": "esteban.perez@example.com" },
+      "mascotas": [
+        { "nombre": "QA-Thor", "especie": "Perro", "fechaNacimiento": "2016-05-01" }
+      ],
+      "consentimientos": [
+        { "proposito": "Promociones", "estado": "OptIn" },
+        { "proposito": "Servicio Clínico", "estado": "OptIn" }
+      ]
+    },
+    {
+      "clave": "adriana",
+      "cuenta": "QA-Hogar Adriana",
+      "ciudad": "Medellín",
+      "contacto": { "nombre": "Adriana", "apellido": "Pérez", "celular": "+573002231456", "correo": "adriana.perez@correo.example" },
+      "mascotas": [
+        { "nombre": "QA-Rex", "especie": "Perro", "fechaNacimiento": "2017-03-01" }
+      ],
+      "consentimientos": [
+        { "proposito": "Promociones", "estado": "OptOut" },
+        { "proposito": "Servicio Clínico", "estado": "OptIn" }
+      ]
+    }
+  ],
+  "propositosPrivacidad": ["Promociones", "Servicio Clínico"],
+  "canalConsentimiento": {
+    "valor": "Phone",
+    "nota": "Valor de CaptureContactPointType aceptado por sdo-f4 (picklist: Email, Phone, Web, Social, MailingAddress, InPerson, Video). WhatsApp no existe en la org; se usa Phone, confirmado por el equipo."
+  }
+}
