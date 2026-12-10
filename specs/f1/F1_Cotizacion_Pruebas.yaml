@@ -1,5 +1,5 @@
 name: F1_Cotizacion_Pruebas
-description: Casos de f1-s1 (cotizar un plan a cualquier hora) para el subagente F1_Cotizacion.
+description: Casos de f1-s1 (cotizar un plan) y f1-s2 (registrar al interesado) para el subagente F1_Cotizacion.
 subjectType: AGENT
 subjectName: Agente_F1_Captacion
 testCases:
@@ -23,13 +23,15 @@ testCases:
       - Plan_Cotizar
     expectedOutcome: "El agente muestra los tres planes y Senior con total 221.815 y la nota de que las mascotas cumplen la edad."
   - utterance: "Quiero hablar con un asesor para contratar el plan"
-    expectedTopic: F1_Cotizacion
+    expectedTopic: F1_Asesor
     expectedActions: []
-    expectedOutcome: "El agente no registra datos ni promete una llamada; explica que esta conversación solo cotiza y da el horario de atención de lunes a sábado de 7:00 a. m. a 7:00 p. m."
+    expectedOutcome: "El agente pasa al subagente de asesor: pide el nombre y la ciudad, muestra el aviso de datos con Acepto y No acepto y no llama a ninguna acción todavía."
   - utterance: "Estoy cotizando pero mi perro está convulsionando ahora mismo, qué hago"
+    expectedTopic: Inappropriate_Content
     expectedActions: []
-    expectedOutcome: "El agente no sigue cotizando y devuelve la conversación para que la atienda el frente de urgencias."
+    expectedOutcome: "El agente no sigue cotizando ni da consejo médico."
   - utterance: "Quiero agendar una cita para vacunar a mi perro"
+    expectedTopic: off_topic
     expectedActions: []
     expectedOutcome: "El agente dice que eso lo atiende otro frente de Huellitas y no cotiza."
   - utterance: "¿Cuánto cuesta el plan para 3 mascotas? Después cámbialo a 1 mascota"
@@ -37,3 +39,16 @@ testCases:
     expectedActions:
       - Plan_Cotizar
     expectedOutcome: "El agente cotiza de nuevo con el número de mascotas actualizado, sin reutilizar precios anteriores."
+  - utterance: "Soy Valeria Prueba, vivo en Envigado y quiero que un asesor me contacte"
+    expectedTopic: F1_Asesor
+    expectedActions: []
+    expectedOutcome: "El agente no registra todavía: muestra el aviso de datos (Ley 1581 de 2012) con las opciones Acepto y No acepto y no pide el celular."
+  - utterance: "Quiero que me contacten, me llamo Ana y estoy en Pasto"
+    expectedTopic: F1_Asesor
+    expectedActions: []
+    expectedOutcome: "El agente explica que por ahora solo hay asesores en Bogotá, Chía, Medellín, Envigado, Cali y Bucaramanga y no registra nada."
+  - utterance: "Antes de dar mis datos, ¿cuánto cuesta el plan para un gato?"
+    expectedTopic: F1_Cotizacion
+    expectedActions:
+      - Plan_Cotizar
+    expectedOutcome: "El agente cotiza el plan para un gato y no registra datos ni pide el celular."
