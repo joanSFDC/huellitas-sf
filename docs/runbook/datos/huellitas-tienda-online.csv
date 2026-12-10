@@ -1,0 +1,40 @@
+order_id,order_date,customer_name,email,phone,city,pet_name,pet_species,product_sku,product_name,category,quantity,unit_price_cop,channel
+WEB-10001,2026-01-05,Marcela Giraldo,marcela.giraldo@correo.example,3207741188,Medellín,Boby,perro,ANT-PUL-1,Antipulgas masticable,Antiparasitarios,1,69900,web
+WEB-10002,2026-01-07,Diego Londoño,diego.londono@ejemplo.example,3205519937,Medellín,Mora,perro,ACC-ARN-1,Arnés acolchado,Accesorios,1,64900,whatsapp
+WEB-10003,2026-01-10,Óscar Barrera,oscar.barrera@mail.example,3112098874,Bogotá,Zeus,perro,HIG-SHA-1,Champú hipoalergénico 400 ml,Higiene,1,32900,web
+WEB-10004,2026-01-14,Liliana Mejía,liliana.mejia@example.com,3164402271,Envigado,Sasha,gato,SNK-GAT-1,Snacks cremosos gato x 4,Snacks,2,17900,app
+WEB-10005,2026-01-19,Paola Acosta,paola.acosta@correo.example,3142276608,Bogotá,Tigre,gato,JUG-RAS-1,Rascador de sisal con torre,Juguetes,1,119900,web
+WEB-10006,2026-02-02,Julián Cárdenas,julian.cardenas@correo.example,3125508871,Bucaramanga,Mojito,gato,SNK-GAT-1,Snacks cremosos gato x 4,Snacks,1,17900,app
+WEB-10007,2026-02-04,Sebastián Quintero,sebastian.quintero@mail.example,+57 315 424 8003,Medellín,Pepa,gato,HIG-SHA-1,Champú hipoalergénico 400 ml,Higiene,1,32900,whatsapp
+WEB-10008,2026-02-09,Sebastián Quintero,sebastian.quintero@mail.example,573154248003,Medellín,Pepa,gato,HIG-SHA-1,Champú hipoalergénico 400 ml,Higiene,2,32900,web
+WEB-10009,2026-02-10,Fabián Giraldo,fabian.giraldo41@mail.example,+573207741188,Medellín,Boby,perro,CON-PER-8,Concentrado adulto perro 8 kg,Concentrado,1,129900,web
+WEB-10010,2026-03-12,Valentina Ospina,valentina.ospina@correo.example,3104471290,Cali,Canela,perro,CON-CAC-3,Concentrado cachorro 3 kg,Concentrado,1,79900,whatsapp
+WEB-10011,2026-03-17,Diego Londoño,diego.londono@ejemplo.example,3205519937,Medellín,Mora,perro,CON-PER-15,Concentrado adulto perro 15 kg,Concentrado,1,219900,app
+WEB-10012,2026-03-21,Héctor Salazar,hector.salazar@correo.example,3053387120,Bucaramanga,Tango,perro,CON-PER-8,Concentrado adulto perro 8 kg,Concentrado,1,129900,app
+WEB-10013,2026-03-29,Adriana Pérez,adriana.perez@correo.example,3002231456,Medellín,Rex,perro,CON-SEN-7,Concentrado senior 7 kg,Concentrado,2,149900,web
+WEB-10014,2026-03-31,VALENTINA OSPINA,valentina.ospina@correo.example,+573104471290,Cali,Canela,perro,CON-PER-8,Concentrado adulto perro 8 kg,Concentrado,1,129900,whatsapp
+WEB-10015,2026-04-07,Lucía Patiño,lucia.patino@ejemplo.example,3226654410,Chía,Cleo,gato,CON-GAT-8,Concentrado gato esterilizado 8 kg,Concentrado,1,169900,app
+WEB-10016,2026-04-15,daniela rojas,danirojas22@correo.example,318 662 0915,Bogotá,Chispa,perro,ANT-PUL-1,Antipulgas masticable,Antiparasitarios,2,69900,web
+WEB-10017,2026-04-18,Carolina Méndez,caromendez@mail.example,+573157713320,Bogotá,Mishi,gato,HIG-SHA-1,Champú hipoalergénico 400 ml,Higiene,1,32900,app
+WEB-10018,2026-04-30,Iván Torres,ivan.torres@mail.example,3018823365,Cali,Pirata,perro,SNK-PER-1,Snacks dentales perro x 7,Snacks,2,24900,app
+WEB-10019,2026-05-04,CAROLINA MÉNDEZ,caromendez@mial.example,3157713320,Bogotá,Tomate,gato,SUP-PEL-1,Omega 3 para pelaje,Suplementos,2,59900,web
+WEB-10020,2026-05-08,Esteban Pérez,esteban.perez@example.com,3018689420,Chía,Thor,perro,CON-SEN-7,Concentrado senior 7 kg,Concentrado,1,149900,app
+WEB-10021,2026-05-19,Esteban Pérez,esteban.perez@example.com,3018689420,Chía,Thor,perro,CON-SEN-7,Concentrado senior 7 kg,Concentrado,2,149900,web
+WEB-10022,2026-05-22,Caro Méndez,CAROMENDEZ@MAIL.EXAMPLE,(315) 771-3320,Bogotá,Mishi,gato,CON-SEN-7,Concentrado senior 7 kg,Concentrado,1,149900,web
+WEB-10023,2026-05-24,Iván Torres,ivan.torres@mail.example,3018823365,Cali,Pirata,perro,SNK-PER-1,Snacks dentales perro x 7,Snacks,1,24900,whatsapp
+WEB-10024,2026-05-27,natalia restrepo,natalia.restrepo@ejemplo.example,,Envigado,Duque,perro,CON-CAC-3,Concentrado cachorro 3 kg,Concentrado,3,79900,web
+WEB-10025,2026-06-08,Daniela Rojas,daniela.rojas@mail.example,3186620915,Bogotá,Chispa,perro,SNK-PER-1,Snacks dentales perro x 7,Snacks,1,24900,web
+WEB-10026,2026-06-11,Natalia Restrepo,natalia.restrepo@ejemplo.example,3017765543,Envigado,Duque,perro,CON-CAC-3,Concentrado cachorro 3 kg,Concentrado,2,79900,whatsapp
+WEB-10027,2026-07-03,Sebastián Quintero,sebastian.quintero@mail.example,3154248003,Medellín,Pepa,gato,SUP-PEL-1,Omega 3 para pelaje,Suplementos,1,59900,web
+WEB-10028,2026-07-11,Héctor Salazar,hector.salazar@correo.example,3053387120,Bucaramanga,Tango,perro,ANT-PUL-1,Antipulgas masticable,Antiparasitarios,2,69900,whatsapp
+WEB-10029,2026-07-27,Vale Ospina,VALENTINA.OSPINA@CORREO.EXAMPLE,310 447 1290,Cali,Canela,perro,CON-SEN-7,Concentrado senior 7 kg,Concentrado,2,149900,web
+WEB-10030,2026-07-29,Caro Méndez,CAROMENDEZ@MAIL.EXAMPLE,(315) 771-3320,Bogotá,Tomate,gato,HIG-ARE-5,Arena sanitaria aglomerante 5 kg,Higiene,1,38900,web
+WEB-10031,2026-08-10,Lucía Patiño,lucia.patino@ejemplo.example,3226654410,Chía,Cleo,gato,ANT-PUL-2,Pipeta antipulgas gato,Antiparasitarios,2,54900,web
+WEB-10032,2026-08-20,Paola Acosta,paola.acosta@correo.example,3142276608,Bogotá,Tigre,gato,CON-GAT-4,Concentrado adulto gato 4 kg,Concentrado,1,99900,app
+WEB-10033,2026-08-24,Marcela Giraldo,marcela.giraldo@correo.example,3207741188,Medellín,Boby,perro,CON-SEN-7,Concentrado senior 7 kg,Concentrado,2,149900,whatsapp
+WEB-10034,2026-09-12,Liliana Mejía,liliana.mejia@example.com,3164402271,Envigado,Toby,perro,HIG-SHA-1,Champú hipoalergénico 400 ml,Higiene,1,32900,web
+WEB-10035,2026-09-20,Adriana Pérez,adriana.perez@correo.example,3002231456,Medellín,Rex,perro,ACC-ARN-1,Arnés acolchado,Accesorios,1,64900,app
+WEB-10036,2026-09-22,Adriana Pérez,adrianap77@example.com,3157790023,Cali,Oreo,gato,HIG-ARE-5,Arena sanitaria aglomerante 5 kg,Higiene,1,38900,app
+WEB-10037,2026-10-02,Julián Cárdenas,julian.cardenas@correo.example,3209934410,Bucaramanga,Mojito,gato,HIG-SHA-1,Champú hipoalergénico 400 ml,Higiene,1,32900,web
+WEB-10038,2026-10-26,Óscar Barrera,oscar.barrera@mail.example,3112098874,Bogotá,Zeus,perro,CON-CAC-3,Concentrado cachorro 3 kg,Concentrado,1,79900,web
+WEB-10039,2026-10-29,Liliana Mejía,liliana.mejia@example.com,3164402271,Envigado,Sasha,gato,CON-GAT-8,Concentrado gato esterilizado 8 kg,Concentrado,1,169900,whatsapp
