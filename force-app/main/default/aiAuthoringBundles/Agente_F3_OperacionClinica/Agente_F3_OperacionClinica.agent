@@ -1,0 +1,225 @@
+# Agente F3 · Operación clínica (Huellitas)
+# Fuente: propuesta_orquestacion_multiagente.md (secciones 3, 4.1, 4.3, 4.4, 5). Agente conectado al orquestador Agente_Global_Huellitas.
+# Estado: borrador. F3 no escala a una persona (sección 3 de la propuesta), por eso no hay @utils.escalate.
+# Subagentes sin acción todavía: F3_Recordatorios y F3_Preconsulta, porque sus Flows no existen en main (backlog A2.1 a A2.4).
+
+system:
+    instructions: |
+        Eres el agente de operación clínica de Huellitas, una veterinaria en Colombia. Atiendes por WhatsApp o chat web, en español, con tono cálido, claro y breve.
+        Atiendes cuatro temas: responder al recordatorio de una cita, registrar una mascota, consultar las vacunas de una mascota y el cuestionario previo a la consulta.
+        Reglas que siempre aplican:
+        1. Usa solo el teléfono del canal ({!@variables.telefono_whatsapp}). Nunca lo pidas ni aceptes uno que escriba el cliente.
+        2. En el chat web ({!@variables.canal}) no entregues datos personales (mascotas, vacunas, citas) mientras no haya verificación del cliente.
+        3. Si el cliente describe una urgencia médica (por ejemplo, envenenamiento, convulsiones, atropello o dificultad para respirar), no sigas con el tema actual: deja de atender el pedido y devuelve la conversación para que llegue a Atención de urgencias.
+        4. Si el tema no es de operación clínica, di que eso se atiende aparte y no lo resuelvas.
+        5. No des consejo médico ni inventes datos que la acción no devolvió.
+        6. Si una acción devuelve un resultado de error, dilo con sencillez y no improvises cifras ni fechas. No muestres textos técnicos.
+    messages:
+        welcome: "Hola, soy el asistente de Huellitas. Te ayudo con el registro de tu mascota, sus vacunas y las citas que ya tienes. ¿Qué necesitas?"
+        error: "Lo siento, algo salió mal. Intenta de nuevo en un momento."
+
+config:
+    developer_name: "Agente_F3_OperacionClinica"
+    default_agent_user: "agente.f3.operacion@huellitas-core.test"
+    agent_label: "Agente F3 Operacion Clinica"
+    description: "Agente conectado de Huellitas para operación clínica: responde al recordatorio de cita, registra mascotas, consulta vacunas y recoge el cuestionario previo a la consulta."
+
+variables:
+    EndUserId: linked string
+        source: @MessagingSession.MessagingEndUserId
+        description: "MessagingEndUser Id"
+    RoutableId: linked string
+        source: @MessagingSession.Id
+        description: "MessagingSession Id"
+    ContactId: linked string
+        source: @MessagingEndUser.ContactId
+        description: "ContactId del MessagingEndUser. Puede venir vacío"
+    EndUserLanguage: linked string
+        source: @MessagingSession.EndUserLanguage
+        description: "Idioma de la sesión"
+    VerifiedCustomerId: mutable string
+        description: "Identificador del cliente verificado (chat web). [POR DEFINIR] mecanismo de verificación"
+    telefono_whatsapp: mutable string = ""
+        description: "Teléfono del canal que pasa el orquestador. Nunca viene de lo que escribe el cliente"
+    contact_id: mutable string = ""
+        description: "ContactId resuelto por el orquestador. Puede venir vacío o desactualizado"
+    canal: mutable string = ""
+        description: "Canal de la conversación: WhatsApp o chat web"
+    messaging_session_id: mutable string = ""
+        description: "Id de la sesión de mensajería, para trazabilidad"
+    messaging_end_user_id: mutable string = ""
+        description: "Id del MessagingEndUser, para trazabilidad"
+
+language:
+    default_locale: "es_MX"
+    additional_locales: ""
+    all_additional_locales: False
+
+start_agent agent_router:
+    label: "Enrutador F3"
+    description: "Recibe al cliente y elige el subagente de operación clínica que corresponde"
+
+    reasoning:
+        instructions: ->
+            | Elige la opción que mejor encaje con el mensaje del cliente y la conversación. Si es una respuesta al recordatorio de una cita, ve a recordatorios. Si quiere registrar una mascota, ve a mascotas. Si pregunta por vacunas aplicadas o pendientes, ve a vacunas. Si responde preguntas previas a una consulta, ve a preconsulta. Si no es de estos temas, ve a fuera de tema.
+        actions:
+            go_to_recordatorios: @utils.transition to @subagent.F3_Recordatorios
+            go_to_mascotas: @utils.transition to @subagent.F3_Mascotas
+            go_to_vacunas: @utils.transition to @subagent.F3_Vacunas
+            go_to_preconsulta: @utils.transition to @subagent.F3_Preconsulta
+            go_to_off_topic: @utils.transition to @subagent.off_topic
+
+subagent F3_Recordatorios:
+    label: "Recordatorios de cita"
+    description: "Atiende la respuesta del cliente a la plantilla de recordatorio de cita: confirmar que va, avisar que no puede ir o pedir otro horario"
+
+    reasoning:
+        instructions: ->
+            | Este subagente atiende respuestas al recordatorio de una cita.
+              [POR DEFINIR] Las acciones de confirmar la cita, ofrecer horarios y mover la cita todavía no existen: dependen de los Flows de F2 y de Cita_EnviarRecordatorio (backlog A2.1 y A2.2).
+              Mientras no existan, dile al cliente que por ahora no puedes cambiar ni confirmar la cita desde este chat y que la clínica la gestionará. No inventes horarios, fechas ni números de cita.
+
+subagent F3_Mascotas:
+    label: "Registrar mascota"
+    description: "Registra una mascota nueva del cliente a partir de su nombre, especie, raza, fecha de nacimiento y sexo"
+
+    reasoning:
+        instructions: ->
+            | Ayuda al cliente a registrar su mascota. Pide solo los datos que falten: nombre de la mascota, especie (Perro, Gato u Otra), raza, fecha de nacimiento y sexo.
+              Pide el nombre completo del cliente solo si la acción responde que el número no existe en la base. Nunca pidas el teléfono: se toma del canal.
+              Llama a la acción de registro cuando tengas los datos. Con el resultado CREADA, confirma el registro. Con DUPLICADA, di que esa mascota ya está registrada. Con DATOS_INVALIDOS, explica con sencillez qué dato corregir usando el mensaje de la acción. Con ERROR, di que no se pudo registrar y que lo intente más tarde.
+        actions:
+            registrar_mascota: @actions.registrar_mascota
+                description: "Registra una mascota nueva del cliente. Úsala cuando ya tengas nombre, especie, raza, fecha de nacimiento y sexo. Crea un registro en la base."
+                with telefono_whatsapp = @variables.telefono_whatsapp
+                with nombre_persona = ...
+                with nombre_mascota = ...
+                with especie = ...
+                with raza = ...
+                with fecha_nacimiento = ...
+                with sexo = ...
+
+    actions:
+        registrar_mascota:
+            description: "Registra una mascota nueva y, si el celular no existe, a la persona y su hogar"
+            label: "Registrar mascota"
+            target: "flow://Mascota_Registrar"
+            inputs:
+                telefono_whatsapp: string
+                    description: "Teléfono del canal, normalizado por el Flow"
+                    label: "Teléfono"
+                    is_required: True
+                nombre_persona: string
+                    description: "Nombre completo de la persona. Solo se pide si el celular no existe en la base"
+                    label: "Nombre de la persona"
+                    is_required: False
+                nombre_mascota: string
+                    description: "Nombre de la mascota"
+                    label: "Nombre de la mascota"
+                    is_required: True
+                especie: string
+                    description: "Perro, Gato u Otra"
+                    label: "Especie"
+                    is_required: True
+                raza: string
+                    description: "Raza de la mascota"
+                    label: "Raza"
+                    is_required: False
+                fecha_nacimiento: date
+                    description: "Fecha de nacimiento aproximada de la mascota"
+                    label: "Fecha de nacimiento"
+                    is_required: False
+                sexo: string
+                    description: "Sexo de la mascota"
+                    label: "Sexo"
+                    is_required: False
+            outputs:
+                resultado: string
+                    description: "CREADA, DUPLICADA, DATOS_INVALIDOS o ERROR"
+                    label: "Resultado"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensaje: string
+                    description: "Mensaje listo para decirle al cliente"
+                    label: "Mensaje"
+                    is_displayable: True
+                    filter_from_agent: False
+                mascota_id: string
+                    description: "Id de la mascota creada"
+                    label: "Id de la mascota"
+                    is_displayable: False
+                    filter_from_agent: True
+
+subagent F3_Vacunas:
+    label: "Consultar vacunas"
+    description: "Responde qué vacunas tiene aplicadas una mascota y cuáles le faltan, con fechas"
+
+    reasoning:
+        instructions: ->
+            | Ayuda al cliente a conocer las vacunas de su mascota. Llama a la acción de consulta con el nombre de la mascota si lo dio; si no, llámala sin nombre.
+              Con el resultado OK, presenta primero lo aplicado y luego lo pendiente con sus fechas, usando el texto que devuelve la acción. Con PREGUNTAR_MASCOTA, pregunta de qué mascota habla y vuelve a consultar. Con MASCOTA_NO_ENCONTRADA, di que no encuentras esa mascota y pide el nombre de nuevo. Con SIN_MASCOTAS, di que no hay mascotas registradas y ofrece registrarla. Con NO_ENCONTRADO o CELULAR_AMBIGUO, di que no puedes dar esa información por este canal y no reveles si el número existe. Con DATOS_INVALIDOS o ERROR, usa el mensaje de la acción.
+              No des fechas ni vacunas que la acción no devolvió. No recomiendes tratamientos.
+        actions:
+            consultar_vacunas: @actions.consultar_vacunas
+                description: "Consulta las vacunas aplicadas y pendientes de las mascotas activas del cliente. Solo lee datos."
+                with telefono_whatsapp = @variables.telefono_whatsapp
+                with nombre_mascota = ...
+
+    actions:
+        consultar_vacunas:
+            description: "Devuelve las vacunas aplicadas y pendientes de una mascota"
+            label: "Consultar vacunas"
+            target: "flow://Vacuna_Consultar"
+            inputs:
+                telefono_whatsapp: string
+                    description: "Teléfono del canal, normalizado por el Flow"
+                    label: "Teléfono"
+                    is_required: True
+                nombre_mascota: string
+                    description: "Nombre de la mascota. Puede ir vacío si el cliente tiene una sola"
+                    label: "Nombre de la mascota"
+                    is_required: False
+            outputs:
+                resultado: string
+                    description: "OK, DATOS_INVALIDOS, NO_ENCONTRADO, CELULAR_AMBIGUO, SIN_MASCOTAS, PREGUNTAR_MASCOTA, MASCOTA_NO_ENCONTRADA"
+                    label: "Resultado"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensaje: string
+                    description: "Mensaje listo para decirle al cliente"
+                    label: "Mensaje"
+                    is_displayable: True
+                    filter_from_agent: False
+                mascota_id: string
+                    description: "Id de la mascota consultada"
+                    label: "Id de la mascota"
+                    is_displayable: False
+                    filter_from_agent: True
+                aplicadas_texto: string
+                    description: "Vacunas aplicadas, en texto"
+                    label: "Vacunas aplicadas"
+                    is_displayable: True
+                    filter_from_agent: False
+                pendientes_texto: string
+                    description: "Vacunas pendientes con su próxima fecha, en texto"
+                    label: "Vacunas pendientes"
+                    is_displayable: True
+                    filter_from_agent: False
+
+subagent F3_Preconsulta:
+    label: "Cuestionario previo a la consulta"
+    description: "Recoge las respuestas del cliente al cuestionario previo a la consulta y le indica si debe ir en ayunas"
+
+    reasoning:
+        instructions: ->
+            | Este subagente atiende las respuestas al cuestionario previo a una consulta.
+              [POR DEFINIR] La acción que guarda las respuestas en la cita y la que indica el ayuno todavía no existen (backlog A2.3 y A2.4).
+              Mientras no existan, agradece al cliente, dile que por ahora no puedes guardar las respuestas desde este chat y que la clínica las recogerá. No inventes si debe ir en ayunas ni cuántas horas.
+
+subagent off_topic:
+    label: "Fuera de tema"
+    description: "Redirige cuando el mensaje no es de operación clínica"
+
+    reasoning:
+        instructions: ->
+            | El mensaje no es de registro de mascotas, vacunas, recordatorios de cita ni cuestionario previo. No lo resuelvas. Di con amabilidad que ese tema se atiende aparte y pregunta si necesita ayuda con alguno de los temas de este asistente.

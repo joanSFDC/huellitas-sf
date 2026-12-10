@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Usuario del agente F4 (licencia Einstein Agent): solo lee los puntos del contacto para que las acciones de fidelización puedan consultarlos.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Contact.Puntos_Muestra__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Huellitas F4 Agente</label>
+</PermissionSet>
