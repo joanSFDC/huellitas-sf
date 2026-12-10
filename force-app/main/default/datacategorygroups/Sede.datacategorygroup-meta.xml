@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataCategoryGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <dataCategory>
+        <dataCategory>
+            <label>Todas</label>
+            <name>Todas</name>
+        </dataCategory>
+        <dataCategory>
+            <label>Chapinero</label>
+            <name>Chapinero</name>
+        </dataCategory>
+        <dataCategory>
+            <label>Chía</label>
+            <name>Chia</name>
+        </dataCategory>
+        <dataCategory>
+            <label>Laureles</label>
+            <name>Laureles</name>
+        </dataCategory>
+        <dataCategory>
+            <label>Envigado</label>
+            <name>Envigado</name>
+        </dataCategory>
+        <dataCategory>
+            <label>San Fernando</label>
+            <name>San_Fernando</name>
+        </dataCategory>
+        <dataCategory>
+            <label>Cabecera</label>
+            <name>Cabecera</name>
+        </dataCategory>
+        <label>Todas las sedes</label>
+        <name>All</name>
+    </dataCategory>
+    <description>Sedes de Huellitas para filtrar artículos de Knowledge (f2-s3).</description>
+    <label>Sede</label>
+    <objectUsage>
+        <object>KnowledgeArticleVersion</object>
+    </objectUsage>
+</DataCategoryGroup>
