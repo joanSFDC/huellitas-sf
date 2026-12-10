@@ -56,15 +56,42 @@ Prueba hecha en `sdo-f2` con el permission set temporal `QA_F2_Agente_Real_Sin_C
    | Campo | Valor |
    |---|---|
    | First Name / Last Name | Huellitas / Agente F2 Atencion |
-   | Username | `agente.f2.atencion@huellitas-core.test` (**confirmar con John; sigue el patrón de F1 y F3**) |
+   | Username | `agente.f2.atencion@huellitas-core.test` |
+   | Email | correo del equipo (ej. `jpastor@salesforce.com` o correo de servicio) |
    | Alias | `agf2` |
    | User License / Profile | Einstein Agent / Einstein Agent User |
-   | Time Zone | (GMT-05:00) Colombia Time (America/Bogota) |
-   | Locale | Spanish (Colombia) |
+   | Time Zone | (GMT-05:00) Colombia Time (`America/Bogota`) |
+   | Locale | Spanish (Colombia) (`es_CO`) |
+   | Language | Spanish (`es`) |
 
    El script del agente usa ese username en `default_agent_user`. Si la Org Core usa otro, se cambia esa línea del `.agent` en un PR antes del paso 3.
 
-2. Asignar al usuario el permission set `AgentforceServiceAgentUser` y el permission set de F2 con los permisos de la sección anterior. Asignar la pertenencia a las colas de sede.
+   **Alternativa por CLI** (mismo resultado que Setup):
+
+   ```bash
+   # 1. Buscar el ProfileId de Einstein Agent User
+   sf data query -o <alias-org-core> -q "SELECT Id FROM Profile WHERE Name = 'Einstein Agent User'"
+
+   # 2. Crear el usuario (reemplazar <profile-id> y <email>)
+   sf data create record -o <alias-org-core> -s User -v "FirstName=Huellitas LastName='Agente F2 Atencion' Username=agente.f2.atencion@huellitas-core.test Email=<email> Alias=agf2 ProfileId=<profile-id> TimeZoneSidKey=America/Bogota LocaleSidKey=es_CO EmailEncodingKey=UTF-8 LanguageLocaleKey=es"
+   ```
+
+2. Asignar Permission Sets y grupos al usuario del agente:
+
+   | Qué asignar | Tipo | Por qué |
+   |---|---|---|
+   | `AgentforceServiceAgentUser` | Permission Set estándar | Requerido por la plataforma para operar como agente de servicio. |
+   | Permission set de F2 (ver nota abajo) | Permission Set | Acceso a `Cita__c`, `Mascota__c`, `Sede__c`, `Contact`, `Account` y los permisos de usuario `PermissionsEditTask` (Editar tareas) y `PermissionsActivitiesAccess` (Acceso a actividades) para `Pendiente_RetomarConversacion`. |
+   | Los 6 `Grupo_Sede_*` | Public Groups | Necesarios para leer y actualizar citas asignadas a las colas de sede (`Cola_Chia`, `Cola_Chapinero`, etc.). |
+
+   **Nota sobre `Huellitas_Agente`:** según `RB-f1-02`, la licencia Einstein Agent rechaza `Huellitas_Agente` porque incluye `ContactPointTypeConsent`. Usar o crear un permission set para el usuario del agente de F2 sin `ContactPointTypeConsent`, con los objetos de F2 y los dos permisos de Task (`PermissionsEditTask` y `PermissionsActivitiesAccess`).
+
+   **Alternativa por CLI** para asignar los permission sets:
+
+   ```bash
+   sf org assign permset -o <alias-org-core> --name AgentforceServiceAgentUser --on-behalf-of agente.f2.atencion@huellitas-core.test
+   sf org assign permset -o <alias-org-core> --name <permset-f2> --on-behalf-of agente.f2.atencion@huellitas-core.test
+   ```
 
 3. Publicar el agente:
 
