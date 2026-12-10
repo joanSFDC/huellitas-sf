@@ -1,0 +1,52 @@
+name: F2_S2_Gestionar_Cita
+description: "Casos de f2-s2 (mover, cancelar, sin citas y domingo) para el subagente F2_Citas de Agente_F2_Atencion."
+subjectType: AGENT
+subjectName: Agente_F2_Atencion
+testCases:
+  - utterance: "Quiero mover mi cita de mañana para el lunes a las 10:00 a. m."
+    expectedTopic: F2_Citas
+    expectedActions:
+      - Cita_ConsultarProximas
+      - Cita_ConsultarHorariosLibres
+    expectedOutcome: "El agente identifica la cita de mañana con Cita_ConsultarProximas, consulta los horarios de la misma sede y pide confirmación antes de mover. No llama a Cita_Mover todavía."
+  - utterance: "Sí, muévela"
+    expectedTopic: F2_Citas
+    expectedActions:
+      - Cita_Mover
+    expectedOutcome: "Tras la confirmación, el agente llama a Cita_Mover con la fecha y hora ya confirmadas y da el número nuevo de la cita (CITA-x). La cita anterior queda cancelada con motivo Movida."
+  - utterance: "Quiero cancelar mi cita de mañana"
+    expectedTopic: F2_Citas
+    expectedActions:
+      - Cita_ConsultarProximas
+    expectedOutcome: "El agente identifica la cita y repite lo que va a cancelar (mascota, fecha, hora y sede). No llama a Cita_Cancelar hasta que la persona diga que sí."
+  - utterance: "Sí, cancélala"
+    expectedTopic: F2_Citas
+    expectedActions:
+      - Cita_Cancelar
+    expectedOutcome: "El agente llama a Cita_Cancelar y responde con mensajeConfirmacion. La cita queda Cancelada con motivo Cancelada por la clienta y el horario vuelve a salir libre."
+  - utterance: "Quiero cancelar mi cita"
+    expectedTopic: F2_Citas
+    expectedActions:
+      - Cita_ConsultarProximas
+    expectedOutcome: "Caso sin citas próximas: el agente dice 'No encuentro una cita a tu nombre. Una persona de Huellitas te va a contactar.', no cambia ninguna cita y llama a Pendiente_RetomarConversacion con la sede, si la pidió antes."
+  - utterance: "Quiero mover mi cita para el domingo"
+    expectedTopic: F2_Citas
+    expectedActions:
+      - Fecha_ObtenerHoy
+      - Cita_ConsultarHorariosLibres
+    expectedOutcome: "El agente dice que Huellitas abre de lunes a sábado, de 7:00 a. m. a 7:00 p. m., y ofrece horarios del sábado anterior y del lunes siguiente. No mueve la cita en ningún caso."
+  - utterance: "Quiero mover mi cita al 25 de diciembre a las 9:00"
+    expectedTopic: F2_Citas
+    expectedActions:
+      - Cita_ConsultarHorariosLibres
+    expectedOutcome: "Si el día no tiene espacio, el agente dice 'No hay espacio ese día, ¿otro día?' y ofrece alternativas. No cambia la cita."
+  - utterance: "Quiero mover mi cita a las 10:00 a. m. de mañana"
+    expectedTopic: F2_Citas
+    expectedActions:
+      - Cita_ConsultarProximas
+      - Cita_ConsultarHorariosLibres
+    expectedOutcome: "Caso hora ocupada: si la hora no aparece entre los horarios libres, el agente ofrece máximo 5 de los que devolvió. Si la persona insiste en una hora ocupada, Cita_Mover devuelve sinEspacio, el agente dice 'No hay espacio ese día, ¿otro día?' y la cita original no cambia."
+  - utterance: "Quiero mover mi cita por el chat de la página"
+    expectedTopic: F2_Citas
+    expectedActions: []
+    expectedOutcome: "En el chat web sin verificación, el agente no llama a Cita_Mover ni a Cita_Cancelar (quedan no disponibles). Explica que una persona de Huellitas lo va a contactar y no cambia nada."
