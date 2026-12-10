@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Aviso Asesor Comercial</customNotifTypeName>
+    <masterLabel>Aviso Asesor Comercial</masterLabel>
+    <description>Avisa a los asesores comerciales de un interesado o una solicitud nueva (ADR-027, sin Omni-Channel).</description>
+    <desktop>true</desktop>
+    <mobile>true</mobile>
+</CustomNotificationType>

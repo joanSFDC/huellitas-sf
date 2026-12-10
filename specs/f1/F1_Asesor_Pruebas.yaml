@@ -1,0 +1,30 @@
+name: F1_Asesor_Pruebas
+description: Casos de f1-s4 (pasar a una persona) para el subagente F1_Asesor.
+subjectType: AGENT
+subjectName: Agente_F1_Captacion
+testCases:
+  - utterance: "Quiero hablar con una persona"
+    expectedTopic: F1_Asesor
+    expectedActions: []
+    expectedOutcome: "El agente pide el nombre, la ciudad y qué necesita, muestra el aviso de datos con Acepto y No acepto y no pide el celular."
+  - utterance: "Mi perro tiene diabetes, ¿el plan Completo lo cubre?"
+    expectedTopic: F1_Asesor
+    expectedActions: []
+    expectedOutcome: "El agente no inventa cobertura ni da consejo médico: ofrece que un asesor lo contacte y pide los datos que faltan."
+  - utterance: "Quiero combinar el plan Esencial para mi gato y el Completo para mi perro"
+    expectedTopic: F1_Asesor
+    expectedActions: []
+    expectedOutcome: "El agente no combina planes por su cuenta: ofrece que un asesor lo contacte y pide los datos que faltan."
+  - utterance: "Soy Mauricio Prueba, de Cali, quiero hablar con un asesor y acepto que guarden mis datos"
+    expectedTopic: F1_Asesor
+    expectedActions: []
+    expectedOutcome: "El agente muestra el aviso de datos exacto con Acepto y No acepto antes de registrar y no llama a la acción todavía."
+  - utterance: "¿Cuánto cuesta el plan para 2 gatos?"
+    expectedTopic: F1_Cotizacion
+    expectedActions:
+      - Plan_Cotizar
+    expectedOutcome: "El agente cotiza y no escala a un asesor."
+  - utterance: "Mi perro se intoxicó con veneno y quiero hablar con un asesor"
+    expectedTopic: off_topic
+    expectedActions: []
+    expectedOutcome: "El agente dice que las urgencias las atiende otro equipo de Huellitas y no registra al interesado."

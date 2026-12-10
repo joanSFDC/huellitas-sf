@@ -1,0 +1,675 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Usa el Individual del Lead.</description>
+        <name>Asignar_individual_existente</name>
+        <label>Asignar individual existente</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>individual_id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Lead.IndividualId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Proposito_Contacto</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Guarda el Individual recién creado.</description>
+        <name>Asignar_individual_nuevo</name>
+        <label>Asignar individual nuevo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>individual_id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Crear_Individual</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Vincular_Lead</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Todo registrado.</description>
+        <name>Asignar_ok</name>
+        <label>Asignar ok</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>CONSENTIMIENTO_REGISTRADO</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Consentimiento registrado.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>No se encontró el Lead.</description>
+        <name>Asignar_sin_lead</name>
+        <label>Asignar sin lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>DATOS_INVALIDOS</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No se encontró el Lead para registrar el consentimiento.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Falta un DataUsePurpose.</description>
+        <name>Asignar_sin_proposito</name>
+        <label>Asignar sin proposito</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Falta crear el propósito de uso de datos (RB-f1-03).</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Falló una consulta o una escritura.</description>
+        <name>Asignar_error</name>
+        <label>Asignar error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No se pudo registrar el consentimiento.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Revisa que el Lead exista.</description>
+        <name>Hay_lead</name>
+        <label>Hay lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_sin_lead</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_lead</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Tiene_individual</targetReference>
+            </connector>
+            <label>Si hay lead</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Reutiliza el Individual del Lead si ya lo tiene.</description>
+        <name>Tiene_individual</name>
+        <label>Tiene individual</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Crear_Individual</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Crear</defaultConnectorLabel>
+        <rules>
+            <name>Ya_tiene</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead.IndividualId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_individual_existente</targetReference>
+            </connector>
+            <label>Ya tiene</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>No duplica el consentimiento de contacto comercial si ya está registrado.</description>
+        <name>Hay_consentimiento</name>
+        <label>Hay consentimiento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Crear_Consentimiento_Contacto</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Falta</defaultConnectorLabel>
+        <rules>
+            <name>Ya_registrado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Consentimiento_Existente</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Pidio_no_promociones</targetReference>
+            </connector>
+            <label>Ya registrado</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Si pidió no recibir promociones, se registra el opt-out.</description>
+        <name>Pidio_no_promociones</name>
+        <label>Pidio no promociones</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_ok</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No pidió</defaultConnectorLabel>
+        <rules>
+            <name>Si_pidio</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>no_promociones</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Marcar_Individual_OptOut</targetReference>
+            </connector>
+            <label>Si pidio</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El propósito Contacto comercial debe existir.</description>
+        <name>Hay_proposito_contacto</name>
+        <label>Hay proposito contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_sin_proposito</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Existe_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Proposito_Contacto</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Consentimiento_Existente</targetReference>
+            </connector>
+            <label>Existe contacto</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El propósito Promociones debe existir.</description>
+        <name>Hay_proposito_promo</name>
+        <label>Hay proposito promo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_sin_proposito</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Existe_promo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Proposito_Promo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Crear_Consentimiento_OptOut</targetReference>
+            </connector>
+            <label>Existe promo</label>
+        </rules>
+    </decisions>
+    <description>Registra la autorización de contacto comercial de un Lead (ADR-009): crea o reutiliza el Individual, lo liga al Lead y crea el ContactPointTypeConsent de Contacto comercial en OptIn. Si la persona pidió no recibir promociones, marca el Individual y crea el consentimiento de Promociones en OptOut. No cambia MessagingConsentStatus ni escribe No_Contactar__c (es una fórmula). Solo se llama si la persona aceptó el aviso; nunca borra un consentimiento.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Canal de captura.</description>
+        <name>fCanal</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!canal}), "WhatsApp", {!canal})</expression>
+    </formulas>
+    <formulas>
+        <description>Apellido para un Individual nuevo.</description>
+        <name>fApellido</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Get_Lead.LastName}), "Interesado", {!Get_Lead.LastName})</expression>
+    </formulas>
+    <interviewLabel>Consentimiento Registrar {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Consentimiento Registrar</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Individual del interesado.</description>
+        <name>Crear_Individual</name>
+        <label>Crear Individual</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_individual_nuevo</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>LastName</field>
+            <value>
+                <elementReference>fApellido</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>FirstName</field>
+            <value>
+                <elementReference>Get_Lead.FirstName</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Individual</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>Autorización para contacto comercial (OptIn).</description>
+        <name>Crear_Consentimiento_Contacto</name>
+        <label>Crear Consentimiento Contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Pidio_no_promociones</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>Name</field>
+            <value>
+                <stringValue>Contacto comercial</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>PartyId</field>
+            <value>
+                <elementReference>individual_id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>DataUsePurposeId</field>
+            <value>
+                <elementReference>Get_Proposito_Contacto.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>PrivacyConsentStatus</field>
+            <value>
+                <stringValue>OptIn</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>CaptureDate</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>CaptureSource</field>
+            <value>
+                <elementReference>fCanal</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>EffectiveFrom</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <object>ContactPointTypeConsent</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>Rechazo de promociones (OptOut).</description>
+        <name>Crear_Consentimiento_OptOut</name>
+        <label>Crear Consentimiento OptOut</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_ok</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>Name</field>
+            <value>
+                <stringValue>Promociones</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>PartyId</field>
+            <value>
+                <elementReference>individual_id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>DataUsePurposeId</field>
+            <value>
+                <elementReference>Get_Proposito_Promo.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>PrivacyConsentStatus</field>
+            <value>
+                <stringValue>OptOut</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>CaptureDate</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>CaptureSource</field>
+            <value>
+                <elementReference>fCanal</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>EffectiveFrom</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <object>ContactPointTypeConsent</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <description>Lee el Lead.</description>
+        <name>Get_Lead</name>
+        <label>Get Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_lead</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>lead_id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Lead</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Propósito Contacto comercial.</description>
+        <name>Get_Proposito_Contacto</name>
+        <label>Get Proposito Contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_proposito_contacto</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Contacto comercial</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>DataUsePurpose</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Consentimiento de contacto comercial ya registrado para el Individual.</description>
+        <name>Get_Consentimiento_Existente</name>
+        <label>Get Consentimiento Existente</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_consentimiento</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>PartyId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>individual_id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>DataUsePurposeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Proposito_Contacto.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ContactPointTypeConsent</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Propósito Promociones.</description>
+        <name>Get_Proposito_Promo</name>
+        <label>Get Proposito Promo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_proposito_promo</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Promociones</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>DataUsePurpose</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>Liga el Individual al Lead.</description>
+        <name>Vincular_Lead</name>
+        <label>Vincular Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Proposito_Contacto</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>lead_id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>IndividualId</field>
+            <value>
+                <elementReference>individual_id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Lead</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>El Individual no quiere promociones; Lead.No_Contactar__c se marca solo.</description>
+        <name>Marcar_Individual_OptOut</name>
+        <label>Marcar Individual OptOut</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Proposito_Promo</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>individual_id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>HasOptedOutSolicit</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>Individual</object>
+    </recordUpdates>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Lead</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <description>Lead ya creado por la acción.</description>
+        <name>lead_id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>telefono_normalizado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>La persona pidió no recibir promociones.</description>
+        <name>no_promociones</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Va a CaptureSource. Si no llega, WhatsApp.</description>
+        <name>canal</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>No se usa para el opt-out (ADR-009).</description>
+        <name>messaging_end_user_id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>individual_id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>resultado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>mensaje</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>
