@@ -942,27 +942,6 @@
     </start>
     <status>Draft</status>
     <subflows>
-        <description>Busca los hogares del contacto con Hogar_ListarPorContacto: el suyo y los demás en los que tiene una relación activa (por ejemplo, como cuidadora).</description>
-        <name>Listar_hogares</name>
-        <label>Listar hogares</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <connector>
-            <targetReference>Usar_nombre</targetReference>
-        </connector>
-        <flowName>Hogar_ListarPorContacto</flowName>
-        <inputAssignments>
-            <name>contactoId</name>
-            <value>
-                <elementReference>contactoId</elementReference>
-            </value>
-        </inputAssignments>
-        <outputAssignments>
-            <assignToReference>subHogarIds</assignToReference>
-            <name>hogarIds</name>
-        </outputAssignments>
-    </subflows>
-    <subflows>
         <name>Asignar_cola</name>
         <label>Asignar cola</label>
         <locationX>0</locationX>
@@ -986,14 +965,27 @@
             <name>mensajeError</name>
         </outputAssignments>
     </subflows>
-    <variables>
-        <description>Id de los hogares del contacto, según Hogar_ListarPorContacto. La mascota debe ser de alguno de ellos. Dato técnico.</description>
-        <name>subHogarIds</name>
-        <dataType>String</dataType>
-        <isCollection>true</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
+    <subflows>
+        <description>Busca los hogares del contacto con Hogar_ListarPorContacto: el suyo y los demás en los que tiene una relación activa (por ejemplo, como cuidadora).</description>
+        <name>Listar_hogares</name>
+        <label>Listar hogares</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Usar_nombre</targetReference>
+        </connector>
+        <flowName>Hogar_ListarPorContacto</flowName>
+        <inputAssignments>
+            <name>contactoId</name>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>subHogarIds</assignToReference>
+            <name>hogarIds</name>
+        </outputAssignments>
+    </subflows>
     <variables>
         <name>cantidadNombre</name>
         <dataType>Number</dataType>
@@ -1138,6 +1130,14 @@
         <name>subColaId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id de los hogares del contacto, según Hogar_ListarPorContacto. La mascota debe ser de alguno de ellos. Dato técnico.</description>
+        <name>subHogarIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>

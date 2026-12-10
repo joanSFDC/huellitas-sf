@@ -3,6 +3,102 @@
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
+        <description>Suma la cita, agrega su línea y guarda su número.</description>
+        <name>Agregar_cita</name>
+        <label>Agregar cita</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cantidad</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>resumenCitas</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fResumenNuevo</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>ultimoNumero</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Recorrer_citas.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Llego_al_tope</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Deja el número único (si hay una sola cita), si la confirmación coincidió y el error vacío.</description>
+        <name>Asignar_cierre</name>
+        <label>Asignar cierre</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>numeroCitaUnica</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fNumeroUnico</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>datoConfirmado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fDatoConfirmado</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_6</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Guarda el nombre de la mascota de la cita.</description>
+        <name>Asignar_mascota</name>
+        <label>Asignar mascota</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>nombreMascota</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Recorrer_mascotas_cita.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Recorrer_mascotas_cita</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Guarda el nombre de la sede de la cita.</description>
+        <name>Asignar_sede</name>
+        <label>Asignar sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>nombreSede</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Recorrer_sedes_cita.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Recorrer_sedes_cita</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <description>No llegó el Id del contacto.</description>
         <name>Error_contacto</name>
         <label>Error contacto</label>
@@ -43,48 +139,9 @@
                 <stringValue>No llegó el contacto.</stringValue>
             </value>
         </assignmentItems>
-    </assignments>
-    <assignments>
-        <description>El contacto no tiene hogar.</description>
-        <name>Error_sin_hogar</name>
-        <label>Error sin hogar</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>cantidad</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <numberValue>0.0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>resumenCitas</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>numeroCitaUnica</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>datoConfirmado</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeError</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>No encontré un hogar para este contacto.</stringValue>
-            </value>
-        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_7</targetReference>
+        </connector>
     </assignments>
     <assignments>
         <description>No hay citas próximas del hogar, o ninguna coincide con la confirmación.</description>
@@ -127,6 +184,54 @@
                 <stringValue>No encontré citas próximas para este hogar.</stringValue>
             </value>
         </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_8</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El contacto no tiene hogar.</description>
+        <name>Error_sin_hogar</name>
+        <label>Error sin hogar</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>cantidad</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>resumenCitas</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>numeroCitaUnica</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>datoConfirmado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No encontré un hogar para este contacto.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_9</targetReference>
+        </connector>
     </assignments>
     <assignments>
         <description>Ruta de fallo de las consultas: mensaje propio.</description>
@@ -169,50 +274,8 @@
                 <stringValue>No pude consultar las citas por un problema técnico. Intenta de nuevo en un momento.</stringValue>
             </value>
         </assignmentItems>
-    </assignments>
-    <assignments>
-        <description>Deja el número único (si hay una sola cita), si la confirmación coincidió y el error vacío.</description>
-        <name>Asignar_cierre</name>
-        <label>Asignar cierre</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>numeroCitaUnica</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>fNumeroUnico</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>datoConfirmado</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>fDatoConfirmado</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>mensajeError</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue></stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
-        <description>Agrega el Id de la mascota a la lista que filtra las citas.</description>
-        <name>Sumar_id</name>
-        <label>Sumar id</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>idsMascotas</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <elementReference>Recorrer_ids.Id</elementReference>
-            </value>
-        </assignmentItems>
         <connector>
-            <targetReference>Recorrer_ids</targetReference>
+            <targetReference>END_ELEMENT_10</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -240,68 +303,20 @@
         </connector>
     </assignments>
     <assignments>
-        <description>Guarda el nombre de la mascota de la cita.</description>
-        <name>Asignar_mascota</name>
-        <label>Asignar mascota</label>
+        <description>Agrega el Id de la mascota a la lista que filtra las citas.</description>
+        <name>Sumar_id</name>
+        <label>Sumar id</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
-            <assignToReference>nombreMascota</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Recorrer_mascotas_cita.Name</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Recorrer_mascotas_cita</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <description>Guarda el nombre de la sede de la cita.</description>
-        <name>Asignar_sede</name>
-        <label>Asignar sede</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>nombreSede</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Recorrer_sedes_cita.Name</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Recorrer_sedes_cita</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <description>Suma la cita, agrega su línea y guarda su número.</description>
-        <name>Agregar_cita</name>
-        <label>Agregar cita</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>cantidad</assignToReference>
+            <assignToReference>idsMascotas</assignToReference>
             <operator>Add</operator>
             <value>
-                <numberValue>1.0</numberValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>resumenCitas</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>fResumenNuevo</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>ultimoNumero</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Recorrer_citas.Name</elementReference>
+                <elementReference>Recorrer_ids.Id</elementReference>
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Llego_al_tope</targetReference>
+            <targetReference>Recorrer_ids</targetReference>
         </connector>
     </assignments>
     <constants>
@@ -320,6 +335,58 @@
             <numberValue>5.0</numberValue>
         </value>
     </constants>
+    <decisions>
+        <description>Si no quedó ninguna, error; si no, cierra el resultado.</description>
+        <name>Cerrar_resultado</name>
+        <label>Cerrar resultado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_cierre</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Hay citas</defaultConnectorLabel>
+        <rules>
+            <name>Ninguna</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>cantidad</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Error_sin_citas</targetReference>
+            </connector>
+            <label>Ninguna</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Sin confirmación entra toda cita; con confirmación, solo la que coincide con la mascota o la fecha.</description>
+        <name>Coincide_confirmacion</name>
+        <label>Coincide confirmacion</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Recorrer_citas</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No coincide</defaultConnectorLabel>
+        <rules>
+            <name>Si_coincide</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fCoincide</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Agregar_cita</targetReference>
+            </connector>
+            <label>Si coincide</label>
+        </rules>
+    </decisions>
     <decisions>
         <description>Revisa que llegue el Id del contacto.</description>
         <name>Contacto_indicado</name>
@@ -344,84 +411,6 @@
                 <targetReference>Listar_hogares</targetReference>
             </connector>
             <label>Si hay contacto</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>Revisa que el contacto tenga al menos un hogar.</description>
-        <name>Tiene_hogar</name>
-        <label>Tiene hogar</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Error_sin_hogar</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Sin hogar</defaultConnectorLabel>
-        <rules>
-            <name>Si_tiene_hogar</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>subHogarCantidad</leftValueReference>
-                <operator>GreaterThan</operator>
-                <rightValue>
-                    <numberValue>0.0</numberValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Buscar_mascotas</targetReference>
-            </connector>
-            <label>Si tiene hogar</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>Revisa que los hogares tengan mascotas.</description>
-        <name>Hay_mascotas</name>
-        <label>Hay mascotas</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Error_sin_citas</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Sin mascotas</defaultConnectorLabel>
-        <rules>
-            <name>Si_hay_mascotas</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Buscar_mascotas</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Recorrer_ids</targetReference>
-            </connector>
-            <label>Si hay mascotas</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>Revisa que la consulta haya devuelto citas.</description>
-        <name>Hay_citas</name>
-        <label>Hay citas</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Error_sin_citas</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Sin citas</defaultConnectorLabel>
-        <rules>
-            <name>Si_hay_citas</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Buscar_citas</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Buscar_sedes</targetReference>
-            </connector>
-            <label>Si hay citas</label>
         </rules>
     </decisions>
     <decisions>
@@ -477,29 +466,57 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Sin confirmación entra toda cita; con confirmación, solo la que coincide con la mascota o la fecha.</description>
-        <name>Coincide_confirmacion</name>
-        <label>Coincide confirmacion</label>
+        <description>Revisa que la consulta haya devuelto citas.</description>
+        <name>Hay_citas</name>
+        <label>Hay citas</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Recorrer_citas</targetReference>
+            <isGoTo>true</isGoTo>
+            <targetReference>Error_sin_citas</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>No coincide</defaultConnectorLabel>
+        <defaultConnectorLabel>Sin citas</defaultConnectorLabel>
         <rules>
-            <name>Si_coincide</name>
+            <name>Si_hay_citas</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>fCoincide</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>Buscar_citas</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Agregar_cita</targetReference>
+                <targetReference>Buscar_sedes</targetReference>
             </connector>
-            <label>Si coincide</label>
+            <label>Si hay citas</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que los hogares tengan mascotas.</description>
+        <name>Hay_mascotas</name>
+        <label>Hay mascotas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Error_sin_citas</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin mascotas</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_mascotas</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_mascotas</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Recorrer_ids</targetReference>
+            </connector>
+            <label>Si hay mascotas</label>
         </rules>
     </decisions>
     <decisions>
@@ -529,50 +546,99 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Si no quedó ninguna, error; si no, cierra el resultado.</description>
-        <name>Cerrar_resultado</name>
-        <label>Cerrar resultado</label>
+        <description>Revisa que el contacto tenga al menos un hogar.</description>
+        <name>Tiene_hogar</name>
+        <label>Tiene hogar</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Asignar_cierre</targetReference>
+            <targetReference>Error_sin_hogar</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Hay citas</defaultConnectorLabel>
+        <defaultConnectorLabel>Sin hogar</defaultConnectorLabel>
         <rules>
-            <name>Ninguna</name>
+            <name>Si_tiene_hogar</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>cantidad</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>subHogarCantidad</leftValueReference>
+                <operator>GreaterThan</operator>
                 <rightValue>
                     <numberValue>0.0</numberValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Error_sin_citas</targetReference>
+                <targetReference>Buscar_mascotas</targetReference>
             </connector>
-            <label>Ninguna</label>
+            <label>Si tiene hogar</label>
         </rules>
     </decisions>
     <description>Lista hasta 5 citas próximas (Programada o Confirmada, futuras) de las mascotas de los hogares de un contacto, la más cercana primero. Los hogares salen de Hogar_ListarPorContacto (el suyo y aquellos donde es cuidadora). Con confirmacion (nombre de la mascota o fecha dd/mm/aaaa) solo devuelve las citas que coincidan, y datoConfirmado dice si coincidió con alguna. Devuelve cantidad, una línea por cita (CITA-x · mascota · dd/mm/aaaa hh:mm · sede, hora de Bogotá), el número si hay una sola y un mensaje si no hay citas. No cambia ningún registro. Lo usa el agente en f2-s2 y la verificación sin correo del chat web.</description>
+    <ends>
+        <name>END_ELEMENT_10</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <ends>
+        <name>END_ELEMENT_6</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <ends>
+        <name>END_ELEMENT_7</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <ends>
+        <name>END_ELEMENT_8</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <ends>
+        <name>END_ELEMENT_9</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
     <environments>Default</environments>
+    <formulas>
+        <description>Verdadero si no hay confirmación, o si la cita coincide con la fecha o con la mascota.</description>
+        <name>fCoincide</name>
+        <dataType>Boolean</dataType>
+        <expression>OR({!fSinConfirmacion}, IF({!fEsFecha}, {!fConfTexto} = {!fFechaTexto}, UPPER({!nombreMascota}) = UPPER({!fConfTexto})))</expression>
+    </formulas>
     <formulas>
         <description>La confirmación sin espacios sobrantes.</description>
         <name>fConfTexto</name>
         <dataType>String</dataType>
-        <expression>IF(ISBLANK({!confirmacion}), "", TRIM({!confirmacion}))</expression>
+        <expression>IF(ISBLANK({!confirmacion}), &quot;&quot;, TRIM({!confirmacion}))</expression>
     </formulas>
     <formulas>
-        <description>Verdadero si no llegó confirmación.</description>
-        <name>fSinConfirmacion</name>
+        <description>Verdadero si llegó una confirmación y coincidió con al menos una cita del hogar.</description>
+        <name>fDatoConfirmado</name>
         <dataType>Boolean</dataType>
-        <expression>LEN({!fConfTexto}) = 0</expression>
+        <expression>AND(NOT({!fSinConfirmacion}), {!cantidad} &gt;= 1)</expression>
     </formulas>
     <formulas>
         <description>Verdadero si la confirmación tiene forma de fecha dd/mm/aaaa.</description>
         <name>fEsFecha</name>
         <dataType>Boolean</dataType>
-        <expression>AND(LEN({!fConfTexto}) = 10, MID({!fConfTexto}, 3, 1) = "/", MID({!fConfTexto}, 6, 1) = "/")</expression>
+        <expression>AND(LEN({!fConfTexto}) = 10, MID({!fConfTexto}, 3, 1) = &quot;/&quot;, MID({!fConfTexto}, 6, 1) = &quot;/&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>Fecha de la cita en hora de Bogotá, dd/mm/aaaa.</description>
+        <name>fFechaTexto</name>
+        <dataType>String</dataType>
+        <expression>LPAD(TEXT(DAY(DATEVALUE({!fLocal}))),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; LPAD(TEXT(MONTH(DATEVALUE({!fLocal}))),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; TEXT(YEAR(DATEVALUE({!fLocal})))</expression>
+    </formulas>
+    <formulas>
+        <description>Hora de la cita en hora de Bogotá, HH:mm.</description>
+        <name>fHoraTexto</name>
+        <dataType>String</dataType>
+        <expression>LPAD(TEXT(HOUR(TIMEVALUE({!fLocal}))),2,&quot;0&quot;) &amp; &quot;:&quot; &amp; LPAD(TEXT(MINUTE(TIMEVALUE({!fLocal}))),2,&quot;0&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>Línea de la cita: CITA-x · mascota · dd/mm/aaaa hh:mm · sede.</description>
+        <name>fLinea</name>
+        <dataType>String</dataType>
+        <expression>{!Recorrer_citas.Name} &amp; &quot; · &quot; &amp; {!nombreMascota} &amp; &quot; · &quot; &amp; {!fFechaTexto} &amp; &quot; &quot; &amp; {!fHoraTexto} &amp; &quot; · &quot; &amp; {!nombreSede}</expression>
     </formulas>
     <formulas>
         <description>Inicio de la cita convertido a hora de Bogotá.</description>
@@ -581,28 +647,10 @@
         <expression>{!Recorrer_citas.Inicio__c} - {!cOffsetHoras}/24</expression>
     </formulas>
     <formulas>
-        <description>Fecha de la cita en hora de Bogotá, dd/mm/aaaa.</description>
-        <name>fFechaTexto</name>
+        <description>El número de la cita solo si es una sola.</description>
+        <name>fNumeroUnico</name>
         <dataType>String</dataType>
-        <expression>LPAD(TEXT(DAY(DATEVALUE({!fLocal}))),2,"0") &amp; "/" &amp; LPAD(TEXT(MONTH(DATEVALUE({!fLocal}))),2,"0") &amp; "/" &amp; TEXT(YEAR(DATEVALUE({!fLocal})))</expression>
-    </formulas>
-    <formulas>
-        <description>Hora de la cita en hora de Bogotá, HH:mm.</description>
-        <name>fHoraTexto</name>
-        <dataType>String</dataType>
-        <expression>LPAD(TEXT(HOUR(TIMEVALUE({!fLocal}))),2,"0") &amp; ":" &amp; LPAD(TEXT(MINUTE(TIMEVALUE({!fLocal}))),2,"0")</expression>
-    </formulas>
-    <formulas>
-        <description>Verdadero si no hay confirmación, o si la cita coincide con la fecha o con la mascota.</description>
-        <name>fCoincide</name>
-        <dataType>Boolean</dataType>
-        <expression>OR({!fSinConfirmacion}, IF({!fEsFecha}, {!fConfTexto} = {!fFechaTexto}, UPPER({!nombreMascota}) = UPPER({!fConfTexto})))</expression>
-    </formulas>
-    <formulas>
-        <description>Línea de la cita: CITA-x · mascota · dd/mm/aaaa hh:mm · sede.</description>
-        <name>fLinea</name>
-        <dataType>String</dataType>
-        <expression>{!Recorrer_citas.Name} &amp; " · " &amp; {!nombreMascota} &amp; " · " &amp; {!fFechaTexto} &amp; " " &amp; {!fHoraTexto} &amp; " · " &amp; {!nombreSede}</expression>
+        <expression>IF({!cantidad} = 1, {!ultimoNumero}, &quot;&quot;)</expression>
     </formulas>
     <formulas>
         <description>Resumen con la línea nueva al final, una cita por línea.</description>
@@ -611,19 +659,29 @@
         <expression>IF(ISBLANK({!resumenCitas}), {!fLinea}, {!resumenCitas} &amp; BR() &amp; {!fLinea})</expression>
     </formulas>
     <formulas>
-        <description>El número de la cita solo si es una sola.</description>
-        <name>fNumeroUnico</name>
-        <dataType>String</dataType>
-        <expression>IF({!cantidad} = 1, {!ultimoNumero}, "")</expression>
-    </formulas>
-    <formulas>
-        <description>Verdadero si llegó una confirmación y coincidió con al menos una cita del hogar.</description>
-        <name>fDatoConfirmado</name>
+        <description>Verdadero si no llegó confirmación.</description>
+        <name>fSinConfirmacion</name>
         <dataType>Boolean</dataType>
-        <expression>AND(NOT({!fSinConfirmacion}), {!cantidad} &gt;= 1)</expression>
+        <expression>LEN({!fConfTexto}) = 0</expression>
     </formulas>
     <interviewLabel>Cita ConsultarProximas {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Cita ConsultarProximas</label>
+    <loops>
+        <description>Recorre las citas, de la más cercana a la más lejana, y arma el resumen.</description>
+        <name>Recorrer_citas</name>
+        <label>Recorrer citas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Buscar_citas</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Preparar_cita</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Cerrar_resultado</targetReference>
+        </noMoreValuesConnector>
+    </loops>
     <loops>
         <description>Reúne los Id de las mascotas. Solo asigna.</description>
         <name>Recorrer_ids</name>
@@ -637,21 +695,6 @@
         </nextValueConnector>
         <noMoreValuesConnector>
             <targetReference>Buscar_citas</targetReference>
-        </noMoreValuesConnector>
-    </loops>
-    <loops>
-        <description>Recorre las citas, de la más cercana a la más lejana, y arma el resumen.</description>
-        <name>Recorrer_citas</name>
-        <label>Recorrer citas</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <collectionReference>Buscar_citas</collectionReference>
-        <iterationOrder>Asc</iterationOrder>
-        <nextValueConnector>
-            <targetReference>Preparar_cita</targetReference>
-        </nextValueConnector>
-        <noMoreValuesConnector>
-            <targetReference>Cerrar_resultado</targetReference>
         </noMoreValuesConnector>
     </loops>
     <loops>
@@ -704,33 +747,6 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <description>Mascotas de los hogares del contacto (para sus nombres y sus Id).</description>
-        <name>Buscar_mascotas</name>
-        <label>Buscar mascotas</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Hay_mascotas</targetReference>
-        </connector>
-        <faultConnector>
-            <targetReference>Fallo_consulta</targetReference>
-        </faultConnector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Hogar__c</field>
-            <operator>In</operator>
-            <value>
-                <elementReference>subHogarIds</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>false</getFirstRecordOnly>
-        <object>Mascota__c</object>
-        <sortField>Name</sortField>
-        <sortOrder>Asc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <description>Una sola consulta: citas Programada o Confirmada, futuras, de esas mascotas, la más cercana primero.</description>
         <name>Buscar_citas</name>
         <label>Buscar citas</label>
@@ -741,6 +757,7 @@
             <targetReference>Hay_citas</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Fallo_consulta</targetReference>
         </faultConnector>
         <filterLogic>1 AND (2 OR 3) AND 4</filterLogic>
@@ -779,6 +796,34 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <description>Mascotas de los hogares del contacto (para sus nombres y sus Id).</description>
+        <name>Buscar_mascotas</name>
+        <label>Buscar mascotas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_mascotas</targetReference>
+        </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Hogar__c</field>
+            <operator>In</operator>
+            <value>
+                <elementReference>subHogarIds</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Mascota__c</object>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>Las sedes (son pocas), para poner el nombre en cada línea.</description>
         <name>Buscar_sedes</name>
         <label>Buscar sedes</label>
@@ -791,7 +836,6 @@
         <faultConnector>
             <targetReference>Fallo_consulta</targetReference>
         </faultConnector>
-        <filterLogic>none</filterLogic>
         <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>Sede__c</object>
         <sortField>Name</sortField>
