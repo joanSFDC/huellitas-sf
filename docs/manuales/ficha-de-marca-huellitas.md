@@ -66,7 +66,7 @@ Están en el espacio de CMS «Huellitas».
 2. **Fondo de la página.** El tema usa `#FEF4E8`. El crema de la paleta es `#F0E3D3`, pero en la propia guía la maqueta de la página web tiene un fondo más claro, de unos `#FBF1E8` (medido en la imagen de la maqueta). Se dejó `#FEF4E8`, que está muy cerca de esa maqueta. Se cambia solo si Edgar o Luz Adriana piden el crema de la paleta.
 3. **Color principal del chat.** Los campos `primaryColor` y `headerColor` del chat quedaron en el valor de fábrica (`#1A1B1E`). La marca se ve en el botón, el texto del encabezado y los mensajes del cliente.
 4. **Ícono del botón flotante.** Sin imagen a propósito.
-5. **Dirección de las imágenes del chat.** Hay que apuntarlas a la ruta del Site oficial y volver a publicar el deployment cuando se apague el Site anterior.
+5. **Dirección de las imágenes del chat.** Apuntan a la ruta de `Huellitas Site 2` (`/HuellitasClinicaVeterinaria/`), el Site oficial desde el 2026-12-11. Si se cambia el Site oficial, hay que cambiarlas y volver a publicar el deployment.
 
 ## 5. Cómo cambiar la marca (sin código, en menos de 10 minutos)
 
