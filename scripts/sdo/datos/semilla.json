@@ -2,33 +2,122 @@
   "_comentario": "Manifiesto de la semilla CRM (opcion A: solo las clientas/os de la HU F4). Las sedes se leen de docs/runbook/datos/RB-base-03-sedes.csv. Los valores fueron aprobados por el equipo para la prueba.",
   "marca": "QA-semilla-huellitas",
   "moneda": "COP",
-  "reutilizarExistente": ["CON-SEN-7"],
+  "reutilizarExistente": [
+    "CON-SEN-7"
+  ],
   "controles": {
     "carolinaTotalCSVCOP": 341500,
     "carolinaPuntosCSV": 34,
     "nota": "Carolina suma 341.500 COP en el CSV (34 puntos) + plan 89.900 + cita 80.000 en el CRM. El insight de Data 360 lo calcula; este script no lo calcula."
   },
   "catalogoTienda": [
-    { "sku": "ANT-PUL-1", "nombre": "Antipulgas masticable", "categoria": "Antiparasitarios", "precio": 69900 },
-    { "sku": "ACC-ARN-1", "nombre": "Arnés acolchado", "categoria": "Accesorios", "precio": 64900 },
-    { "sku": "HIG-SHA-1", "nombre": "Champú hipoalergénico 400 ml", "categoria": "Higiene", "precio": 32900 },
-    { "sku": "SNK-GAT-1", "nombre": "Snacks cremosos gato x 4", "categoria": "Snacks", "precio": 17900 },
-    { "sku": "JUG-RAS-1", "nombre": "Rascador de sisal con torre", "categoria": "Juguetes", "precio": 119900 },
-    { "sku": "CON-PER-8", "nombre": "Concentrado adulto perro 8 kg", "categoria": "Concentrado", "precio": 129900 },
-    { "sku": "CON-CAC-3", "nombre": "Concentrado cachorro 3 kg", "categoria": "Concentrado", "precio": 79900 },
-    { "sku": "CON-PER-15", "nombre": "Concentrado adulto perro 15 kg", "categoria": "Concentrado", "precio": 219900 },
-    { "sku": "CON-SEN-7", "nombre": "Concentrado senior 7 kg", "categoria": "Concentrado", "precio": 149900 },
-    { "sku": "CON-GAT-8", "nombre": "Concentrado gato esterilizado 8 kg", "categoria": "Concentrado", "precio": 169900 },
-    { "sku": "SNK-PER-1", "nombre": "Snacks dentales perro x 7", "categoria": "Snacks", "precio": 24900 },
-    { "sku": "SUP-PEL-1", "nombre": "Omega 3 para pelaje", "categoria": "Suplementos", "precio": 59900 },
-    { "sku": "HIG-ARE-5", "nombre": "Arena sanitaria aglomerante 5 kg", "categoria": "Higiene", "precio": 38900 },
-    { "sku": "ANT-PUL-2", "nombre": "Pipeta antipulgas gato", "categoria": "Antiparasitarios", "precio": 54900 },
-    { "sku": "CON-GAT-4", "nombre": "Concentrado adulto gato 4 kg", "categoria": "Concentrado", "precio": 99900 }
+    {
+      "sku": "ANT-PUL-1",
+      "nombre": "Antipulgas masticable",
+      "categoria": "Antiparasitarios",
+      "precio": 69900
+    },
+    {
+      "sku": "ACC-ARN-1",
+      "nombre": "Arnés acolchado",
+      "categoria": "Accesorios",
+      "precio": 64900
+    },
+    {
+      "sku": "HIG-SHA-1",
+      "nombre": "Champú hipoalergénico 400 ml",
+      "categoria": "Higiene",
+      "precio": 32900
+    },
+    {
+      "sku": "SNK-GAT-1",
+      "nombre": "Snacks cremosos gato x 4",
+      "categoria": "Snacks",
+      "precio": 17900
+    },
+    {
+      "sku": "JUG-RAS-1",
+      "nombre": "Rascador de sisal con torre",
+      "categoria": "Juguetes",
+      "precio": 119900
+    },
+    {
+      "sku": "CON-PER-8",
+      "nombre": "Concentrado adulto perro 8 kg",
+      "categoria": "Concentrado",
+      "precio": 129900
+    },
+    {
+      "sku": "CON-CAC-3",
+      "nombre": "Concentrado cachorro 3 kg",
+      "categoria": "Concentrado",
+      "precio": 79900
+    },
+    {
+      "sku": "CON-PER-15",
+      "nombre": "Concentrado adulto perro 15 kg",
+      "categoria": "Concentrado",
+      "precio": 219900
+    },
+    {
+      "sku": "CON-SEN-7",
+      "nombre": "Concentrado senior 7 kg",
+      "categoria": "Concentrado",
+      "precio": 149900
+    },
+    {
+      "sku": "CON-GAT-8",
+      "nombre": "Concentrado gato esterilizado 8 kg",
+      "categoria": "Concentrado",
+      "precio": 169900
+    },
+    {
+      "sku": "SNK-PER-1",
+      "nombre": "Snacks dentales perro x 7",
+      "categoria": "Snacks",
+      "precio": 24900
+    },
+    {
+      "sku": "SUP-PEL-1",
+      "nombre": "Omega 3 para pelaje",
+      "categoria": "Suplementos",
+      "precio": 59900
+    },
+    {
+      "sku": "HIG-ARE-5",
+      "nombre": "Arena sanitaria aglomerante 5 kg",
+      "categoria": "Higiene",
+      "precio": 38900
+    },
+    {
+      "sku": "ANT-PUL-2",
+      "nombre": "Pipeta antipulgas gato",
+      "categoria": "Antiparasitarios",
+      "precio": 54900
+    },
+    {
+      "sku": "CON-GAT-4",
+      "nombre": "Concentrado adulto gato 4 kg",
+      "categoria": "Concentrado",
+      "precio": 99900
+    }
   ],
   "planes": [
-    { "codigo": "PLAN-ESENCIAL", "nombre": "QA-Plan Esencial", "precio": 49900 },
-    { "codigo": "PLAN-COMPLETO", "nombre": "QA-Plan Completo", "precio": 89900 },
-    { "codigo": "PLAN-SENIOR", "nombre": "QA-Plan Senior", "precio": 119900 }
+    {
+      "codigo": "PLAN-ESENCIAL",
+      "nombre": "QA-Plan Esencial",
+      "precio": 49900
+    },
+    {
+      "codigo": "PLAN-COMPLETO",
+      "nombre": "QA-Plan Completo",
+      "precio": 89900
+    },
+    {
+      "codigo": "PLAN-SENIOR",
+      "nombre": "QA-Plan Senior",
+      "precio": 119900
+    }
   ],
   "bultoCanje": {
     "codigo": "CANJE-BULTO",
@@ -50,10 +139,24 @@
       "clave": "carolina",
       "cuenta": "QA-Hogar Méndez",
       "ciudad": "Bogotá",
-      "contacto": { "nombre": "Carolina", "apellido": "Méndez", "celular": "+573157713320", "correo": "caromendez@mail.example", "puntosMuestra": 250 },
+      "contacto": {
+        "nombre": "Carolina",
+        "apellido": "Méndez",
+        "celular": "+573157713320",
+        "correo": "caromendez@mail.example",
+        "puntosMuestra": 250
+      },
       "mascotas": [
-        { "nombre": "Mishi", "especie": "Gato", "fechaNacimiento": null },
-        { "nombre": "Tomate", "especie": "Gato", "fechaNacimiento": null }
+        {
+          "nombre": "Mishi",
+          "especie": "Gato",
+          "fechaNacimiento": null
+        },
+        {
+          "nombre": "Tomate",
+          "especie": "Gato",
+          "fechaNacimiento": null
+        }
       ],
       "plan": {
         "nombre": "QA-Plan Completo Mishi",
@@ -81,30 +184,551 @@
       "clave": "esteban",
       "cuenta": "QA-Hogar Pérez (Esteban)",
       "ciudad": "Chía",
-      "contacto": { "nombre": "Esteban", "apellido": "Pérez", "celular": "+573018689420", "correo": "esteban.perez@example.com" },
+      "contacto": {
+        "nombre": "Esteban",
+        "apellido": "Pérez",
+        "celular": "+573018689420",
+        "correo": "esteban.perez@example.com"
+      },
       "mascotas": [
-        { "nombre": "Thor", "especie": "Perro", "fechaNacimiento": "2016-05-01" }
+        {
+          "nombre": "Thor",
+          "especie": "Perro",
+          "fechaNacimiento": "2016-05-01"
+        }
       ],
       "consentimientos": [
-        { "proposito": "Promociones", "estado": "OptIn" },
-        { "proposito": "Servicio Clínico", "estado": "OptIn" }
+        {
+          "proposito": "Promociones",
+          "estado": "OptIn"
+        },
+        {
+          "proposito": "Servicio Clínico",
+          "estado": "OptIn"
+        }
       ]
     },
     {
       "clave": "adriana",
       "cuenta": "QA-Hogar Pérez (Adriana)",
       "ciudad": "Medellín",
-      "contacto": { "nombre": "Adriana", "apellido": "Pérez", "celular": "+573002231456", "correo": "adriana.perez@correo.example" },
+      "contacto": {
+        "nombre": "Adriana",
+        "apellido": "Pérez",
+        "celular": "+573002231456",
+        "correo": "adriana.perez@correo.example"
+      },
       "mascotas": [
-        { "nombre": "Rex", "especie": "Perro", "fechaNacimiento": "2017-03-01" }
+        {
+          "nombre": "Rex",
+          "especie": "Perro",
+          "fechaNacimiento": "2017-03-01"
+        }
       ],
       "consentimientos": [
-        { "proposito": "Promociones", "estado": "OptOut" },
-        { "proposito": "Servicio Clínico", "estado": "OptIn" }
+        {
+          "proposito": "Promociones",
+          "estado": "OptOut"
+        },
+        {
+          "proposito": "Servicio Clínico",
+          "estado": "OptIn"
+        }
       ]
+    },
+    {
+      "clave": "giraldo",
+      "cuenta": "QA-Hogar Giraldo",
+      "ciudad": "Medellín",
+      "contacto": {
+        "nombre": "Marcela",
+        "apellido": "Giraldo",
+        "celular": "+573207741188",
+        "correo": "marcela.giraldo@correo.example",
+        "puntosMuestra": 12
+      },
+      "contactosAdicionales": [
+        {
+          "clave": "fabian",
+          "nombre": "Fabián",
+          "apellido": "Giraldo",
+          "celular": "+573207741188",
+          "correo": "fabian.giraldo41@mail.example",
+          "puntosMuestra": 2
+        }
+      ],
+      "mascotas": [
+        {
+          "nombre": "Boby",
+          "especie": "Perro",
+          "fechaNacimiento": null
+        }
+      ],
+      "plan": {
+        "nombre": "QA-Plan Esencial Boby",
+        "producto": "PLAN-ESENCIAL",
+        "mascota": "Boby",
+        "valorMensual": 49900,
+        "estadoAsset": "Installed",
+        "fechaCompra": "2026-04-01",
+        "fechaFin": "2027-04-01"
+      },
+      "citasAtendidas": [
+        {
+          "mascota": "Boby",
+          "sede": "MED",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-09-10T14:00:00.000Z",
+          "fin": "2026-09-10T14:30:00.000Z",
+          "valorCobrado": 90000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "londono",
+      "cuenta": "QA-Hogar Londoño",
+      "ciudad": "Medellín",
+      "contacto": {
+        "nombre": "Diego",
+        "apellido": "Londoño",
+        "celular": "+573205519937",
+        "correo": "diego.londono@ejemplo.example",
+        "puntosMuestra": 20
+      },
+      "mascotas": [
+        {
+          "nombre": "Mora",
+          "especie": "Perro",
+          "fechaNacimiento": null
+        }
+      ],
+      "plan": {
+        "nombre": "QA-Plan Completo Mora",
+        "producto": "PLAN-COMPLETO",
+        "mascota": "Mora",
+        "valorMensual": 89900,
+        "estadoAsset": "Installed",
+        "fechaCompra": "2026-05-01",
+        "fechaFin": "2027-05-01"
+      },
+      "citasAtendidas": [
+        {
+          "mascota": "Mora",
+          "sede": "MED",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-05-10T08:00:00.000Z",
+          "fin": "2026-05-10T08:30:00.000Z",
+          "valorCobrado": 150000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "barrera",
+      "cuenta": "QA-Hogar Barrera",
+      "ciudad": "Bogotá",
+      "contacto": {
+        "nombre": "Óscar",
+        "apellido": "Barrera",
+        "celular": "+573112098874",
+        "correo": "oscar.barrera@mail.example",
+        "puntosMuestra": 36
+      },
+      "mascotas": [
+        {
+          "nombre": "Zeus",
+          "especie": "Perro",
+          "fechaNacimiento": null
+        }
+      ],
+      "citasAtendidas": [
+        {
+          "mascota": "Zeus",
+          "sede": "BOG",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-03-21T16:00:00.000Z",
+          "fin": "2026-03-21T16:30:00.000Z",
+          "valorCobrado": 120000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        },
+        {
+          "mascota": "Zeus",
+          "sede": "BOG",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-03-15T15:00:00.000Z",
+          "fin": "2026-03-15T15:30:00.000Z",
+          "valorCobrado": 150000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "mejia",
+      "cuenta": "QA-Hogar Mejía",
+      "ciudad": "Envigado",
+      "contacto": {
+        "nombre": "Liliana",
+        "apellido": "Mejía",
+        "celular": "+573164402271",
+        "correo": "liliana.mejia@example.com",
+        "puntosMuestra": 0
+      },
+      "mascotas": [
+        {
+          "nombre": "Sasha",
+          "especie": "Gato",
+          "fechaNacimiento": null
+        },
+        {
+          "nombre": "Toby",
+          "especie": "Perro",
+          "fechaNacimiento": null
+        }
+      ],
+      "plan": {
+        "nombre": "QA-Plan Senior Sasha",
+        "producto": "PLAN-SENIOR",
+        "mascota": "Sasha",
+        "valorMensual": 119900,
+        "estadoAsset": "Installed",
+        "fechaCompra": "2026-05-01",
+        "fechaFin": "2027-05-01"
+      },
+      "consentimientos": []
+    },
+    {
+      "clave": "acosta",
+      "cuenta": "QA-Hogar Acosta",
+      "ciudad": "Bogotá",
+      "contacto": {
+        "nombre": "Paola",
+        "apellido": "Acosta",
+        "celular": "+573142276608",
+        "correo": "paola.acosta@correo.example",
+        "puntosMuestra": 14
+      },
+      "mascotas": [
+        {
+          "nombre": "Tigre",
+          "especie": "Gato",
+          "fechaNacimiento": null
+        }
+      ],
+      "citasAtendidas": [
+        {
+          "mascota": "Tigre",
+          "sede": "BOG",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-09-21T08:00:00.000Z",
+          "fin": "2026-09-21T08:30:00.000Z",
+          "valorCobrado": 70000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "cardenas",
+      "cuenta": "QA-Hogar Cárdenas",
+      "ciudad": "Bucaramanga",
+      "contacto": {
+        "nombre": "Julián",
+        "apellido": "Cárdenas",
+        "celular": "+573209934410",
+        "correo": "julian.cardenas@correo.example",
+        "celularAlterno": "+573125508871",
+        "puntosMuestra": 1
+      },
+      "mascotas": [
+        {
+          "nombre": "Mojito",
+          "especie": "Gato",
+          "fechaNacimiento": null
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "quintero",
+      "cuenta": "QA-Hogar Quintero",
+      "ciudad": "Medellín",
+      "contacto": {
+        "nombre": "Sebastián",
+        "apellido": "Quintero",
+        "celular": "+573154248003",
+        "correo": "sebastian.quintero@mail.example",
+        "puntosMuestra": 20
+      },
+      "mascotas": [
+        {
+          "nombre": "Pepa",
+          "especie": "Gato",
+          "fechaNacimiento": null
+        }
+      ],
+      "plan": {
+        "nombre": "QA-Plan Esencial Pepa",
+        "producto": "PLAN-ESENCIAL",
+        "mascota": "Pepa",
+        "valorMensual": 49900,
+        "estadoAsset": "Installed",
+        "fechaCompra": "2026-03-01",
+        "fechaFin": "2027-03-01"
+      },
+      "citasAtendidas": [
+        {
+          "mascota": "Pepa",
+          "sede": "MED",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-06-13T14:00:00.000Z",
+          "fin": "2026-06-13T14:30:00.000Z",
+          "valorCobrado": 60000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        },
+        {
+          "mascota": "Pepa",
+          "sede": "MED",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-07-19T14:00:00.000Z",
+          "fin": "2026-07-19T14:30:00.000Z",
+          "valorCobrado": 80000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "ospina",
+      "cuenta": "QA-Hogar Ospina",
+      "ciudad": "Cali",
+      "contacto": {
+        "nombre": "Valentina",
+        "apellido": "Ospina",
+        "celular": "+573104471290",
+        "correo": "valentina.ospina@correo.example",
+        "puntosMuestra": 9
+      },
+      "mascotas": [
+        {
+          "nombre": "Canela",
+          "especie": "Perro",
+          "fechaNacimiento": null
+        }
+      ],
+      "plan": {
+        "nombre": "QA-Plan Completo Canela",
+        "producto": "PLAN-COMPLETO",
+        "mascota": "Canela",
+        "valorMensual": 89900,
+        "estadoAsset": "Installed",
+        "fechaCompra": "2026-03-01",
+        "fechaFin": "2027-03-01"
+      },
+      "citasAtendidas": [
+        {
+          "mascota": "Canela",
+          "sede": "CAL",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-07-11T15:00:00.000Z",
+          "fin": "2026-07-11T15:30:00.000Z",
+          "valorCobrado": 90000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "salazar",
+      "cuenta": "QA-Hogar Salazar",
+      "ciudad": "Bucaramanga",
+      "contacto": {
+        "nombre": "Héctor",
+        "apellido": "Salazar",
+        "celular": "+573053387120",
+        "correo": "hector.salazar@correo.example",
+        "puntosMuestra": 6
+      },
+      "mascotas": [
+        {
+          "nombre": "Tango",
+          "especie": "Perro",
+          "fechaNacimiento": null
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "patino",
+      "cuenta": "QA-Hogar Patiño",
+      "ciudad": "Chía",
+      "contacto": {
+        "nombre": "Lucía",
+        "apellido": "Patiño",
+        "celular": "+573226654410",
+        "correo": "lucia.patino@ejemplo.example",
+        "puntosMuestra": 13
+      },
+      "mascotas": [
+        {
+          "nombre": "Cleo",
+          "especie": "Gato",
+          "fechaNacimiento": null
+        }
+      ],
+      "citasAtendidas": [
+        {
+          "mascota": "Cleo",
+          "sede": "CHI",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-10-08T09:00:00.000Z",
+          "fin": "2026-10-08T09:30:00.000Z",
+          "valorCobrado": 60000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "rojas",
+      "cuenta": "QA-Hogar Rojas",
+      "ciudad": "Bogotá",
+      "contacto": {
+        "nombre": "Daniela",
+        "apellido": "Rojas",
+        "celular": "+573186620915",
+        "correo": "daniela.rojas@mail.example",
+        "puntosMuestra": 24
+      },
+      "mascotas": [
+        {
+          "nombre": "Chispa",
+          "especie": "Perro",
+          "fechaNacimiento": null
+        }
+      ],
+      "citasAtendidas": [
+        {
+          "mascota": "Chispa",
+          "sede": "BOG",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-05-12T08:00:00.000Z",
+          "fin": "2026-05-12T08:30:00.000Z",
+          "valorCobrado": 80000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        },
+        {
+          "mascota": "Chispa",
+          "sede": "BOG",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-03-15T08:00:00.000Z",
+          "fin": "2026-03-15T08:30:00.000Z",
+          "valorCobrado": 90000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "torres",
+      "cuenta": "QA-Hogar Torres",
+      "ciudad": "Cali",
+      "contacto": {
+        "nombre": "Iván",
+        "apellido": "Torres",
+        "celular": "+573018823365",
+        "correo": "ivan.torres@mail.example",
+        "puntosMuestra": 6
+      },
+      "mascotas": [
+        {
+          "nombre": "Pirata",
+          "especie": "Perro",
+          "fechaNacimiento": null
+        }
+      ],
+      "plan": {
+        "nombre": "QA-Plan Senior Pirata",
+        "producto": "PLAN-SENIOR",
+        "mascota": "Pirata",
+        "valorMensual": 119900,
+        "estadoAsset": "Installed",
+        "fechaCompra": "2026-04-01",
+        "fechaFin": "2027-04-01"
+      },
+      "consentimientos": []
+    },
+    {
+      "clave": "restrepo",
+      "cuenta": "QA-Hogar Restrepo",
+      "ciudad": "Envigado",
+      "contacto": {
+        "nombre": "Natalia",
+        "apellido": "Restrepo",
+        "celular": "+573017765543",
+        "correo": "natalia.restrepo@ejemplo.example",
+        "puntosMuestra": 8
+      },
+      "mascotas": [
+        {
+          "nombre": "Duque",
+          "especie": "Perro",
+          "fechaNacimiento": null
+        }
+      ],
+      "citasAtendidas": [
+        {
+          "mascota": "Duque",
+          "sede": "ENV",
+          "tipo": "Consulta",
+          "estado": "Atendida",
+          "inicio": "2026-08-07T09:00:00.000Z",
+          "fin": "2026-08-07T09:30:00.000Z",
+          "valorCobrado": 60000,
+          "nota": "Dato aleatorio fijo de la semilla (cita atendida)."
+        }
+      ],
+      "consentimientos": []
+    },
+    {
+      "clave": "adrianacali",
+      "cuenta": "QA-Hogar Pérez (Adriana Cali)",
+      "ciudad": "Cali",
+      "contacto": {
+        "nombre": "Adriana",
+        "apellido": "Pérez",
+        "celular": "+573157790023",
+        "correo": "adrianap77@example.com",
+        "puntosMuestra": 2
+      },
+      "mascotas": [
+        {
+          "nombre": "Oreo",
+          "especie": "Gato",
+          "fechaNacimiento": null
+        }
+      ],
+      "consentimientos": []
     }
   ],
-  "propositosPrivacidad": ["Promociones", "Servicio Clínico"],
+  "propositosPrivacidad": [
+    "Promociones",
+    "Servicio Clínico"
+  ],
   "canalConsentimiento": {
     "valor": "Phone",
     "nota": "Valor de CaptureContactPointType aceptado por sdo-f4 (picklist: Email, Phone, Web, Social, MailingAddress, InPerson, Video). WhatsApp no existe en la org; se usa Phone, confirmado por el equipo."

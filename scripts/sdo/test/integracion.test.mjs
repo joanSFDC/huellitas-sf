@@ -208,6 +208,56 @@ test('cargar-semilla no pide ni envia moneda a Product2 (el campo no existe ahi)
   assert.ok(productos.every((p) => p.CurrencyIsoCode === undefined), 'Product2 no recibe moneda');
 });
 
+const semillaManifiesto = () => JSON.parse(fs.readFileSync(path.join(SCRIPTS, 'datos', 'semilla.json'), 'utf8'));
+
+test('la semilla crea todos los hogares, contactos, mascotas, planes y citas del manifiesto', () => {
+  const sem = semillaManifiesto();
+  const contactos = sem.hogares.reduce((n, h) => n + 1 + (h.contactosAdicionales?.length ?? 0), 0);
+  const mascotas = sem.hogares.reduce((n, h) => n + h.mascotas.length, 0);
+  const planes = sem.hogares.filter((h) => h.plan).length;
+  const citas = sem.hogares.reduce((n, h) => n + (h.citasAtendidas?.length ?? 0) + (h.citaAtendida ? 1 : 0), 0);
+  estadoInicial();
+  const r = correr('cargar-semilla.mjs', ['--ejecutar']);
+  assert.equal(r.code, 0, r.salida);
+  const e = cargarEstado().registros;
+  assert.equal(e.Account.length, sem.hogares.length, 'un Account por hogar');
+  assert.equal(e.Contact.length, contactos, 'un Contact por persona, incluida la pareja del hogar compartido');
+  assert.equal(e.Individual.length, contactos, 'un Individual por contacto');
+  assert.equal(e.Mascota__c.length, mascotas, 'una Mascota__c por mascota');
+  assert.equal(e.Asset.length, planes, 'un plan por hogar que lo tenga');
+  assert.equal(e.Cita__c.length, citas, 'una cita por visita atendida');
+});
+
+test('Marcela y Fabián Giraldo comparten un solo hogar y una sola mascota (Boby)', () => {
+  estadoInicial();
+  const r = correr('cargar-semilla.mjs', ['--ejecutar']);
+  assert.equal(r.code, 0, r.salida);
+  const e = cargarEstado().registros;
+  const hogares = e.Account.filter((a) => a.Name === 'QA-Hogar Giraldo');
+  assert.equal(hogares.length, 1, 'un solo hogar Giraldo');
+  const personas = e.Contact.filter((c) => c.AccountId === hogares[0].Id).map((c) => c.FirstName).sort();
+  assert.deepEqual(personas, ['Fabián', 'Marcela']);
+  assert.equal(e.Mascota__c.filter((m) => m.Name === 'Boby').length, 1, 'Boby se crea una sola vez');
+});
+
+test('Julián Cárdenas: celular actual en MobilePhone y el anterior en OtherPhone', () => {
+  estadoInicial();
+  const r = correr('cargar-semilla.mjs', ['--ejecutar']);
+  assert.equal(r.code, 0, r.salida);
+  const julian = cargarEstado().registros.Contact.find((c) => c.LastName === 'Cárdenas');
+  assert.equal(julian.MobilePhone, '+573209934410');
+  assert.equal(julian.OtherPhone, '+573125508871');
+});
+
+test('los puntos de muestra de cada hogar cubren los puntos de sus citas atendidas', () => {
+  for (const h of semillaManifiesto().hogares) {
+    const citas = [...(h.citasAtendidas ?? []), ...(h.citaAtendida ? [h.citaAtendida] : [])];
+    if (citas.length === 0 || h.contacto.puntosMuestra === undefined) continue;
+    const suma = citas.reduce((n, c) => n + c.valorCobrado, 0);
+    assert.ok(h.contacto.puntosMuestra >= Math.floor(suma / 10000), `${h.cuenta}: puntos de muestra menores que los de sus citas`);
+  }
+});
+
 test('limpiar-semilla no borra mascotas ni Individual de un juego sin marca con los mismos nombres', () => {
   // Juego de otra persona: mismos nombres de la semilla, pero sin la marca QA-semilla-huellitas.
   estadoInicial({

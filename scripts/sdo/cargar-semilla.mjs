@@ -17,6 +17,11 @@ const SEMILLA = cargarConfig('../datos/semilla.json');
 const MARCA = SEMILLA.marca;
 const SIM = (objeto, n) => `SIM-${objeto}-${n}`;
 const esSimulado = (id) => typeof id === 'string' && id.startsWith('SIM-');
+// Contactos de un hogar: el titular (clave del hogar) y los adicionales (p. ej. la pareja que comparte hogar).
+const contactosDe = (h) => [{ clave: h.clave, ...h.contacto }, ...(h.contactosAdicionales ?? [])];
+// Citas atendidas de un hogar. Acepta `citasAtendidas` (lista) y `citaAtendida` (una sola, forma previa).
+const citasDe = (h) => [...(h.citasAtendidas ?? []), ...(h.citaAtendida ? [h.citaAtendida] : [])];
+const claveMascota = (hogarClave, nombre) => `${hogarClave}/${nombre}`;
 const { escaparSoql } = sf;
 
 const REQUISITOS = {
@@ -24,7 +29,7 @@ const REQUISITOS = {
   Mascota__c: ['Especie__c', 'Estado__c', 'Hogar__c', 'Titular__c', 'Fecha_Nacimiento__c'],
   Cita__c: ['Mascota__c', 'Sede__c', 'Inicio__c', 'Fin__c', 'Valor_Cobrado__c', 'Estado__c', 'Tipo__c', 'Notas__c', 'Contacto__c'],
   Umbral_Nivel__c: ['Clave__c', 'Plata_Desde__c', 'Oro_Desde__c', 'Descuento_Bronce__c', 'Descuento_Plata__c', 'Descuento_Oro__c'],
-  Contact: ['Puntos_Muestra__c', 'IndividualId', 'MobilePhone', 'Description'],
+  Contact: ['Puntos_Muestra__c', 'IndividualId', 'MobilePhone', 'OtherPhone', 'Description'],
   Asset: ['Valor_Mensual__c', 'Mascota__c', 'Status', 'Description', 'PurchaseDate', 'UsageEndDate'],
   Product2: ['Puntos_Canje__c', 'ProductCode', 'Family', 'Description'],
   Account: ['Description', 'RecordTypeId', 'BillingCity']
@@ -254,17 +259,20 @@ async function principal() {
 
   await paso('Contactos', async () => {
     for (const h of SEMILLA.hogares) {
-      const c = h.contacto;
       const cuenta = ids.cuentas[h.clave];
-      ids.contactos[h.clave] = await asegurar({
-        objeto: 'Contact', nombre: `${c.nombre} ${c.apellido}`,
-        buscar: cuenta && !esSimulado(cuenta) ? `SELECT Id FROM Contact WHERE AccountId = '${cuenta}' AND FirstName = '${escaparSoql(c.nombre)}' AND LastName = '${escaparSoql(c.apellido)}'` : null,
-        dependencias: [cuenta],
-        valores: {
-          AccountId: cuenta, FirstName: c.nombre, LastName: c.apellido, MobilePhone: c.celular, Email: c.correo,
-          Description: MARCA, MailingCity: h.ciudad, Puntos_Muestra__c: c.puntosMuestra
-        }
-      });
+      for (const c of contactosDe(h)) {
+        ids.contactos[c.clave] = await asegurar({
+          objeto: 'Contact', nombre: `${c.nombre} ${c.apellido}`,
+          buscar: cuenta && !esSimulado(cuenta) ? `SELECT Id FROM Contact WHERE AccountId = '${cuenta}' AND FirstName = '${escaparSoql(c.nombre)}' AND LastName = '${escaparSoql(c.apellido)}'` : null,
+          dependencias: [cuenta],
+          valores: {
+            AccountId: cuenta, FirstName: c.nombre, LastName: c.apellido, MobilePhone: c.celular, Email: c.correo,
+            // Segundo telefono (p. ej. el anterior de quien cambio de numero): va en OtherPhone.
+            ...(c.celularAlterno ? { OtherPhone: c.celularAlterno } : {}),
+            Description: MARCA, MailingCity: h.ciudad, ...(c.puntosMuestra !== undefined ? { Puntos_Muestra__c: c.puntosMuestra } : {})
+          }
+        });
+      }
     }
   });
 
@@ -273,7 +281,7 @@ async function principal() {
       for (const m of h.mascotas) {
         const titular = ids.contactos[h.clave];
         const cuenta = ids.cuentas[h.clave];
-        ids.mascotas[m.nombre] = await asegurar({
+        ids.mascotas[claveMascota(h.clave, m.nombre)] = await asegurar({
           objeto: 'Mascota__c', nombre: m.nombre,
           buscar: cuenta && !esSimulado(cuenta) ? `SELECT Id FROM Mascota__c WHERE Name = '${escaparSoql(m.nombre)}' AND Hogar__c = '${cuenta}'` : null,
           dependencias: [cuenta, titular],
@@ -288,85 +296,88 @@ async function principal() {
 
   await paso('Individuos', async () => {
     for (const h of SEMILLA.hogares) {
-      const c = h.contacto;
-      const contacto = ids.contactos[h.clave];
-      // El Individual de la semilla se reconoce por el contacto de la semilla (IndividualId), no por nombre:
-      // buscar por nombre podria reutilizar personas ajenas a la semilla con el mismo nombre.
-      let ya = null;
-      if (contacto && !esSimulado(contacto)) {
+      for (const c of contactosDe(h)) {
+        const contacto = ids.contactos[c.clave];
+        // El Individual de la semilla se reconoce por el contacto de la semilla (IndividualId), no por nombre:
+        // buscar por nombre podria reutilizar personas ajenas a la semilla con el mismo nombre.
+        let ya = null;
+        if (contacto && !esSimulado(contacto)) {
+          const actual = await sf.query(org, `SELECT IndividualId FROM Contact WHERE Id = '${contacto}'`);
+          ya = actual.records[0]?.IndividualId ?? null;
+        }
+        let ind;
+        if (ya) {
+          log.info('EXISTE', `Individual '${c.nombre} ${c.apellido}' (${ya}): ya vinculado al contacto de la semilla`);
+          log.contar('Individual', 'existentes');
+          ind = ya;
+        } else {
+          ind = await asegurar({
+            objeto: 'Individual', nombre: `${c.nombre} ${c.apellido}`,
+            buscar: null,
+            dependencias: [contacto],
+            valores: { FirstName: c.nombre, LastName: c.apellido }
+          });
+        }
+        ids.individuos[c.clave] = ind;
+        if (!ind || !contacto) continue;
+        if (esSimulado(contacto) || esSimulado(ind)) {
+          log.accion('ACTUALIZAR', `Contact '${c.nombre} ${c.apellido}': IndividualId -> ${ind}`);
+          continue;
+        }
         const actual = await sf.query(org, `SELECT IndividualId FROM Contact WHERE Id = '${contacto}'`);
-        ya = actual.records[0]?.IndividualId ?? null;
-      }
-      let ind;
-      if (ya) {
-        log.info('EXISTE', `Individual '${c.nombre} ${c.apellido}' (${ya}): ya vinculado al contacto de la semilla`);
-        log.contar('Individual', 'existentes');
-        ind = ya;
-      } else {
-        ind = await asegurar({
-          objeto: 'Individual', nombre: `${c.nombre} ${c.apellido}`,
-          buscar: null,
-          dependencias: [contacto],
-          valores: { FirstName: c.nombre, LastName: c.apellido }
-        });
-      }
-      ids.individuos[h.clave] = ind;
-      if (!ind || !contacto) continue;
-      if (esSimulado(contacto) || esSimulado(ind)) {
-        log.accion('ACTUALIZAR', `Contact '${c.nombre} ${c.apellido}': IndividualId -> ${ind}`);
-        continue;
-      }
-      const actual = await sf.query(org, `SELECT IndividualId FROM Contact WHERE Id = '${contacto}'`);
-      if (actual.records[0]?.IndividualId === ind) continue;
-      if (!ejecutar) {
-        log.accion('ACTUALIZAR', `Contact '${c.nombre} ${c.apellido}' (${contacto}): IndividualId -> ${ind}`);
-        continue;
-      }
-      const u = await sf.actualizarRegistro(org, 'Contact', contacto, { IndividualId: ind });
-      if (u.ok) {
-        log.info('ACTUALIZAR', `Contact '${c.nombre} ${c.apellido}' (${contacto}): IndividualId -> ${ind}`);
-        log.contar('Contact', 'actualizados');
-      } else {
-        log.info('BLOQUEADO', `Contact '${c.nombre} ${c.apellido}': no se pudo vincular el Individual (${traducirMensaje(u.message)}).`);
-        log.contar('Contact', 'bloqueados');
+        if (actual.records[0]?.IndividualId === ind) continue;
+        if (!ejecutar) {
+          log.accion('ACTUALIZAR', `Contact '${c.nombre} ${c.apellido}' (${contacto}): IndividualId -> ${ind}`);
+          continue;
+        }
+        const u = await sf.actualizarRegistro(org, 'Contact', contacto, { IndividualId: ind });
+        if (u.ok) {
+          log.info('ACTUALIZAR', `Contact '${c.nombre} ${c.apellido}' (${contacto}): IndividualId -> ${ind}`);
+          log.contar('Contact', 'actualizados');
+        } else {
+          log.info('BLOQUEADO', `Contact '${c.nombre} ${c.apellido}': no se pudo vincular el Individual (${traducirMensaje(u.message)}).`);
+          log.contar('Contact', 'bloqueados');
+        }
       }
     }
   });
 
   await paso('Asset', async () => {
-    const h = SEMILLA.hogares.find((x) => x.plan);
-    if (!h) return;
-    const p = h.plan;
-    const cuenta = ids.cuentas[h.clave];
-    const contacto = ids.contactos[h.clave];
-    const mascota = ids.mascotas[p.mascota];
-    ids.asset = await asegurar({
-      objeto: 'Asset', nombre: p.nombre,
-      buscar: cuenta && !esSimulado(cuenta) ? `SELECT Id FROM Asset WHERE Name = '${escaparSoql(p.nombre)}' AND AccountId = '${cuenta}'` : null,
-      dependencias: [cuenta, contacto, mascota, ids.productos[p.producto]],
-      valores: {
-        Name: p.nombre, AccountId: cuenta, ContactId: contacto, Product2Id: ids.productos[p.producto],
-        Mascota__c: mascota, Valor_Mensual__c: SEMILLA.planes.find((x) => x.codigo === p.producto).precio,
-        Status: p.estadoAsset, Description: MARCA, PurchaseDate: p.fechaCompra, UsageEndDate: p.fechaFin, ...monedaDe('Asset')
-      }
-    });
+    for (const h of SEMILLA.hogares.filter((x) => x.plan)) {
+      const p = h.plan;
+      const cuenta = ids.cuentas[h.clave];
+      const contacto = ids.contactos[h.clave];
+      const mascota = ids.mascotas[claveMascota(h.clave, p.mascota)];
+      await asegurar({
+        objeto: 'Asset', nombre: p.nombre,
+        buscar: cuenta && !esSimulado(cuenta) ? `SELECT Id FROM Asset WHERE Name = '${escaparSoql(p.nombre)}' AND AccountId = '${cuenta}'` : null,
+        dependencias: [cuenta, contacto, mascota, ids.productos[p.producto]],
+        valores: {
+          Name: p.nombre, AccountId: cuenta, ContactId: contacto, Product2Id: ids.productos[p.producto],
+          Mascota__c: mascota, Valor_Mensual__c: SEMILLA.planes.find((x) => x.codigo === p.producto).precio,
+          Status: p.estadoAsset, Description: MARCA, PurchaseDate: p.fechaCompra, UsageEndDate: p.fechaFin, ...monedaDe('Asset')
+        }
+      });
+    }
   });
 
   await paso('Cita', async () => {
-    const h = SEMILLA.hogares.find((x) => x.citaAtendida);
-    if (!h) return;
-    const c = h.citaAtendida;
-    const mascota = ids.mascotas[c.mascota];
-    const sede = ids.sedes[c.sede];
-    await asegurar({
-      objeto: 'Cita__c', nombre: `${c.mascota} ${c.tipo} ${c.inicio}`,
-      buscar: mascota && !esSimulado(mascota) ? `SELECT Id FROM Cita__c WHERE Mascota__c = '${mascota}' AND Inicio__c = ${c.inicio.replace('.000Z', 'Z')}` : null,
-      dependencias: [mascota, sede, ids.contactos[h.clave]],
-      valores: {
-        Mascota__c: mascota, Contacto__c: ids.contactos[h.clave], Sede__c: sede, Tipo__c: c.tipo, Estado__c: c.estado,
-        Inicio__c: c.inicio, Fin__c: c.fin, Valor_Cobrado__c: c.valorCobrado, Notas__c: MARCA, ...monedaDe('Cita__c')
+    for (const h of SEMILLA.hogares) {
+      for (const c of citasDe(h)) {
+        const mascota = ids.mascotas[claveMascota(h.clave, c.mascota)];
+        const sede = ids.sedes[c.sede];
+        const contacto = ids.contactos[h.clave];
+        await asegurar({
+          objeto: 'Cita__c', nombre: `${c.mascota} ${c.tipo} ${c.inicio}`,
+          buscar: mascota && !esSimulado(mascota) ? `SELECT Id FROM Cita__c WHERE Mascota__c = '${mascota}' AND Inicio__c = ${c.inicio.replace('.000Z', 'Z')}` : null,
+          dependencias: [mascota, sede, contacto],
+          valores: {
+            Mascota__c: mascota, Contacto__c: contacto, Sede__c: sede, Tipo__c: c.tipo, Estado__c: c.estado,
+            Inicio__c: c.inicio, Fin__c: c.fin, Valor_Cobrado__c: c.valorCobrado, Notas__c: MARCA, ...monedaDe('Cita__c')
+          }
+        });
       }
-    });
+    }
   });
 
   await paso('Propositos', async () => {

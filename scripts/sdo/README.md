@@ -91,6 +91,48 @@ Estos valores están aprobados para la prueba y viven en `datos/semilla.json`:
 - Fechas del plan `QA-Plan Completo Mishi`: `PurchaseDate` 2026-04-01 y `UsageEndDate` 2027-04-01 (`fechaCompra` y `fechaFin` en el manifiesto).
 - `reutilizarExistente`: SKUs que la semilla reutiliza si ya existen en la org sin marca (hoy `CON-SEN-7`, el producto provisional de Juan Diego). No se renombran ni se modifican; el log lo marca como `(reutilizado)`. Cualquier otro SKU sigue exigiendo la marca.
 - Los hogares de la semilla usan los nombres del juego de Juandi (`QA-Hogar Méndez`, `QA-Hogar Pérez (Esteban)`, `QA-Hogar Pérez (Adriana)`), y sus mascotas se llaman `Mishi`, `Tomate`, `Thor` y `Rex`. La carga los reconoce y los deja como `[EXISTE]`.
+
+### Hogares del CSV de la tienda online
+
+Además de los 3 hogares de Juandi, `semilla.json` trae un hogar por cada persona del CSV de la tienda (`docs/runbook/datos/huellitas-tienda-online.csv`) que no existe en la org. Las variantes del mismo cliente (mayúsculas, "Vale", "Caro", otro formato de teléfono) se resuelven a una sola persona.
+
+- **Marcela y Fabián Giraldo** comparten el hogar `QA-Hogar Giraldo` (2 contactos y la mascota `Boby`). Su teléfono es el mismo, pero no son la misma persona: la regla 2 de Data 360 no debe unirlos porque el nombre difiere.
+- **Julián Cárdenas** tiene dos celulares en el CSV. `MobilePhone` = `+573209934410` (el más reciente) y `OtherPhone` = `+573125508871` (el anterior).
+- **Adriana Pérez (Cali)** es otra persona, tocaya de la de Medellín. Hogar `QA-Hogar Pérez (Adriana Cali)`.
+- Los puntos de muestra (`Puntos_Muestra__c`) de cada titular son al menos `FLOOR(suma de Valor_Cobrado__c de sus citas / 10000)`, más un extra fijo. Las citas, los planes y los extras se generaron una sola vez con semilla fija y quedaron escritos en el manifiesto, así que la carga es repetible.
+
+Conteos esperados en la org (incluye los 3 hogares de Juandi):
+
+| Objeto | Total en la semilla | De ellos, nuevos del CSV |
+|---|---|---|
+| Account (hogares) | 17 | 14 |
+| Contact | 18 | 15 |
+| Individual | 18 | 15 |
+| Mascota__c | 19 | 15 |
+| Asset (planes) | 7 | 6 |
+| Cita__c (atendidas) | 13 | 12 |
+
+Puntos esperados por persona para contrastar con el Calculated Insight después de cargar el CSV. Puntos = `FLOOR((compras del CSV + citas atendidas + plan) / 10000)`. El plan se muestra como `Valor_Mensual__c`; **confirmar con Juandi si el insight suma un solo pago o varios**.
+
+| Hogar | Persona (contacto) | Mascota(s) | Compras CSV (COP) | Puntos CSV | Citas atendidas (COP) | Plan (COP/mes) | Puntos de muestra |
+|---|---|---|---|---|---|---|---|
+| QA-Hogar Giraldo | Marcela Giraldo | Boby | 369.700 | 36 | 90.000 | 49.900 | 12 |
+| QA-Hogar Giraldo | Fabián Giraldo | | 129.900 | 12 | | | 2 |
+| QA-Hogar Londoño | Diego Londoño | Mora | 284.800 | 28 | 150.000 | 89.900 | 20 |
+| QA-Hogar Barrera | Óscar Barrera | Zeus | 112.800 | 11 | 270.000 | 0 | 36 |
+| QA-Hogar Mejía | Liliana Mejía | Sasha, Toby | 238.600 | 23 | 0 | 119.900 | 0 |
+| QA-Hogar Acosta | Paola Acosta | Tigre | 219.800 | 21 | 70.000 | 0 | 14 |
+| QA-Hogar Cárdenas | Julián Cárdenas | Mojito | 50.800 | 5 | 0 | 0 | 1 |
+| QA-Hogar Quintero | Sebastián Quintero | Pepa | 158.600 | 15 | 140.000 | 49.900 | 20 |
+| QA-Hogar Ospina | Valentina Ospina | Canela | 509.600 | 50 | 90.000 | 89.900 | 9 |
+| QA-Hogar Salazar | Héctor Salazar | Tango | 269.700 | 26 | 0 | 0 | 6 |
+| QA-Hogar Patiño | Lucía Patiño | Cleo | 279.700 | 27 | 60.000 | 0 | 13 |
+| QA-Hogar Rojas | Daniela Rojas | Chispa | 164.700 | 16 | 170.000 | 0 | 24 |
+| QA-Hogar Torres | Iván Torres | Pirata | 74.700 | 7 | 0 | 119.900 | 6 |
+| QA-Hogar Restrepo | Natalia Restrepo | Duque | 399.500 | 39 | 60.000 | 0 | 8 |
+| QA-Hogar Pérez (Adriana Cali) | Adriana Pérez | Oreo | 38.900 | 3 | 0 | 0 | 2 |
+
+Los puntos de muestra son datos de prueba de la semilla; no salen del CSV. Las compras del CSV de Carolina, Esteban y Adriana Medellín no están en esta tabla porque sus hogares ya existían.
 - Tipos de org permitidos: `Developer Edition` y `Enterprise Edition` (ver `config/proteccion.json`).
 
 ## Tests

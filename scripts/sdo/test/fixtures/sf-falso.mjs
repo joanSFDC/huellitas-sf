@@ -30,7 +30,7 @@ const CAMPOS_CONOCIDOS = [
   'Hogar__c', 'Titular__c', 'Fecha_Nacimiento__c', 'Mascota__c', 'Sede__c', 'Inicio__c', 'Fin__c',
   'Valor_Cobrado__c', 'Tipo__c', 'Notas__c', 'Contacto__c', 'Clave__c', 'Plata_Desde__c', 'Oro_Desde__c',
   'Descuento_Bronce__c', 'Descuento_Plata__c', 'Descuento_Oro__c', 'Puntos_Muestra__c', 'IndividualId',
-  'MobilePhone', 'Description', 'Valor_Mensual__c', 'Status', 'Puntos_Canje__c', 'ProductCode', 'Family',
+  'MobilePhone', 'OtherPhone', 'Description', 'Valor_Mensual__c', 'Status', 'Puntos_Canje__c', 'ProductCode', 'Family',
   'BillingCity', 'RecordTypeId', 'CurrencyIsoCode', 'PurchaseDate', 'UsageEndDate'
 ];
 
