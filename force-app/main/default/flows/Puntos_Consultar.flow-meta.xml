@@ -106,32 +106,6 @@
         </connector>
     </assignments>
     <decisions>
-        <description>El contacto se lee solo si el agente principal entregó un contact_id. Si no, no hay identidad y no se da ningún dato.</description>
-        <name>Llego_contact_id</name>
-        <label>¿Llegó contact_id?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Asignar_datos_invalidos</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No llegó</defaultConnectorLabel>
-        <rules>
-            <name>Si_llego_contact_id</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>contact_id</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Buscar_contacto</targetReference>
-            </connector>
-            <label>Llegó</label>
-        </rules>
-    </decisions>
-    <decisions>
         <description>Un contact_id solo se acepta si el Contact existe.</description>
         <name>Existe_contacto</name>
         <label>¿Existe el contacto?</label>
@@ -155,6 +129,32 @@
                 <targetReference>Asignar_ok</targetReference>
             </connector>
             <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El contacto se lee solo si el agente principal entregó un contact_id. Si no, no hay identidad y no se da ningún dato.</description>
+        <name>Llego_contact_id</name>
+        <label>¿Llegó contact_id?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_datos_invalidos</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No llegó</defaultConnectorLabel>
+        <rules>
+            <name>Si_llego_contact_id</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contact_id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_contacto</targetReference>
+            </connector>
+            <label>Llegó</label>
         </rules>
     </decisions>
     <description>f4-s1. Devuelve los puntos disponibles del contacto que identificó el agente principal de la Base. F4 no identifica a nadie: no recibe teléfono ni conoce el canal. Sin contact_id no da ningún dato.</description>
@@ -234,7 +234,6 @@
                 <elementReference>contact_id</elementReference>
             </value>
         </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contact</object>
         <outputReference>contacto</outputReference>
         <queriedFields>Id</queriedFields>
@@ -247,7 +246,7 @@
             <targetReference>Llego_contact_id</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <description>Id del Contact que identificó el agente principal de la Base. En el agente se ata a la variable que llena el subagente de identidad, nunca al modelo. Sin él, el flow no da datos.</description>
         <name>contact_id</name>
@@ -282,8 +281,8 @@
         <isOutput>true</isOutput>
     </variables>
     <variables>
-        <description>Puntos acumulados. Siempre vacío hasta que el Insight esté listo.</description>
-        <name>puntos_ganados</name>
+        <description>Puntos que la persona puede canjear hoy (Contact.Puntos_Muestra__c). Vacío si no se pudo identificar a la persona.</description>
+        <name>puntos_disponibles</name>
         <dataType>Number</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
@@ -291,8 +290,8 @@
         <scale>0</scale>
     </variables>
     <variables>
-        <description>Puntos que la persona puede canjear hoy (Contact.Puntos_Muestra__c). Vacío si no se pudo identificar a la persona.</description>
-        <name>puntos_disponibles</name>
+        <description>Puntos acumulados. Siempre vacío hasta que el Insight esté listo.</description>
+        <name>puntos_ganados</name>
         <dataType>Number</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
