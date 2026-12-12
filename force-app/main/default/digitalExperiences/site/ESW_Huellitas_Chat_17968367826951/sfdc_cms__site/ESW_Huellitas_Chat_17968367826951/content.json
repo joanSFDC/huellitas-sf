@@ -1,9 +1,0 @@
-{
-  "type" : "sfdc_cms__site",
-  "title" : "ESW_Huellitas_Chat_1796836782695",
-  "contentBody" : {
-    "authenticationType" : "AUTHENTICATED_WITH_PUBLIC_ACCESS_ENABLED",
-    "geoBotsAllowed" : false
-  },
-  "urlName" : "esw-huellitas-chat-1796836782695"
-}

@@ -23,7 +23,6 @@
     <redirectToCustomDomain>false</redirectToCustomDomain>
     <referrerPolicyOriginWhenCrossOrigin>true</referrerPolicyOriginWhenCrossOrigin>
     <selfRegPage>CommunitiesSelfReg</selfRegPage>
-    <serverIsDown>SNA_5x5ia_sf_default_cdn_Huellitas_Site_21</serverIsDown>
     <siteAdmin>tatiana.hernndez.e9830e83f1@salesforce.com</siteAdmin>
     <siteGuestRecordDefaultOwner>tatiana.hernndez.e9830e83f1@salesforce.com</siteGuestRecordDefaultOwner>
     <siteType>ChatterNetwork</siteType>
