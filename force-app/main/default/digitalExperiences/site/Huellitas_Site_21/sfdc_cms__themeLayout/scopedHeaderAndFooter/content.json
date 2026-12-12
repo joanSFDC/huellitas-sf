@@ -1,0 +1,112 @@
+{
+  "type" : "sfdc_cms__themeLayout",
+  "title" : "Scoped Header and Footer",
+  "contentBody" : {
+    "component" : {
+      "attributes" : {
+        "hideThemeFooter" : false,
+        "showThemeFooterAtBottom" : true,
+        "stickyThemeHeader" : false
+      },
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"1ded1266-f9e7-40a7-915a-aafaeb296ab1\",\"columns\":[{\"UUID\":\"62418b40-ecd1-43c1-9f60-fbca15b8a28e\",\"columnName\":\"Column 1\",\"columnKey\":\"headerSection\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "alignment" : "center",
+                "fit" : "contain",
+                "height" : 350,
+                "imageInfo" : "{\"imageInfoV1\":{\"url\":\"/sfsites/c/cms/delivery/media/MCFHLYZZ4NSVHRDDVWQFVIX7Y3QI?lastModifiedDate=Wed Dec 09 16:57:39 GMT 2026\",\"altText\":\"\",\"contentKey\":\"MCFHLYZZ4NSVHRDDVWQFVIX7Y3QI\",\"contentType\":null}}",
+                "overlayColor" : "",
+                "position" : "center center",
+                "width" : 100
+              },
+              "definition" : "dxp_base:image",
+              "id" : "7b7eb814-5f66-4841-9991-b6e70a8e57e2",
+              "type" : "component"
+            } ],
+            "id" : "62418b40-ecd1-43c1-9f60-fbca15b8a28e",
+            "name" : "headerSection",
+            "title" : "Theme Header",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "1ded1266-f9e7-40a7-915a-aafaeb296ab1",
+          "scopedBrandingSetId" : "Huellitas",
+          "type" : "component"
+        } ],
+        "id" : "eaba5f06-3399-41d9-8517-9c7a260e5af4",
+        "name" : "header",
+        "title" : "Theme Header",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "clientVersion" : "WebV1",
+            "deploymentName" : "Huellitas_Chat_Web",
+            "dxpStyle" : {
+              "margin" : {
+                "bottom" : "",
+                "left" : "",
+                "right" : "",
+                "top" : ""
+              }
+            },
+            "hideChatButtonOnLoad" : "Default",
+            "isExpSiteAuthMode" : false,
+            "mobileDeploymentName" : "",
+            "scrtUrl" : "https://trailsignup-ba5a7be502f1b4.my.salesforce-scrt.com",
+            "siteEndpoint" : "https://trailsignup-ba5a7be502f1b4.my.site.com/ESWHuellitasChat1796836782695"
+          },
+          "definition" : "experience_messaging:embeddedMessaging",
+          "id" : "4a500458-dd60-4c6e-a869-8a5ceb85edb6",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"828c73da-55be-404f-8c75-dffea269a231\",\"columns\":[{\"UUID\":\"b85665d7-75ef-4687-9ea7-8b7af6a2b9e7\",\"columnName\":\"Column 1\",\"columnKey\":\"footerSection\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "id" : "b85665d7-75ef-4687-9ea7-8b7af6a2b9e7",
+            "name" : "footerSection",
+            "title" : "Theme Footer",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "828c73da-55be-404f-8c75-dffea269a231",
+          "type" : "component"
+        } ],
+        "id" : "56f80e94-6776-4f1b-a03d-ddea1e978119",
+        "name" : "footer",
+        "title" : "Theme Footer",
+        "type" : "region"
+      } ],
+      "definition" : "community_byo:scopedHeaderAndFooter",
+      "id" : "928012cf-8472-46c9-8fb0-09d171b8fb0f",
+      "type" : "component"
+    }
+  },
+  "urlName" : "scoped-header-and-footer"
+}
