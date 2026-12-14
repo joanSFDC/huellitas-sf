@@ -1,0 +1,13 @@
+{
+  "type" : "sfdc_cms__appPage",
+  "title" : "main",
+  "contentBody" : {
+    "currentThemeId" : "Build_Your_Own_LWR",
+    "favIconAssetRef" : "MCI3VFNL3OJ5DKXADRXZ7K5UXV2U",
+    "headMarkup" : "<title>Welcome to LWC Communities!</title>\n\n<!-- branding stylesheets -->\n\n<link rel=\"stylesheet\" href=\"{ basePath }/assets/styles/slds/salesforce-lightning-design-system-part1.css?{ versionKey }\"/>\n<link rel=\"stylesheet\" href=\"{ basePath }/assets/styles/slds/salesforce-lightning-design-system-part2.css?{ versionKey }\"/>\n<link rel=\"stylesheet\" href=\"{ basePath }/assets/styles/slds/salesforce-lightning-design-system-part3.css?{ versionKey }\"/>\n<link rel=\"stylesheet\" href=\"{ basePath }/assets/styles/slds/salesforce-lightning-design-system-part4.css?{ versionKey }\"/>\n<link rel=\"stylesheet\" href=\"{ basePath }/assets/styles/dxp-site-spacing-styling-hooks.min.css?{ versionKey }\" />\n<link rel=\"stylesheet\" href=\"{ basePath }/assets/styles/dxp-styling-hooks.min.css?{ versionKey }\" />\n<link rel=\"stylesheet\" href=\"{ basePath }/assets/styles/dxp-slds-extensions.min.css?{ versionKey }\" />\n\n\n\n<!-- branding stylesheets-->\n\n<link rel=\"stylesheet\" href=\"{ styles/styles.css }\" />\n<link rel=\"stylesheet\" href=\"{ styles/print.css }\" media=\"print\"/>\n\n\n<script type=\"text/javascript\">\n  document.addEventListener('click', function (e) {\n    var hit = e.composedPath().some(function (el) {\n      return el && el.nodeType === 1 &&\n        (el.textContent || '').trim() === 'Pedir una cita' &&\n        (el.tagName === 'A' || el.tagName === 'BUTTON' || el.getAttribute('role') === 'button');\n    });\n    if (hit) {\n      e.preventDefault();\n      try { embeddedservice_bootstrap.utilAPI.launchChat(); } catch (err) { console.error(err); }\n    }\n  }, true);\n</script>",
+    "isLockerServiceEnabled" : true,
+    "isRelaxedCSPLevel" : true,
+    "templateName" : "talon-template-byo"
+  },
+  "urlName" : "main"
+}

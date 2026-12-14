@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DigitalExperienceConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Huellitas Site 2</label>
+    <site>
+        <urlPathPrefix>HuellitasClinicaVeterinaria</urlPathPrefix>
+    </site>
+    <space>site/Huellitas_Site_21</space>
+</DigitalExperienceConfig>
