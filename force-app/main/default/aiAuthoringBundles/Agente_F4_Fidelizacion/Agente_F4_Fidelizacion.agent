@@ -31,7 +31,7 @@ config:
         mode: "ACTION_BASED"
 
 access:
-    default_agent_user: "agente_f4_fidelizacion@00dbm00001arnrs2107653595.ext"
+    default_agent_user: "agente.f4.fidelizacion@huellitas-core.test"
 
 model_config:
     model: "model://sfdc_ai__DefaultGPT56Luna"
@@ -58,6 +58,7 @@ variables:
         description: "This variable may also be referred to as MessagingSession EndUserLanguage"
     VerifiedCustomerId: mutable string
         description: "Id del Contact que deja el agente principal de la Base cuando identifica y verifica a la persona. Es la única fuente de identidad de F4."
+        visibility: "External"
 
 knowledge:
     rag_feature_config_id: ""

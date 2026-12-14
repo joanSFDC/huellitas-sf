@@ -57,7 +57,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - S-3: si no hay horarios libres, se ofrece primero otro día en la misma sede. Ofrecer la sede más cercana queda fuera de esta HU.
 - S-4: no se migra el calendario de Google de Laureles; se parte de una agenda nueva.
 - S-5: Rocky ya está registrado como mascota del hogar. Si no lo está, depende de f3-s2 y esta HU no lo registra.
-- S-6: en el chat de la página la clienta se identifica con su celular. El mecanismo exacto queda por confirmar en la org.
+- S-6: en el chat de la página la clienta se identifica con su celular y se verifica con un código de 6 dígitos que llega al correo registrado del contacto. Si el contacto no tiene correo, se verifica con un dato de su cita. Así lo implementa el agente Global (Contacto_EnviarCodigo y Contacto_VerificarCodigo); la prueba de extremo a extremo queda por hacer en el QA cruzado.
 - S-7: «el sábado» es el primer sábado desde mañana en adelante. Confirma Juan Palma.
 - S-8: las franjas libres se calculan con el horario y la capacidad de la sede; no se crean citas en estado Libre.
 - S-9: cualquier persona activa del hogar (titular, pagador o cuidador) puede agendar para las mascotas del hogar.
