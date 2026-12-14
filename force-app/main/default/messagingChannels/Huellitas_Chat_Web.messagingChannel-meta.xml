@@ -44,7 +44,7 @@
         <keywordType>Help</keywordType>
         <language>en_US</language>
     </messagingKeywords>
-    <sessionHandlerAsa>Agente_F2_Atencion</sessionHandlerAsa>
+    <sessionHandlerAsa>Agente_Global_Huellitas</sessionHandlerAsa>
     <sessionHandlerQueue>MessagingSession</sessionHandlerQueue>
     <sessionHandlerType>AgentforceServiceAgent</sessionHandlerType>
 </MessagingChannel>

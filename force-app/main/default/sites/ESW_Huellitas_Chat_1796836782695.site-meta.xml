@@ -23,15 +23,6 @@
     <redirectToCustomDomain>false</redirectToCustomDomain>
     <referrerPolicyOriginWhenCrossOrigin>true</referrerPolicyOriginWhenCrossOrigin>
     <selfRegPage>CommunitiesSelfReg</selfRegPage>
-    <siteIframeWhiteListUrls>
-        <url>trailsignup-ba5a7be502f1b4.my.site.com</url>
-    </siteIframeWhiteListUrls>
-    <siteIframeWhiteListUrls>
-        <url>*.trailsignup-ba5a7be502f1b4.my.site.com</url>
-    </siteIframeWhiteListUrls>
-    <siteIframeWhiteListUrls>
-        <url>trailsignup-ba5a7be502f1b4--c.vf.force.com</url>
-    </siteIframeWhiteListUrls>
     <siteType>ChatterNetwork</siteType>
     <urlPathPrefix>ESWHuellitasChat1796836782695vforcesite</urlPathPrefix>
 </CustomSite>
