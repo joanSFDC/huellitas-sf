@@ -1,0 +1,1358 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Pasa a la salida las cifras del canje para que el agente las cite sin calcularlas.</description>
+        <name>Asignar_cifras</name>
+        <label>Asignar cifras</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>puntos_costo</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fCosto</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>saldo_actual</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fSaldoActual</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>saldo_despues</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fSaldoDespues</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>producto_nombre</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>productoCanje.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>sede_nombre</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>sedeRetiro.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Buscar_canje_duplicado</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Falta la confirmación del cliente. Devuelve el resumen sin escribir.</description>
+        <name>Asignar_confirmacion_requerida</name>
+        <label>Asignar confirmación requerida</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>CONFIRMACION_REQUERIDA</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fMensajeResumen</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>No llegó un contact_id: el agente principal no identificó a la persona. No se escribe nada.</description>
+        <name>Asignar_datos_invalidos</name>
+        <label>Asignar datos inválidos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>DATOS_INVALIDOS</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No llegó la identidad verificada de la persona. No des datos ni registres el canje.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Ya existe un canje igual dentro de la ventana anti-duplicado.</description>
+        <name>Asignar_duplicado</name>
+        <label>Asignar duplicado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>DUPLICADO</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>numero_orden</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>canjeDuplicado.OrderNumber</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Ese canje ya estaba registrado. Da el número de pedido y no lo repitas.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Falla no esperada. La transacción se revirtió.</description>
+        <name>Asignar_error</name>
+        <label>Asignar error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No se pudo registrar el canje por una falla técnica. No se descontaron puntos ni se creó el pedido.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El contact_id no corresponde a ningún Contact. No se escribe nada.</description>
+        <name>Asignar_no_encontrado</name>
+        <label>Asignar no encontrado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>NO_ENCONTRADO</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No se encontró la cuenta de la persona. No des datos ni registres el canje.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El canje quedó registrado. Devuelve el número de pedido y el mensaje.</description>
+        <name>Asignar_ok</name>
+        <label>Asignar OK</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>OK</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>numero_orden</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>ordenCreada.OrderNumber</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fMensajeOk</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Terminó la lista de productos canjeables.</description>
+        <name>Asignar_producto_no_canjeable</name>
+        <label>Asignar producto no canjeable</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>PRODUCTO_NO_CANJEABLE</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Ese producto no se puede canjear por puntos. Muestra las opciones.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Los puntos no alcanzan. No se escribe nada.</description>
+        <name>Asignar_saldo_insuficiente</name>
+        <label>Asignar saldo insuficiente</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>SALDO_INSUFICIENTE</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Los puntos no alcanzan. Di el costo y el saldo actual.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Terminó la lista de sedes activas.</description>
+        <name>Asignar_sede_invalida</name>
+        <label>Asignar sede inválida</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>SEDE_INVALIDA</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Esa sede no existe o no está activa. Muestra las opciones.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El producto no existe, no es canjeable o no está activo. Prepara la lista de opciones.</description>
+        <name>Sumar_producto</name>
+        <label>Sumar producto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>opciones</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fAcumuladoProducto</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Recorrer_productos</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>La sede no existe o no está activa. Prepara la lista de opciones.</description>
+        <name>Sumar_sede</name>
+        <label>Sumar sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>opciones</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fAcumuladoSede</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Recorrer_sedes</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <description>Solo escribe si el cliente confirmó el resumen.</description>
+        <name>Esta_confirmado</name>
+        <label>¿Está confirmado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_confirmacion_requerida</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No confirmado</defaultConnectorLabel>
+        <rules>
+            <name>Si_confirmado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>confirmado</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Crear_orden</targetReference>
+            </connector>
+            <label>Confirmado</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El contacto debe existir.</description>
+        <name>Existe_contacto</name>
+        <label>¿Existe el contacto?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_no_encontrado</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contacto.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_producto</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Debe existir la entrada de precio del producto en la lista estándar.</description>
+        <name>Existe_entrada_precio</name>
+        <label>¿Existe entrada de precio?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_entrada_precio</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>entradaPrecio.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_cifras</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Solo se bloquea por duplicado si el cliente ya confirmó.</description>
+        <name>Hay_duplicado</name>
+        <label>¿Hay duplicado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Saldo_alcanza</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No hay</defaultConnectorLabel>
+        <rules>
+            <name>Si_duplicado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>canjeDuplicado.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>confirmado</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_duplicado</targetReference>
+            </connector>
+            <label>Duplicado</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Solo se sigue si el agente principal entregó un contact_id.</description>
+        <name>Llego_contact_id</name>
+        <label>¿Llegó contact_id?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_datos_invalidos</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No llegó</defaultConnectorLabel>
+        <rules>
+            <name>Si_llego_contact_id</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contact_id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_contacto</targetReference>
+            </connector>
+            <label>Llegó</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El producto debe venir y ser canjeable.</description>
+        <name>Producto_valido</name>
+        <label>¿Producto válido?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Listar_productos_canjeables</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No válido</defaultConnectorLabel>
+        <rules>
+            <name>Si_producto_valido</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>producto</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>productoCanje.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_sede</targetReference>
+            </connector>
+            <label>Válido</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El saldo debe alcanzar para el costo.</description>
+        <name>Saldo_alcanza</name>
+        <label>¿Saldo alcanza?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_saldo_insuficiente</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No alcanza</defaultConnectorLabel>
+        <rules>
+            <name>Si_alcanza</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fSaldoActual</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>fCosto</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Esta_confirmado</targetReference>
+            </connector>
+            <label>Alcanza</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>La sede debe venir y estar activa.</description>
+        <name>Sede_valida</name>
+        <label>¿Sede válida?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Listar_sedes_activas</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No válida</defaultConnectorLabel>
+        <rules>
+            <name>Si_sede_valida</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>sede</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>sedeRetiro.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_lista_estandar</targetReference>
+            </connector>
+            <label>Válida</label>
+        </rules>
+    </decisions>
+    <description>f4-s3. Canjea puntos por un producto para retirarlo en una sede. Con confirmado falso devuelve el resumen sin escribir; con verdadero crea el Order Canje Pendiente con su OrderItem y descuenta Contact.Puntos_Muestra__c en la misma transacción. Recibe contact_id del agente principal; no identifica a nadie.</description>
+    <ends>
+        <name>END_ELEMENT_1</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <environments>Default</environments>
+    <formulas>
+        <description>Lista de opciones de productos acumulada.</description>
+        <name>fAcumuladoProducto</name>
+        <dataType>String</dataType>
+        <expression>{!opciones} &amp; {!fItemProducto}</expression>
+    </formulas>
+    <formulas>
+        <description>Lista de opciones de sedes acumulada.</description>
+        <name>fAcumuladoSede</name>
+        <dataType>String</dataType>
+        <expression>{!opciones} &amp; {!fItemSede}</expression>
+    </formulas>
+    <formulas>
+        <description>Costo en puntos del producto. Si está vacío se toma como 0.</description>
+        <name>fCosto</name>
+        <dataType>Number</dataType>
+        <expression>BLANKVALUE({!productoCanje.Puntos_Canje__c}, 0)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Inicio de la ventana anti-duplicado (2 minutos antes de ahora).</description>
+        <name>fInicioVentana</name>
+        <dataType>DateTime</dataType>
+        <expression>{!$Flow.CurrentDateTime} - (2/1440)</expression>
+    </formulas>
+    <formulas>
+        <description>Una opción de producto canjeable para la lista de opciones.</description>
+        <name>fItemProducto</name>
+        <dataType>String</dataType>
+        <expression>{!Recorrer_productos.Name} &amp; &quot; (&quot; &amp; TEXT({!Recorrer_productos.Puntos_Canje__c}) &amp; &quot; puntos); &quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Una opción de sede para la lista de opciones.</description>
+        <name>fItemSede</name>
+        <dataType>String</dataType>
+        <expression>{!Recorrer_sedes.Name} &amp; &quot;; &quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Mensaje final cuando el canje quedó registrado.</description>
+        <name>fMensajeOk</name>
+        <dataType>String</dataType>
+        <expression>&quot;Canje registrado. Pedido &quot; &amp; {!ordenCreada.OrderNumber} &amp; &quot;: &quot; &amp; {!productoCanje.Name} &amp; &quot; por &quot; &amp; TEXT({!fCosto}) &amp; &quot; puntos, para retirar en &quot; &amp; {!sedeRetiro.Name} &amp; &quot;. Saldo restante &quot; &amp; TEXT({!fSaldoDespues}) &amp; &quot;. La recepción de la sede verá el canje; el cliente no paga nada.&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Resumen que el agente debe leer al cliente antes de pedir confirmación.</description>
+        <name>fMensajeResumen</name>
+        <dataType>String</dataType>
+        <expression>&quot;Resumen pendiente de confirmar: &quot; &amp; {!productoCanje.Name} &amp; &quot; por &quot; &amp; TEXT({!fCosto}) &amp; &quot; puntos, para retirar en &quot; &amp; {!sedeRetiro.Name} &amp; &quot;. Saldo actual &quot; &amp; TEXT({!fSaldoActual}) &amp; &quot;; quedaría en &quot; &amp; TEXT({!fSaldoDespues}) &amp; &quot;. Pregunta si confirma y no canjees sin un sí claro.&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Saldo disponible del contacto. Si el campo está vacío se toma como 0.</description>
+        <name>fSaldoActual</name>
+        <dataType>Number</dataType>
+        <expression>BLANKVALUE({!contacto.Puntos_Muestra__c}, 0)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Saldo que quedaría después del canje.</description>
+        <name>fSaldoDespues</name>
+        <dataType>Number</dataType>
+        <expression>{!fSaldoActual} - {!fCosto}</expression>
+        <scale>0</scale>
+    </formulas>
+    <interviewLabel>Canje Crear {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Canje Crear</label>
+    <loops>
+        <description>Recorre los productos canjeables para armar la lista de opciones.</description>
+        <name>Recorrer_productos</name>
+        <label>Recorrer productos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>listaProductos</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Sumar_producto</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Asignar_producto_no_canjeable</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Recorre las sedes activas para armar la lista de opciones.</description>
+        <name>Recorrer_sedes</name>
+        <label>Recorrer sedes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>listaSedes</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Sumar_sede</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Asignar_sede_invalida</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Crea el Order de tipo Canje en Pendiente. Si falla, no se descuentan puntos.</description>
+        <name>Crear_orden</name>
+        <label>Crear orden</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Crear_producto_orden</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>AccountId</field>
+            <value>
+                <elementReference>contacto.AccountId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>BillToContactId</field>
+            <value>
+                <elementReference>contacto.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>CurrencyIsoCode</field>
+            <value>
+                <elementReference>entradaPrecio.CurrencyIsoCode</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Canje registrado por el agente F4.</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>EffectiveDate</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Pricebook2Id</field>
+            <value>
+                <elementReference>listaEstandar.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Puntos__c</field>
+            <value>
+                <elementReference>fCosto</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Sede_Retiro__c</field>
+            <value>
+                <elementReference>sedeRetiro.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Pendiente</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Canje</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Order</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>Agrega el producto canjeado al Order.</description>
+        <name>Crear_producto_orden</name>
+        <label>Crear producto de la orden</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Leer_orden_creada</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Borrar_orden_fallida</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>OrderId</field>
+            <value>
+                <elementReference>Crear_orden.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>PricebookEntryId</field>
+            <value>
+                <elementReference>entradaPrecio.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Product2Id</field>
+            <value>
+                <elementReference>productoCanje.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Quantity</field>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>UnitPrice</field>
+            <value>
+                <elementReference>entradaPrecio.UnitPrice</elementReference>
+            </value>
+        </inputAssignments>
+        <object>OrderItem</object>
+    </recordCreates>
+    <recordDeletes>
+        <description>Compensación: si falla un paso después de crear el pedido, se borra el pedido para que no quede sin descuento de puntos.</description>
+        <name>Borrar_orden_fallida</name>
+        <label>Borrar orden fallida</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_error</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Crear_orden.Id</elementReference>
+            </value>
+        </filters>
+        <object>Order</object>
+    </recordDeletes>
+    <recordLookups>
+        <description>Busca un canje Pendiente igual dentro de la ventana anti-duplicado.</description>
+        <name>Buscar_canje_duplicado</name>
+        <label>Buscar canje duplicado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_duplicado</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>BillToContactId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contacto.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Canje</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Pendiente</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Sede_Retiro__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>sedeRetiro.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>CreatedDate</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>fInicioVentana</elementReference>
+            </value>
+        </filters>
+        <object>Order</object>
+        <outputReference>canjeDuplicado</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>OrderNumber</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Lee el contacto que identificó el agente principal.</description>
+        <name>Buscar_contacto</name>
+        <label>Buscar contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_contacto</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contact_id</elementReference>
+            </value>
+        </filters>
+        <object>Contact</object>
+        <outputReference>contacto</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>AccountId</queriedFields>
+        <queriedFields>Puntos_Muestra__c</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Precio del producto en la lista estándar.</description>
+        <name>Buscar_entrada_precio</name>
+        <label>Buscar entrada de precio</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_entrada_precio</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Product2Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>productoCanje.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Pricebook2Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>listaEstandar.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>PricebookEntry</object>
+        <outputReference>entradaPrecio</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>UnitPrice</queriedFields>
+        <queriedFields>CurrencyIsoCode</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Lista de precios estándar de la org.</description>
+        <name>Buscar_lista_estandar</name>
+        <label>Buscar lista estándar</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Buscar_entrada_precio</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>IsStandard</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>Pricebook2</object>
+        <outputReference>listaEstandar</outputReference>
+        <queriedFields>Id</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Busca el producto por código o nombre. Debe ser canjeable y estar activo.</description>
+        <name>Buscar_producto</name>
+        <label>Buscar producto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Producto_valido</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>(1 OR 2) AND 3 AND 4</filterLogic>
+        <filters>
+            <field>ProductCode</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>producto</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Name</field>
+            <operator>Contains</operator>
+            <value>
+                <elementReference>producto</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Puntos_Canje__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>Product2</object>
+        <outputReference>productoCanje</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>Puntos_Canje__c</queriedFields>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+    </recordLookups>
+    <recordLookups>
+        <description>Busca la sede por nombre o código. Debe estar activa.</description>
+        <name>Buscar_sede</name>
+        <label>Buscar sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Sede_valida</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>(1 OR 2) AND 3</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>sede</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Codigo__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>sede</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>Sede__c</object>
+        <outputReference>sedeRetiro</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Lee el Order recién creado para obtener su número.</description>
+        <name>Leer_orden_creada</name>
+        <label>Leer orden creada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Descontar_puntos</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Borrar_orden_fallida</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Crear_orden.Id</elementReference>
+            </value>
+        </filters>
+        <object>Order</object>
+        <outputReference>ordenCreada</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>OrderNumber</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Lista de productos canjeables para mostrar opciones.</description>
+        <name>Listar_productos_canjeables</name>
+        <label>Listar productos canjeables</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Recorrer_productos</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Puntos_Canje__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>Product2</object>
+        <outputReference>listaProductos</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>Puntos_Canje__c</queriedFields>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+    </recordLookups>
+    <recordLookups>
+        <description>Lista de sedes activas para mostrar opciones.</description>
+        <name>Listar_sedes_activas</name>
+        <label>Listar sedes activas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Recorrer_sedes</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>IsActive__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>Sede__c</object>
+        <outputReference>listaSedes</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>Codigo__c</queriedFields>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+    </recordLookups>
+    <recordUpdates>
+        <description>Descuenta los puntos del contacto en la misma transacción que el canje.</description>
+        <name>Descontar_puntos</name>
+        <label>Descontar puntos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_ok</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Borrar_orden_fallida</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contacto.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Puntos_Muestra__c</field>
+            <value>
+                <elementReference>fSaldoDespues</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+    </recordUpdates>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Llego_contact_id</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <description>Canje Pendiente igual encontrado dentro de la ventana anti-duplicado.</description>
+        <name>canjeDuplicado</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Order</objectType>
+    </variables>
+    <variables>
+        <description>Falso en la primera llamada: devuelve el resumen sin escribir. Verdadero solo tras un sí claro del cliente.</description>
+        <name>confirmado</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Id del Contact que identificó el agente principal de la Base. Se ata a VerifiedCustomerId; el modelo no lo escribe.</description>
+        <name>contact_id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Contacto que identificó el agente principal.</description>
+        <name>contacto</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+    <variables>
+        <description>Entrada de precio del producto en la lista estándar.</description>
+        <name>entradaPrecio</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>PricebookEntry</objectType>
+    </variables>
+    <variables>
+        <description>Lista de precios estándar.</description>
+        <name>listaEstandar</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Pricebook2</objectType>
+    </variables>
+    <variables>
+        <description>Productos canjeables para las opciones.</description>
+        <name>listaProductos</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Product2</objectType>
+    </variables>
+    <variables>
+        <description>Sedes activas para las opciones.</description>
+        <name>listaSedes</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Sede__c</objectType>
+    </variables>
+    <variables>
+        <description>Texto para el agente con el resultado. No incluye el texto técnico de la falla.</description>
+        <name>mensaje</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Número del pedido de canje. Solo con OK o DUPLICADO.</description>
+        <name>numero_orden</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Productos canjeables o sedes activas. Solo con PRODUCTO_NO_CANJEABLE o SEDE_INVALIDA.</description>
+        <name>opciones</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Order recién creado, para leer su número.</description>
+        <name>ordenCreada</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Order</objectType>
+    </variables>
+    <variables>
+        <description>Producto como lo nombra el cliente, por ejemplo bulto o CANJE-BULTO.</description>
+        <name>producto</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Nombre del producto que se canjea.</description>
+        <name>producto_nombre</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Producto canjeable encontrado.</description>
+        <name>productoCanje</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Product2</objectType>
+    </variables>
+    <variables>
+        <description>Puntos que cuesta el producto.</description>
+        <name>puntos_costo</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Resultado: OK, CONFIRMACION_REQUERIDA, SALDO_INSUFICIENTE, PRODUCTO_NO_CANJEABLE, SEDE_INVALIDA, DUPLICADO, NO_ENCONTRADO, DATOS_INVALIDOS o ERROR.</description>
+        <name>resultado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Puntos disponibles antes del canje.</description>
+        <name>saldo_actual</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Puntos que quedan después del canje.</description>
+        <name>saldo_despues</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Sede por nombre o código, por ejemplo Chapinero o BOG.</description>
+        <name>sede</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Nombre de la sede donde se retira.</description>
+        <name>sede_nombre</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Sede de retiro encontrada.</description>
+        <name>sedeRetiro</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Sede__c</objectType>
+    </variables>
+</Flow>
