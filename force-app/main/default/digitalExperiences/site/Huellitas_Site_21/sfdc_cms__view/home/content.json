@@ -1,0 +1,122 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "Home",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "{\"url\":\"/cms/delivery/media/MCGTOMPDX5Z5DTTOSLDZILTDFXXU\",\"contentKey\":\"MCGTOMPDX5Z5DTTOSLDZILTDFXXU\",\"altText\":\"\",\"contentType\":\"\",\"bgPosition\":\"center center\",\"bgSizeOrRepeat\":\"/cover\"}",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"523b64ed-3e80-4101-a888-282d7b64c84f\",\"columns\":[{\"UUID\":\"a0838529-e1f2-4fe3-8a2a-e525e3315fc4\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"6\",\"seedComponents\":null},{\"UUID\":\"5c648671-2972-4376-b681-b6ce82526b19\",\"columnName\":\"Column 2\",\"columnKey\":\"09fba\",\"columnWidth\":\"6\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "backgroundColor" : "",
+                "isLinkable" : false,
+                "linkAssistiveText" : "",
+                "paddingHorizontal" : "none",
+                "paddingVertical" : "none",
+                "text" : "Cuidamos de ellos como en casa",
+                "textAlign" : "left",
+                "textDecoration" : "{}",
+                "textDisplayInfo" : "{\"textStyle\":\"heading-xlarge\",\"headingTag\":\"h1\",\"enableOverride\":false}"
+              },
+              "definition" : "dxp_base:textBlock",
+              "id" : "bbdb847b-bcb3-4278-9e15-78f8979f12e7",
+              "type" : "component"
+            }, {
+              "attributes" : {
+                "backgroundColor" : "",
+                "isLinkable" : false,
+                "linkAssistiveText" : "",
+                "paddingHorizontal" : "none",
+                "paddingVertical" : "none",
+                "text" : "Pide tu cita de vacunación por el chat, en pocos mensajes.",
+                "textAlign" : "left",
+                "textDecoration" : "{}",
+                "textDisplayInfo" : "{\"textStyle\":\"body-regular\",\"headingTag\":\"p\",\"enableOverride\":false}"
+              },
+              "definition" : "dxp_base:textBlock",
+              "id" : "e8a62ac7-f521-4d74-8f62-d3e13e774b7b",
+              "type" : "component"
+            }, {
+              "attributes" : {
+                "alignment" : "left",
+                "size" : "large",
+                "stretch" : "standard",
+                "text" : "Pedir una cita",
+                "type" : "primary"
+              },
+              "definition" : "dxp_base:button",
+              "id" : "ec7f6f94-b428-496b-a0c4-a0cabdeeb8ff",
+              "type" : "component"
+            } ],
+            "id" : "a0838529-e1f2-4fe3-8a2a-e525e3315fc4",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          }, {
+            "children" : [ {
+              "attributes" : {
+                "alignment" : "center",
+                "fit" : "contain",
+                "height" : 350,
+                "imageInfo" : "{\"imageInfoV1\":{\"url\":\"/sfsites/c/cms/delivery/media/MCCR2TF5DRVVGSPGWRVCOHSS4HY4?lastModifiedDate=Wed Dec 09 17:22:45 GMT 2026\",\"altText\":\"\",\"contentKey\":\"MCCR2TF5DRVVGSPGWRVCOHSS4HY4\",\"contentType\":null}}",
+                "overlayColor" : "",
+                "position" : "center center",
+                "width" : 100
+              },
+              "definition" : "dxp_base:image",
+              "id" : "f3611d80-2fcc-4d92-8f73-87cefae77c8e",
+              "type" : "component"
+            } ],
+            "id" : "5c648671-2972-4376-b681-b6ce82526b19",
+            "name" : "09fba",
+            "title" : "Column 2",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "523b64ed-3e80-4101-a888-282d7b64c84f",
+          "type" : "component"
+        } ],
+        "id" : "771f4ece-65c0-4e65-a4de-03b2c5f01ae4",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "Home",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "25c95b15-1182-4e66-85a4-a8f9e568c10f",
+          "type" : "component"
+        } ],
+        "id" : "b49135c0-ae38-455c-a8ce-1f22df7a1fa1",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "0aebc111-3da2-493c-844b-9d767c73e3ff",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "home"
+  },
+  "urlName" : "home"
+}
