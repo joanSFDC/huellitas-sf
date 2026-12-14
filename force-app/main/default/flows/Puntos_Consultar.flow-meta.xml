@@ -246,7 +246,7 @@
             <targetReference>Llego_contact_id</targetReference>
         </connector>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <variables>
         <description>Id del Contact que identificó el agente principal de la Base. En el agente se ata a la variable que llena el subagente de identidad, nunca al modelo. Sin él, el flow no da datos.</description>
         <name>contact_id</name>
