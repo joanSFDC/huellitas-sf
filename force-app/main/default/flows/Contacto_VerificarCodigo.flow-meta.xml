@@ -1,0 +1,575 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Se agotaron los intentos: el código ya no sirve y hay que pedir otro.</description>
+        <name>Asignar_agotado</name>
+        <label>Asignar agotado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>verificado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Demasiados intentos. Ese código ya no sirve; pide uno nuevo.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El código no era correcto y todavía quedan intentos.</description>
+        <name>Asignar_incorrecto</name>
+        <label>Asignar incorrecto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>verificado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>El código no es correcto. Revísalo e intenta de nuevo.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El código era correcto y la Task ya se cerró.</description>
+        <name>Asignar_verificado</name>
+        <label>Asignar verificado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>verificado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Faltan el contacto o el código.</description>
+        <name>Error_datos</name>
+        <label>Error datos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>verificado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Faltan el contacto o el código.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>No hay un código pendiente para este contacto, o ya venció.</description>
+        <name>Error_sin_pendiente</name>
+        <label>Error sin pendiente</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>verificado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No hay un código pendiente o ya venció. Pide uno nuevo.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Ruta de fallo de las consultas y de las actualizaciones: no se da nada por verificado.</description>
+        <name>Fallo_consulta</name>
+        <label>Fallo consulta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>verificado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No pude verificar el código por un problema técnico. Intenta de nuevo en un momento.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Pone el estado Completed en la Task cargada, para cerrarla (código agotado).</description>
+        <name>Marcar_agotada</name>
+        <label>Marcar agotada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Buscar_pendiente.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Cerrar_agotada</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Suma un intento fallido en la Descripción de la Task cargada.</description>
+        <name>Marcar_intento</name>
+        <label>Marcar intento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Buscar_pendiente.Description</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fDescripcionNueva</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Sumar_intento</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Pone el estado Completed en la Task cargada, para cerrarla (código usado).</description>
+        <name>Marcar_usada</name>
+        <label>Marcar usada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Buscar_pendiente.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Cerrar_usada</targetReference>
+        </connector>
+    </assignments>
+    <constants>
+        <description>Asunto de la Task que guarda la clave del código pendiente. Es el mismo que usa Contacto_EnviarCodigo.</description>
+        <name>cAsuntoPendiente</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Verificacion de identidad pendiente</stringValue>
+        </value>
+    </constants>
+    <constants>
+        <description>Cuántos intentos fallidos se permiten por código.</description>
+        <name>cMaxIntentos</name>
+        <dataType>Number</dataType>
+        <value>
+            <numberValue>3.0</numberValue>
+        </value>
+    </constants>
+    <constants>
+        <description>Minutos que vale un código enviado.</description>
+        <name>cMinutosVigencia</name>
+        <dataType>Number</dataType>
+        <value>
+            <numberValue>10.0</numberValue>
+        </value>
+    </constants>
+    <constants>
+        <description>Tipo de identificador que espera el Flow del paquete para un contacto.</description>
+        <name>cTipoContacto</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Contact</stringValue>
+        </value>
+    </constants>
+    <decisions>
+        <description>Revisa que lleguen el contacto y el código.</description>
+        <name>Datos_completos</name>
+        <label>Datos completos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_datos</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Faltan datos</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_datos</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contactoId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>codigo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_pendiente</targetReference>
+            </connector>
+            <label>Si hay datos</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que haya un código pendiente y vigente para este contacto.</description>
+        <name>Hay_pendiente</name>
+        <label>Hay pendiente</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_pendiente</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin pendiente</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_pendiente</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_pendiente.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Verificar_paquete</targetReference>
+            </connector>
+            <label>Si hay pendiente</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Con este intento fallido, ¿ya se agotaron los intentos?</description>
+        <name>Quedan_intentos</name>
+        <label>Quedan intentos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Marcar_intento</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Quedan</defaultConnectorLabel>
+        <rules>
+            <name>Si_agotado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fAgotado</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Marcar_agotada</targetReference>
+            </connector>
+            <label>Agotado</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Según lo que dijo el paquete: correcto, o incorrecto.</description>
+        <name>Resultado</name>
+        <label>Resultado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Quedan_intentos</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Incorrecto</defaultConnectorLabel>
+        <rules>
+            <name>Si_correcto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>subVerificado</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Marcar_usada</targetReference>
+            </connector>
+            <label>Correcto</label>
+        </rules>
+    </decisions>
+    <description>Verifica el código que escribió la persona (usa el Flow del paquete SvcCopilotTmpl). La clave no la recibe del agente: la busca en la Task pendiente del contacto, vigente 10 minutos. El código vale una sola vez (la Task se cierra al verificar) y se permiten 3 intentos fallidos. No devuelve correo, nombre ni clave. Lo usa el agente en el chat de la página web.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Verdadero si este intento fallido es el último permitido.</description>
+        <name>fAgotado</name>
+        <dataType>Boolean</dataType>
+        <expression>{!fIntentos} + 1 &gt;= {!cMaxIntentos}</expression>
+    </formulas>
+    <formulas>
+        <description>Clave del paquete: lo que está antes del | en la Descripción de la Task.</description>
+        <name>fClave</name>
+        <dataType>String</dataType>
+        <expression>IF({!fSeparador} = 0, {!Buscar_pendiente.Description}, LEFT({!Buscar_pendiente.Description}, {!fSeparador} - 1))</expression>
+    </formulas>
+    <formulas>
+        <description>El código que escribió la persona, sin espacios sobrantes.</description>
+        <name>fCodigoLimpio</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!codigo})</expression>
+    </formulas>
+    <formulas>
+        <description>Descripción nueva con un intento fallido más.</description>
+        <name>fDescripcionNueva</name>
+        <dataType>String</dataType>
+        <expression>{!fClave} &amp; &quot;|&quot; &amp; TEXT({!fIntentos} + 1)</expression>
+    </formulas>
+    <formulas>
+        <description>Intentos fallidos hasta ahora: lo que está después del | en la Descripción.</description>
+        <name>fIntentos</name>
+        <dataType>Number</dataType>
+        <expression>IF({!fSeparador} = 0, 0, VALUE(MID({!Buscar_pendiente.Description}, {!fSeparador} + 1, 3)))</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Posición del separador | en la Descripción de la Task (0 si no está).</description>
+        <name>fSeparador</name>
+        <dataType>Number</dataType>
+        <expression>FIND(&quot;|&quot;, {!Buscar_pendiente.Description})</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Momento desde el cual un código enviado todavía vale.</description>
+        <name>fVigencia</name>
+        <dataType>DateTime</dataType>
+        <expression>{!$Flow.CurrentDateTime} - {!cMinutosVigencia} / 1440</expression>
+    </formulas>
+    <interviewLabel>Contacto VerificarCodigo {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Contacto VerificarCodigo</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Busca la Task pendiente más reciente del contacto, vigente y sin usar.</description>
+        <name>Buscar_pendiente</name>
+        <label>Buscar pendiente</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_pendiente</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhoId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>cAsuntoPendiente</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>CreatedDate</field>
+            <operator>GreaterThan</operator>
+            <value>
+                <elementReference>fVigencia</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>Código usado y agotado: la Task se cierra para que no se pueda volver a usar.</description>
+        <name>Cerrar_agotada</name>
+        <label>Cerrar agotada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_agotado</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <inputReference>Buscar_pendiente</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Código correcto: la Task se cierra para que el código valga una sola vez.</description>
+        <name>Cerrar_usada</name>
+        <label>Cerrar usada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_verificado</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <inputReference>Buscar_pendiente</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Código incorrecto con intentos disponibles: suma un intento fallido en la Descripción.</description>
+        <name>Sumar_intento</name>
+        <label>Sumar intento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_incorrecto</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <inputReference>Buscar_pendiente</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Datos_completos</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <description>Flow del paquete SvcCopilotTmpl: compara el código escrito con la clave guardada y dice si coincide.</description>
+        <name>Verificar_paquete</name>
+        <label>Verificar paquete</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Resultado</targetReference>
+        </connector>
+        <flowName>SvcCopilotTmpl__VerifyCode</flowName>
+        <inputAssignments>
+            <name>authenticationKey</name>
+            <value>
+                <elementReference>fClave</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>customerCode</name>
+            <value>
+                <elementReference>fCodigoLimpio</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>customerId</name>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>customerType</name>
+            <value>
+                <elementReference>cTipoContacto</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>subVerificado</assignToReference>
+            <name>isVerified</name>
+        </outputAssignments>
+    </subflows>
+    <variables>
+        <description>El código de 6 dígitos que la persona recibió por correo y escribió en el chat.</description>
+        <name>codigo</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id de Salesforce del contacto al que se le envió el código con Contacto_EnviarCodigo.</description>
+        <name>contactoId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Por qué no se verificó: faltan datos, no hay código pendiente o venció, el código es incorrecto, se agotaron los intentos o falla técnica. Vacío si se verificó. Nunca trae el correo, el nombre ni la clave.</description>
+        <name>mensajeError</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Resultado del paquete: verdadero si el código escrito coincide. Dato técnico.</description>
+        <name>subVerificado</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Verdadero si el código es correcto, está vigente, no se había usado y la persona tenía intentos. Falso en cualquier otro caso. Es la salida que el agente usa para dar por verificada la identidad.</description>
+        <name>verificado</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+</Flow>

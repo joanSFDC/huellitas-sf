@@ -2,7 +2,38 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
-    <assignments>
+        <assignments>
+        <description>Confirma por el nombre de una mascota del hogar, sin citas que mostrar.</description>
+        <name>Asignar_por_mascota</name>
+        <label>Asignar por mascota</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>datoConfirmado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>numeroCitaUnica</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_6</targetReference>
+        </connector>
+    </assignments>
+<assignments>
         <description>Suma la cita, agrega su línea y guarda su número.</description>
         <name>Agregar_cita</name>
         <label>Agregar cita</label>
@@ -315,6 +346,13 @@
                 <elementReference>Recorrer_ids.Id</elementReference>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>coincideMascota</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fCoincideMascota</elementReference>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>Recorrer_ids</targetReference>
         </connector>
@@ -335,7 +373,33 @@
             <numberValue>5.0</numberValue>
         </value>
     </constants>
-    <decisions>
+        <decisions>
+        <description>Sin citas próximas que coincidan, la verificación pasa si el nombre que dio la persona es el de una mascota de sus hogares.</description>
+        <name>Coincide_mascota</name>
+        <label>Coincide mascota</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_citas</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No coincide</defaultConnectorLabel>
+        <rules>
+            <name>Si_coincide_mascota</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>coincideMascota</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_por_mascota</targetReference>
+            </connector>
+            <label>Si coincide mascota</label>
+        </rules>
+    </decisions>
+<decisions>
         <description>Si no quedó ninguna, error; si no, cierra el resultado.</description>
         <name>Cerrar_resultado</name>
         <label>Cerrar resultado</label>
@@ -356,7 +420,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Error_sin_citas</targetReference>
+                <targetReference>Coincide_mascota</targetReference>
             </connector>
             <label>Ninguna</label>
         </rules>
@@ -473,7 +537,7 @@
         <locationY>0</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
-            <targetReference>Error_sin_citas</targetReference>
+            <targetReference>Coincide_mascota</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Sin citas</defaultConnectorLabel>
         <rules>
@@ -571,7 +635,7 @@
             <label>Si tiene hogar</label>
         </rules>
     </decisions>
-    <description>Lista hasta 5 citas próximas (Programada o Confirmada, futuras) de las mascotas de los hogares de un contacto, la más cercana primero. Los hogares salen de Hogar_ListarPorContacto (el suyo y aquellos donde es cuidadora). Con confirmacion (nombre de la mascota o fecha dd/mm/aaaa) solo devuelve las citas que coincidan, y datoConfirmado dice si coincidió con alguna. Devuelve cantidad, una línea por cita (CITA-x · mascota · dd/mm/aaaa hh:mm · sede, hora de Bogotá), el número si hay una sola y un mensaje si no hay citas. No cambia ningún registro. Lo usa el agente en f2-s2 y la verificación sin correo del chat web.</description>
+    <description>Lista hasta 5 citas próximas (Programada o Confirmada, futuras) de las mascotas de los hogares de un contacto, la más cercana primero. Los hogares salen de Hogar_ListarPorContacto (el suyo y aquellos donde es cuidadora). Con confirmacion (nombre de la mascota o fecha dd/mm/aaaa) solo devuelve las citas que coincidan. datoConfirmado es verdadero si coincide con alguna cita o, sin citas que coincidan, si el nombre es el de una mascota de sus hogares. Devuelve cantidad, una línea por cita (CITA-x · mascota · dd/mm/aaaa hh:mm · sede, hora de Bogotá), el número si hay una sola y un mensaje si no hay citas. No cambia ningún registro. Lo usa el agente en f2-s2 y la verificación sin correo del chat web.</description>
     <ends>
         <name>END_ELEMENT_10</name>
         <locationX>0</locationX>
@@ -598,7 +662,13 @@
         <locationY>0</locationY>
     </ends>
     <environments>Default</environments>
-    <formulas>
+        <formulas>
+        <description>Verdadero si la confirmación es el nombre de una mascota de sus hogares (sin distinguir mayúsculas). Se acumula al recorrer las mascotas.</description>
+        <name>fCoincideMascota</name>
+        <dataType>Boolean</dataType>
+        <expression>OR({!coincideMascota}, AND(NOT({!fSinConfirmacion}), UPPER({!Recorrer_ids.Name}) = UPPER({!fConfTexto})))</expression>
+    </formulas>
+<formulas>
         <description>Verdadero si no hay confirmación, o si la cita coincide con la fecha o con la mascota.</description>
         <name>fCoincide</name>
         <dataType>Boolean</dataType>
@@ -849,7 +919,7 @@
             <targetReference>Contacto_indicado</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <subflows>
         <description>Hogares del contacto: el suyo y aquellos donde es cuidadora.</description>
         <name>Listar_hogares</name>
@@ -875,7 +945,18 @@
             <name>hogarIds</name>
         </outputAssignments>
     </subflows>
-    <variables>
+        <variables>
+        <description>Verdadero si la confirmación coincide con el nombre de una mascota de sus hogares. Dato técnico.</description>
+        <name>coincideMascota</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+<variables>
         <description>Cuántas citas próximas se devuelven, de 0 a 5. 0 si no hay o si hubo un error.</description>
         <name>cantidad</name>
         <dataType>Number</dataType>
