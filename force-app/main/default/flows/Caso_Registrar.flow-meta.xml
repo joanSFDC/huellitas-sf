@@ -1,0 +1,1395 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Junta en una línea los nombres de las mascotas con plan, para que el agente pregunte de cuál es el cobro.</description>
+        <name>Sumar_nombre_mascota</name>
+        <label>Sumar nombre mascota</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>mascotasPlanes</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fMascotasPlanesSiguiente</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Recorrer_mascotas_planes</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Agrega el Id de la mascota a la lista que filtra las citas del hogar.</description>
+        <name>Sumar_mascota</name>
+        <label>Sumar mascota</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>idsMascotasHogar</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Recorrer_mascotas_hogar.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Recorrer_mascotas_hogar</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Agrega la mascota de cada plan a la lista para buscar sus nombres.</description>
+        <name>Sumar_mascota_plan</name>
+        <label>Sumar mascota plan</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>idsMascotasPlanes</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Recorrer_planes.Mascota__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Recorrer_planes</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Cuántos planes vigentes tiene el hogar.</description>
+        <name>Contar_planes</name>
+        <label>Contar planes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vCantidadPlanes</assignToReference>
+            <operator>AssignCount</operator>
+            <value>
+                <elementReference>Buscar_planes</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Cuantos_planes</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El plan de la mascota que dijo la persona.</description>
+        <name>Asignar_plan_mascota</name>
+        <label>Asignar plan mascota</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vAssetId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_plan_mascota.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>vMascotaId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_mascota_nombre.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Crear_caso</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Con un solo plan, el caso se liga a ese plan y a su mascota sin preguntar.</description>
+        <name>Asignar_plan_unico</name>
+        <label>Asignar plan unico</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vAssetId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Recorrer_plan_unico.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>vMascotaId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Recorrer_plan_unico.Mascota__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Recorrer_plan_unico</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>La sede sale del código que dio la persona.</description>
+        <name>Asignar_sede_codigo</name>
+        <label>Asignar sede codigo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vSedeId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_sede_codigo.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>nombreSede</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_sede_codigo.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Es_cobro</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>La sede sale de la última cita atendida del hogar (ADR-038).</description>
+        <name>Asignar_sede_cita</name>
+        <label>Asignar sede cita</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vSedeId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_sede_cita.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>nombreSede</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_sede_cita.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Es_cobro</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El caso quedó registrado: número, sede, fecha límite y el texto de cierre de la HU.</description>
+        <name>Asignar_registrado</name>
+        <label>Asignar registrado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>creado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Registrado</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>numeroCaso</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_caso.CaseNumber</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>fechaLimiteTexto</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fFechaLimiteTexto</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeConfirmacion</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fConfirmacion</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>No llegó el contacto o no existe: no se crea nada. El agente sigue la regla del celular desconocido (S-8).</description>
+        <name>Error_sin_contacto</name>
+        <label>Error sin contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>SinContacto</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No identifiqué a la persona: no se registró el reclamo. Pregúntale la sede y deja un pendiente con Pendiente_RetomarConversacion.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El código de sede no corresponde a una sede activa: no se crea nada.</description>
+        <name>Error_sede</name>
+        <label>Error sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>FaltaSede</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No encontré la sede indicada. Pregúntale a la persona de qué sede es.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El hogar no tiene citas atendidas y no llegó la sede: no se crea nada. El agente pregunta la sede.</description>
+        <name>Falta_sede</name>
+        <label>Falta sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>FaltaSede</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>El hogar no tiene citas atendidas. Pregúntale a la persona de qué sede es.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El hogar tiene varios planes y no se sabe de qué mascota es el cobro: no se crea nada. El agente pregunta la mascota.</description>
+        <name>Falta_mascota</name>
+        <label>Falta mascota</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>FaltaMascota</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>El hogar tiene varios planes. Pregúntale de cuál mascota es el cobro (mascotasPlanes).</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Ruta de fallo de consultas y de la creación del caso: mensaje propio.</description>
+        <name>Fallo_registro</name>
+        <label>Fallo registro</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>creado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Error</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No pude registrar el reclamo por un problema técnico.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <constants>
+        <description>Horas de diferencia entre UTC y Colombia (sin horario de verano).</description>
+        <name>cOffsetHoras</name>
+        <dataType>Number</dataType>
+        <value>
+            <numberValue>5.0</numberValue>
+        </value>
+    </constants>
+    <decisions>
+        <description>Revisa que llegue el Id del contacto.</description>
+        <name>Contacto_indicado</name>
+        <label>Contacto indicado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_contacto</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin contacto</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fContactoId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_contacto</targetReference>
+            </connector>
+            <label>Si hay contacto</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que el contacto exista y tenga hogar.</description>
+        <name>Contacto_existe</name>
+        <label>Contacto existe</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sin_contacto</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_contacto.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Buscar_contacto.AccountId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Sede_indicada</targetReference>
+            </connector>
+            <label>Si existe contacto</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Si la persona ya dijo la sede (código), se usa esa. Si no, se busca la última cita atendida del hogar.</description>
+        <name>Sede_indicada</name>
+        <label>Sede indicada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Buscar_mascotas_hogar</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin sede</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_codigo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fCodigo</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_sede_codigo</targetReference>
+            </connector>
+            <label>Si hay codigo</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que el código corresponda a una sede activa.</description>
+        <name>Sede_codigo_existe</name>
+        <label>Sede codigo existe</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_sede</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_sede</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_sede_codigo.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_sede_codigo</targetReference>
+            </connector>
+            <label>Si existe sede</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que el hogar tenga mascotas, para buscar sus citas.</description>
+        <name>Hay_mascotas</name>
+        <label>Hay mascotas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Falta_sede</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin mascotas</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_mascotas</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_mascotas_hogar</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Recorrer_mascotas_hogar</targetReference>
+            </connector>
+            <label>Si hay mascotas</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que el hogar tenga al menos una cita atendida.</description>
+        <name>Hay_cita</name>
+        <label>Hay cita</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Falta_sede</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin cita</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_cita</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_ultima_cita.Sede__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_sede_cita</targetReference>
+            </connector>
+            <label>Si hay cita</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Solo el cobro del plan se liga a un plan (Asset). El pedido de la tienda y Otro no.</description>
+        <name>Es_cobro</name>
+        <label>Es cobro</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Crear_caso</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No es cobro</defaultConnectorLabel>
+        <rules>
+            <name>Si_es_cobro</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fMotivo</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Cobro del plan</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_planes</targetReference>
+            </connector>
+            <label>Si es cobro</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Sin planes, el caso se crea sin plan. Con uno, se liga solo. Con varios, hace falta la mascota.</description>
+        <name>Cuantos_planes</name>
+        <label>Cuantos planes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Crear_caso</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin planes</defaultConnectorLabel>
+        <rules>
+            <name>Un_plan</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>vCantidadPlanes</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <numberValue>1.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Recorrer_plan_unico</targetReference>
+            </connector>
+            <label>Un plan</label>
+        </rules>
+        <rules>
+            <name>Varios_planes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>vCantidadPlanes</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>1.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Mascota_indicada</targetReference>
+            </connector>
+            <label>Varios planes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Con varios planes: si ya llegó el nombre de la mascota, se busca su plan. Si no, se pregunta.</description>
+        <name>Mascota_indicada</name>
+        <label>Mascota indicada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Recorrer_planes</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin mascota</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_mascota</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fMascotaNombre</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_mascota_nombre</targetReference>
+            </connector>
+            <label>Si hay mascota</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que la mascota sea del hogar y tenga un plan vigente.</description>
+        <name>Plan_mascota_existe</name>
+        <label>Plan mascota existe</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Recorrer_planes</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_plan</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_plan_mascota.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_plan_mascota</targetReference>
+            </connector>
+            <label>Si existe plan</label>
+        </rules>
+    </decisions>
+    <description>f2-s4. Acción del agente: registra un reclamo como Case de tipo Reclamo (ADR-006) con el contacto, su hogar, la sede, el origen (WhatsApp o Chat web), el motivo y el texto del cliente. La sede es la que dijo la persona o, si no la dijo, la de la última cita atendida del hogar (ADR-038). Si el motivo es Cobro del plan, liga el plan (Asset) del hogar: con uno lo liga solo; con varios necesita el nombre de la mascota. El pedido de la tienda online no se liga a ningún plan. Si falta la sede o la mascota, no crea nada y devuelve FaltaSede o FaltaMascota para que el agente pregunte (máximo 2 preguntas). Caso_AsignarColaSede deja el caso en la cola de la sede con su Entitlement. Devuelve el número de seguimiento, la sede, la fecha límite de la primera respuesta y el texto de cierre.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Asunto del caso: Reclamo y su motivo.</description>
+        <name>fAsunto</name>
+        <dataType>String</dataType>
+        <expression>&quot;Reclamo: &quot; &amp; {!fMotivo}</expression>
+    </formulas>
+    <formulas>
+        <description>Origen del caso: WhatsApp o Chat web.</description>
+        <name>fCanal</name>
+        <dataType>String</dataType>
+        <expression>IF({!canal} = &quot;WhatsApp&quot;, &quot;WhatsApp&quot;, &quot;Chat web&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>Código de la sede en mayúscula y sin espacios sobrantes. Vacío si no llegó.</description>
+        <name>fCodigo</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!codigoSede}), &quot;&quot;, UPPER(TRIM({!codigoSede})))</expression>
+    </formulas>
+    <formulas>
+        <description>Texto de cierre de la HU, con número, sede y fecha límite.</description>
+        <name>fConfirmacion</name>
+        <dataType>String</dataType>
+        <expression>&quot;Registré tu reclamo. Tu número de seguimiento es &quot; &amp; {!Buscar_caso.CaseNumber} &amp; &quot;. Una persona de la sede &quot; &amp; {!nombreSede} &amp; &quot; te va a responder antes de &quot; &amp; IF(ISBLANK({!fFechaLimiteTexto}), &quot;un día hábil&quot;, {!fFechaLimiteTexto}) &amp; &quot;.&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Id del contacto sin espacios. Vacío si no llegó.</description>
+        <name>fContactoId</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!contactoId})</expression>
+    </formulas>
+    <formulas>
+        <description>Fecha límite de la primera respuesta en hora de Colombia: dd/mm/aaaa a las HH:mm. Vacía si no hay hito.</description>
+        <name>fFechaLimiteTexto</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Buscar_hito.TargetDate}), &quot;&quot;, LPAD(TEXT(DAY(DATEVALUE({!fLimiteLocal}))),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; LPAD(TEXT(MONTH(DATEVALUE({!fLimiteLocal}))),2,&quot;0&quot;) &amp; &quot;/&quot; &amp; TEXT(YEAR(DATEVALUE({!fLimiteLocal}))) &amp; &quot; a las &quot; &amp; LPAD(TEXT(HOUR(TIMEVALUE({!fLimiteLocal}))),2,&quot;0&quot;) &amp; &quot;:&quot; &amp; LPAD(TEXT(MINUTE(TIMEVALUE({!fLimiteLocal}))),2,&quot;0&quot;))</expression>
+    </formulas>
+    <formulas>
+        <description>Fecha límite del hito pasada a hora de Colombia.</description>
+        <name>fLimiteLocal</name>
+        <dataType>DateTime</dataType>
+        <expression>{!Buscar_hito.TargetDate} - {!cOffsetHoras}/24</expression>
+    </formulas>
+    <formulas>
+        <description>Nombre de la mascota sin espacios sobrantes. Vacío si no llegó.</description>
+        <name>fMascotaNombre</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!mascotaNombre})</expression>
+    </formulas>
+    <formulas>
+        <description>Lista de nombres con el siguiente nombre agregado, separada por comas.</description>
+        <name>fMascotasPlanesSiguiente</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!mascotasPlanes}), {!Recorrer_mascotas_planes.Name}, {!mascotasPlanes} &amp; &quot;, &quot; &amp; {!Recorrer_mascotas_planes.Name})</expression>
+    </formulas>
+    <formulas>
+        <description>Motivo del caso: Cobro del plan, Pedido de la tienda online u Otro (los valores de Reason).</description>
+        <name>fMotivo</name>
+        <dataType>String</dataType>
+        <expression>IF(OR({!motivo} = &quot;Cobro del plan&quot;, {!motivo} = &quot;Pedido de la tienda online&quot;), {!motivo}, &quot;Otro&quot;)</expression>
+    </formulas>
+    <interviewLabel>Caso Registrar {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Caso Registrar</label>
+    <loops>
+        <description>Recorre las mascotas del hogar y reúne sus Id.</description>
+        <name>Recorrer_mascotas_hogar</name>
+        <label>Recorrer mascotas hogar</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Buscar_mascotas_hogar</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Sumar_mascota</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Buscar_ultima_cita</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Recorre los nombres de las mascotas con plan.</description>
+        <name>Recorrer_mascotas_planes</name>
+        <label>Recorrer mascotas planes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Buscar_mascotas_planes</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Sumar_nombre_mascota</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Falta_mascota</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Toma el único plan del hogar.</description>
+        <name>Recorrer_plan_unico</name>
+        <label>Recorrer plan unico</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Buscar_planes</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Asignar_plan_unico</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Crear_caso</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Recorre los planes del hogar y reúne sus mascotas.</description>
+        <name>Recorrer_planes</name>
+        <label>Recorrer planes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Buscar_planes</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Sumar_mascota_plan</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Buscar_mascotas_planes</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Crea el reclamo. Caso_AsignarColaSede le pone la cola, el Entitlement y el horario de la sede antes de guardar.</description>
+        <name>Crear_caso</name>
+        <label>Crear caso</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Buscar_caso</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>AccountId</field>
+            <value>
+                <elementReference>Buscar_contacto.AccountId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>AssetId</field>
+            <value>
+                <elementReference>vAssetId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ContactId</field>
+            <value>
+                <elementReference>Buscar_contacto.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>texto</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Mascota__c</field>
+            <value>
+                <elementReference>vMascotaId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Origin</field>
+            <value>
+                <elementReference>fCanal</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Reason</field>
+            <value>
+                <elementReference>fMotivo</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Buscar_tipo_reclamo.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Sede__c</field>
+            <value>
+                <elementReference>vSedeId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Nuevo</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>fAsunto</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Case</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <description>Número del caso recién creado.</description>
+        <name>Buscar_caso</name>
+        <label>Buscar caso</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Buscar_hito</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Crear_caso</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Case</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>CaseNumber</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Contacto que escribe y su hogar (cuenta principal).</description>
+        <name>Buscar_contacto</name>
+        <label>Buscar contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Buscar_tipo_reclamo</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fContactoId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>AccountId</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Hito Primera respuesta del caso: su fecha límite.</description>
+        <name>Buscar_hito</name>
+        <label>Buscar hito</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Asignar_registrado</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_registrado</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>CaseId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Crear_caso</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CaseMilestone</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>TargetDate</queriedFields>
+        <sortField>TargetDate</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>La mascota que dijo la persona, solo si es del hogar.</description>
+        <name>Buscar_mascota_nombre</name>
+        <label>Buscar mascota nombre</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Buscar_plan_mascota</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Hogar__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_contacto.AccountId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fMascotaNombre</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Mascota__c</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Mascotas del hogar, para buscar sus citas atendidas.</description>
+        <name>Buscar_mascotas_hogar</name>
+        <label>Buscar mascotas hogar</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_mascotas</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Hogar__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_contacto.AccountId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Mascota__c</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Nombres de las mascotas que tienen plan en el hogar.</description>
+        <name>Buscar_mascotas_planes</name>
+        <label>Buscar mascotas planes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Recorrer_mascotas_planes</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Falta_mascota</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>In</operator>
+            <value>
+                <elementReference>idsMascotasPlanes</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Mascota__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Plan vigente del hogar para la mascota que dijo la persona.</description>
+        <name>Buscar_plan_mascota</name>
+        <label>Buscar plan mascota</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Plan_mascota_existe</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_contacto.AccountId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Mascota__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_mascota_nombre.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Obsolete</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Asset</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Planes vigentes del hogar (Asset no dado de baja).</description>
+        <name>Buscar_planes</name>
+        <label>Buscar planes</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Contar_planes</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_contacto.AccountId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Obsolete</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Asset</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Mascota__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Sede activa por su código (por ejemplo MED para Laureles).</description>
+        <name>Buscar_sede_codigo</name>
+        <label>Buscar sede codigo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Sede_codigo_existe</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Codigo__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fCodigo</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Sede__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Sede de la última cita atendida.</description>
+        <name>Buscar_sede_cita</name>
+        <label>Buscar sede cita</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Asignar_sede_cita</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_ultima_cita.Sede__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Sede__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Tipo de registro Reclamo de Case, por su nombre de API, sin Id fijo.</description>
+        <name>Buscar_tipo_reclamo</name>
+        <label>Buscar tipo reclamo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Contacto_existe</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Case</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Reclamo</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Última cita atendida de las mascotas del hogar, la más reciente primero.</description>
+        <name>Buscar_ultima_cita</name>
+        <label>Buscar ultima cita</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_cita</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_registro</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Mascota__c</field>
+            <operator>In</operator>
+            <value>
+                <elementReference>idsMascotasHogar</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Estado__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Atendida</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Cita__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Sede__c</queriedFields>
+        <sortField>Inicio__c</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Contacto_indicado</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <description>Opcional. Canal por el que escribe la persona: WhatsApp o Chat web. Queda en el origen del caso.</description>
+        <name>canal</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Opcional. Código de la sede que dijo la persona (por ejemplo MED). Si llega vacío, la sede sale de la última cita atendida del hogar.</description>
+        <name>codigoSede</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id de Salesforce del contacto que escribe (variable ContactoActivo del agente).</description>
+        <name>contactoId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Verdadero si el caso quedó registrado.</description>
+        <name>creado</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Fecha y hora límite de la primera respuesta, hora de Colombia: dd/mm/aaaa a las HH:mm. Vacía si no se creó.</description>
+        <name>fechaLimiteTexto</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Id de las mascotas del hogar. Dato técnico.</description>
+        <name>idsMascotasHogar</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id de las mascotas con plan en el hogar. Dato técnico.</description>
+        <name>idsMascotasPlanes</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Opcional. Nombre de la mascota del cobro, tal como lo devolvió mascotasPlanes. Solo hace falta si el hogar tiene varios planes.</description>
+        <name>mascotaNombre</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Nombres de las mascotas con plan, separados por coma. Solo cuando resultado es FaltaMascota.</description>
+        <name>mascotasPlanes</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Texto de cierre listo para la persona, con número de seguimiento, sede y fecha límite. Vacío si no se creó.</description>
+        <name>mensajeConfirmacion</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Por qué no se creó y qué debe hacer el agente. Vacío si se creó.</description>
+        <name>mensajeError</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Motivo del reclamo: Cobro del plan, Pedido de la tienda online u Otro.</description>
+        <name>motivo</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Nombre de la sede del caso.</description>
+        <name>nombreSede</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Número de seguimiento (CaseNumber). Vacío si no se creó.</description>
+        <name>numeroCaso</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Registrado, FaltaSede, FaltaMascota, SinContacto o Error.</description>
+        <name>resultado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Texto del cliente, sin resumir. Si es un pedido de la tienda, incluye el número del pedido.</description>
+        <name>texto</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Plan ligado al caso. Dato técnico.</description>
+        <name>vAssetId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Cuántos planes vigentes tiene el hogar.</description>
+        <name>vCantidadPlanes</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Mascota del plan ligado al caso. Dato técnico.</description>
+        <name>vMascotaId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Sede del caso. Dato técnico.</description>
+        <name>vSedeId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
