@@ -1,0 +1,705 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>No llegó un contact_id: el agente principal no identificó a la persona. No se registra nada.</description>
+        <name>Asignar_datos_invalidos</name>
+        <label>Asignar datos inválidos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>DATOS_INVALIDOS</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>La persona no está identificada en esta conversación. No registres nada.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Falla técnica al leer o escribir. Si falló después de crear algo, ese dato queda; no se borra nada.</description>
+        <name>Asignar_error</name>
+        <label>Asignar error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No se pudo registrar la baja en este momento. No digas que quedó hecha: dile a la persona que lo intente en unos minutos.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El Contact ya tiene Individual; se reutiliza.</description>
+        <name>Asignar_individual_existente</name>
+        <label>Asignar individual existente</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>individual_id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>contacto.IndividualId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Buscar_consentimiento</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Guarda el Individual recién creado.</description>
+        <name>Asignar_individual_nuevo</name>
+        <label>Asignar individual nuevo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>individual_id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Crear_individual</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Vincular_contacto</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El contact_id que llegó no corresponde a ningún Contact. No se registra nada.</description>
+        <name>Asignar_no_encontrado</name>
+        <label>Asignar no encontrado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>NO_ENCONTRADO</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No hay un perfil asociado a esta conversación, así que no se puede registrar la baja.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>La baja de Promociones por WhatsApp quedó registrada (creada o actualizada). Servicio Clínico no se toca.</description>
+        <name>Asignar_ok</name>
+        <label>Asignar OK</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>OK</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>La baja de promociones por WhatsApp quedó registrada. Los avisos de citas y vacunas de la mascota siguen igual.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Falta el propósito Promociones (se crea con RB-f4-05). No se registra nada.</description>
+        <name>Asignar_sin_proposito</name>
+        <label>Asignar sin propósito</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No se pudo registrar la baja en este momento. No digas que quedó hecha: dile a la persona que lo intente en unos minutos.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>La persona ya estaba dada de baja de Promociones, con fecha. No se cambia nada.</description>
+        <name>Asignar_ya_registrado</name>
+        <label>Asignar ya registrado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>YA_REGISTRADO</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>La persona ya estaba dada de baja de las promociones. No se cambió nada.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Si ya hay un consentimiento de Promociones por WhatsApp, se revisa su estado; si no, se crea uno en OptOut.</description>
+        <name>Existe_consentimiento</name>
+        <label>¿Existe el consentimiento?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Crear_consentimiento</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_consentimiento</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>consentimiento.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Ya_en_optout</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Un contact_id solo se acepta si el Contact existe.</description>
+        <name>Existe_contacto</name>
+        <label>¿Existe el contacto?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_no_encontrado</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contacto.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_proposito_promociones</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El propósito Promociones debe existir (RB-f4-05).</description>
+        <name>Existe_proposito</name>
+        <label>¿Existe el propósito?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_sin_proposito</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_proposito</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>proposito.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Tiene_individual</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El consentimiento solo se registra si llegó un contact_id. Sin él no hay identidad.</description>
+        <name>Llego_contact_id</name>
+        <label>¿Llegó contact_id?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_datos_invalidos</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No llegó</defaultConnectorLabel>
+        <rules>
+            <name>Si_llego_contact_id</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contact_id</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_contacto</targetReference>
+            </connector>
+            <label>Llegó</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Reutiliza el Individual del Contact si ya lo tiene; si no, lo crea para poder dejar la prueba de la baja.</description>
+        <name>Tiene_individual</name>
+        <label>¿Tiene Individual?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Crear_individual</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No tiene</defaultConnectorLabel>
+        <rules>
+            <name>Si_tiene_individual</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contacto.IndividualId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_individual_existente</targetReference>
+            </connector>
+            <label>Tiene</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Si ya está en OptOut y tiene fecha, no se cambia nada. Si está en OptOut sin fecha (registro viejo) o en otro estado, se actualiza para dejar fecha y canal.</description>
+        <name>Ya_en_optout</name>
+        <label>¿Ya está en OptOut con fecha?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Actualizar_consentimiento</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Hay que actualizar</defaultConnectorLabel>
+        <rules>
+            <name>Si_ya_en_optout</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>consentimiento.PrivacyConsentStatus</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>OptOut</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>consentimiento.CaptureDate</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_ya_registrado</targetReference>
+            </connector>
+            <label>Ya registrado</label>
+        </rules>
+    </decisions>
+    <description>F4-S4. Registra que la persona no quiere recibir promociones por WhatsApp (Ley 1581). Recibe el Id del Contact que identificó el agente principal (contact_id) y el canal. Reutiliza o crea su Individual y deja en OptOut el ContactPointTypeConsent de Promociones por teléfono (WhatsApp), con fecha y canal de origen: si existe lo actualiza, si no lo crea sin inventar ningún OptIn. No toca Servicio Clínico, no marca el opt-out de MessagingEndUser ni de Individual y nunca borra un consentimiento. Corre sin compartir porque la licencia del usuario del agente no puede crear consentimientos.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Canal de captura. Si no llega, WhatsApp. Va a CaptureSource.</description>
+        <name>fCanal</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!canal}), &quot;WhatsApp&quot;, {!canal})</expression>
+    </formulas>
+    <formulas>
+        <description>Nombre legible del consentimiento.</description>
+        <name>fNombreConsentimiento</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!contacto.FirstName} &amp; &quot; &quot; &amp; {!contacto.LastName}) &amp; &quot; · Promociones (OptOut)&quot;</expression>
+    </formulas>
+    <interviewLabel>FL_F4_RegistrarOptOut {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>FL_F4_RegistrarOptOut</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>No existía consentimiento de Promociones por WhatsApp: se crea directamente en OptOut, con fecha y canal. No se crea ningún OptIn.</description>
+        <name>Crear_consentimiento</name>
+        <label>Crear consentimiento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_ok</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>CaptureContactPointType</field>
+            <value>
+                <stringValue>Phone</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>CaptureDate</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>CaptureSource</field>
+            <value>
+                <elementReference>fCanal</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>DataUsePurposeId</field>
+            <value>
+                <elementReference>proposito.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>EffectiveFrom</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Name</field>
+            <value>
+                <elementReference>fNombreConsentimiento</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>PartyId</field>
+            <value>
+                <elementReference>individual_id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>PrivacyConsentStatus</field>
+            <value>
+                <stringValue>OptOut</stringValue>
+            </value>
+        </inputAssignments>
+        <object>ContactPointTypeConsent</object>
+    </recordCreates>
+    <recordCreates>
+        <description>El Contact no tenía Individual. Se crea con su nombre para poder registrar la baja.</description>
+        <name>Crear_individual</name>
+        <label>Crear individual</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_individual_nuevo</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>FirstName</field>
+            <value>
+                <elementReference>contacto.FirstName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>LastName</field>
+            <value>
+                <elementReference>contacto.LastName</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Individual</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <description>Lee el Contact que identificó el agente principal.</description>
+        <name>Buscar_contacto</name>
+        <label>Buscar contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_contacto</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contact_id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <outputReference>contacto</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>IndividualId</queriedFields>
+        <queriedFields>FirstName</queriedFields>
+        <queriedFields>LastName</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Consentimiento de Promociones por teléfono (WhatsApp) del Individual. Nunca se filtra por Servicio Clínico.</description>
+        <name>Buscar_consentimiento</name>
+        <label>Buscar consentimiento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_consentimiento</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>PartyId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>individual_id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>DataUsePurposeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>proposito.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>CaptureContactPointType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Phone</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ContactPointTypeConsent</object>
+        <outputReference>consentimiento</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>PrivacyConsentStatus</queriedFields>
+        <queriedFields>CaptureDate</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Propósito Promociones.</description>
+        <name>Buscar_proposito_promociones</name>
+        <label>Buscar propósito Promociones</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_proposito</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Promociones</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>DataUsePurpose</object>
+        <outputReference>proposito</outputReference>
+        <queriedFields>Id</queriedFields>
+    </recordLookups>
+    <recordUpdates>
+        <description>El consentimiento existía en OptIn (u OptOut sin fecha): pasa a OptOut con la fecha y el canal de origen. No se borra nada.</description>
+        <name>Actualizar_consentimiento</name>
+        <label>Actualizar consentimiento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_ok</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>consentimiento.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>CaptureDate</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>CaptureSource</field>
+            <value>
+                <elementReference>fCanal</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>EffectiveFrom</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Name</field>
+            <value>
+                <elementReference>fNombreConsentimiento</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>PrivacyConsentStatus</field>
+            <value>
+                <stringValue>OptOut</stringValue>
+            </value>
+        </inputAssignments>
+        <object>ContactPointTypeConsent</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Liga el Individual recién creado al Contact.</description>
+        <name>Vincular_contacto</name>
+        <label>Vincular contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Buscar_consentimiento</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contact_id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>IndividualId</field>
+            <value>
+                <elementReference>individual_id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+    </recordUpdates>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Llego_contact_id</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <description>Canal por el que escribió la persona. Va a CaptureSource. Si no llega, WhatsApp.</description>
+        <name>canal</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id del Contact que identificó el agente principal de la Base. En el agente se ata a VerifiedCustomerId, nunca al modelo. Sin él, el flow no registra nada.</description>
+        <name>contact_id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Contact que escribe.</description>
+        <name>contacto</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+    <variables>
+        <description>Consentimiento de Promociones por WhatsApp, si ya existía.</description>
+        <name>consentimiento</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>ContactPointTypeConsent</objectType>
+    </variables>
+    <variables>
+        <description>Individual del Contact, existente o recién creado.</description>
+        <name>individual_id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Texto para el agente con el resultado. No incluye el texto técnico de la falla.</description>
+        <name>mensaje</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Propósito de uso de datos Promociones.</description>
+        <name>proposito</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>DataUsePurpose</objectType>
+    </variables>
+    <variables>
+        <description>Resultado: OK, YA_REGISTRADO, NO_ENCONTRADO, DATOS_INVALIDOS o ERROR.</description>
+        <name>resultado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>
