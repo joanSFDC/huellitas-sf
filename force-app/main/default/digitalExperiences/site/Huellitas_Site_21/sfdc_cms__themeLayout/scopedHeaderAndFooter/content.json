@@ -55,27 +55,6 @@
       }, {
         "children" : [ {
           "attributes" : {
-            "clientVersion" : "WebV1",
-            "deploymentName" : "Huellitas_Chat_Web",
-            "dxpStyle" : {
-              "margin" : {
-                "bottom" : "",
-                "left" : "",
-                "right" : "",
-                "top" : ""
-              }
-            },
-            "hideChatButtonOnLoad" : "Default",
-            "isExpSiteAuthMode" : false,
-            "mobileDeploymentName" : "",
-            "scrtUrl" : "https://trailsignup-ba5a7be502f1b4.my.salesforce-scrt.com",
-            "siteEndpoint" : "https://trailsignup-ba5a7be502f1b4.my.site.com/ESWHuellitasChat1796836782695"
-          },
-          "definition" : "experience_messaging:embeddedMessaging",
-          "id" : "4a500458-dd60-4c6e-a869-8a5ceb85edb6",
-          "type" : "component"
-        }, {
-          "attributes" : {
             "backgroundImageConfig" : "",
             "backgroundImageOverlay" : "rgba(0,0,0,0)",
             "componentSpacerSize" : "",
