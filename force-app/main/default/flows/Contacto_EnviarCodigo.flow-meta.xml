@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>El código se envió y la clave quedó guardada en la Task.</description>
+        <name>Asignar_enviado</name>
+        <label>Asignar enviado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>enviado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>sinCorreo</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El contacto no tiene correo: no se envía nada.</description>
+        <name>Asignar_sin_correo</name>
+        <label>Asignar sin correo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>enviado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>sinCorreo</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>El contacto no tiene un correo registrado.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>No llegó el Id del contacto o no existe.</description>
+        <name>Error_contacto</name>
+        <label>Error contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>enviado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No encontré el contacto.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El paquete no devolvió el mismo contacto o no devolvió clave: no se da el envío por hecho.</description>
+        <name>Error_envio</name>
+        <label>Error envio</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>enviado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No pude enviar el código a este contacto.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Ruta de fallo de las consultas y de la creación: mensaje propio.</description>
+        <name>Fallo_consulta</name>
+        <label>Fallo consulta</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>enviado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensajeError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No pude enviar el código por un problema técnico. Intenta de nuevo en un momento.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Marca como Completed una Task de un código anterior, para que ya no sirva.</description>
+        <name>Marcar_previa_completada</name>
+        <label>Marcar previa completada</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Task_previa.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Cerrar_previa</targetReference>
+        </connector>
+    </assignments>
+    <constants>
+        <description>Asunto de la Task que guarda la clave del código pendiente. Contacto_VerificarCodigo la busca con este mismo asunto.</description>
+        <name>cAsuntoPendiente</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Verificacion de identidad pendiente</stringValue>
+        </value>
+    </constants>
+    <decisions>
+        <description>Revisa que llegue el Id del contacto.</description>
+        <name>Contacto_indicado</name>
+        <label>Contacto indicado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_contacto</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin contacto</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contactoId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_contacto</targetReference>
+            </connector>
+            <label>Si hay contacto</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El paquete debe devolver el mismo contacto y una clave. Si el correo coincide con otra persona, no se da por enviado.</description>
+        <name>Mismo_contacto</name>
+        <label>Mismo contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Error_envio</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No coincide</defaultConnectorLabel>
+        <rules>
+            <name>Si_es_el_mismo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>subCustomerId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>contactoId</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>subClave</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_codigos_previos</targetReference>
+            </connector>
+            <label>Es el mismo</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que el contacto exista y tenga correo.</description>
+        <name>Tiene_correo</name>
+        <label>Tiene correo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_sin_correo</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin correo</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_el_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_contacto.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Buscar_contacto.Email</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Enviar_codigo_paquete</targetReference>
+            </connector>
+            <label>Si tiene correo</label>
+        </rules>
+        <rules>
+            <name>Sin_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_contacto.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Error_contacto</targetReference>
+            </connector>
+            <label>No existe el contacto</label>
+        </rules>
+    </decisions>
+    <description>Envía por correo un código de verificación a un contacto (usa el Flow del paquete SvcCopilotTmpl). Toma el correo del contacto, no lo devuelve. Antes de guardar la clave, cierra las Tasks de códigos anteriores pendientes del contacto, para que solo valga el último código enviado. Guarda la clave del código en una Task ligada al contacto para que Contacto_VerificarCodigo la use; el agente nunca ve ni el código ni la clave. Si el contacto no tiene correo, devuelve sinCorreo. Lo usa el agente en el chat de la página web.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Clave del paquete seguida de |0: el cero cuenta los intentos fallidos.</description>
+        <name>fDescripcion</name>
+        <dataType>String</dataType>
+        <expression>{!subClave} &amp; &quot;|0&quot;</expression>
+    </formulas>
+    <interviewLabel>Contacto EnviarCodigo {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Contacto EnviarCodigo</label>
+    <loops>
+        <description>Recorre los códigos anteriores pendientes del contacto para cerrarlos antes de guardar el nuevo.</description>
+        <name>Cerrar_codigos_previos</name>
+        <label>Cerrar codigos previos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNextValueToReference>Task_previa</assignNextValueToReference>
+        <collectionReference>Tasks_previas</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Marcar_previa_completada</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Guardar_clave</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Guarda la clave del código en una Task ligada al contacto, con 0 intentos fallidos.</description>
+        <name>Guardar_clave</name>
+        <label>Guardar clave</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Asignar_enviado</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>fDescripcion</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>cAsuntoPendiente</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhoId</field>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordCreates>
+    <recordLookups>
+        <description>Busca el contacto para tomar su correo. El correo no sale del Flow.</description>
+        <name>Buscar_contacto</name>
+        <label>Buscar contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Tiene_correo</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Busca los códigos pendientes y no usados del contacto creados por este mismo usuario (solo puede cerrar sus propias Tasks), para cerrarlos antes de emitir uno nuevo.</description>
+        <name>Buscar_codigos_previos</name>
+        <label>Buscar codigos previos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Cerrar_codigos_previos</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhoId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contactoId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>cAsuntoPendiente</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Task</object>
+        <outputReference>Tasks_previas</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Status</queriedFields>
+    </recordLookups>
+    <recordUpdates>
+        <description>Guarda Completed en la Task de un código anterior.</description>
+        <name>Cerrar_previa</name>
+        <label>Cerrar previa</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Cerrar_codigos_previos</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Fallo_consulta</targetReference>
+        </faultConnector>
+        <inputReference>Task_previa</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Contacto_indicado</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <description>Flow del paquete SvcCopilotTmpl: manda al correo un código de 6 dígitos y devuelve una clave opaca. El código no sale del paquete.</description>
+        <name>Enviar_codigo_paquete</name>
+        <label>Enviar codigo paquete</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Mismo_contacto</targetReference>
+        </connector>
+        <flowName>SvcCopilotTmpl__SendVerificationCode</flowName>
+        <inputAssignments>
+            <name>customerToVerify</name>
+            <value>
+                <elementReference>Buscar_contacto.Email</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>subClave</assignToReference>
+            <name>authenticationKey</name>
+        </outputAssignments>
+        <outputAssignments>
+            <assignToReference>subCustomerId</assignToReference>
+            <name>customerId</name>
+        </outputAssignments>
+    </subflows>
+    <variables>
+        <description>Task de un código anterior que se cierra al emitir uno nuevo. Dato técnico.</description>
+        <name>Task_previa</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <description>Tasks de códigos anteriores pendientes del contacto. Dato técnico.</description>
+        <name>Tasks_previas</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <description>Id de Salesforce del contacto al que se le envía el código. El código sale al correo que tiene registrado ese contacto.</description>
+        <name>contactoId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Verdadero si el código se envió al correo del contacto. Falso si no hay correo o hubo un problema.</description>
+        <name>enviado</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Por qué no se envió: no se encontró el contacto, no tiene correo o falla técnica. Vacío si se envió. Nunca trae el correo ni el nombre.</description>
+        <name>mensajeError</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Verdadero si el contacto no tiene correo registrado. Entonces no se envía nada y el agente debe ofrecer otro camino.</description>
+        <name>sinCorreo</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Clave opaca que devolvió el paquete. Dato técnico: se guarda en la Task y no sale del Flow.</description>
+        <name>subClave</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id del contacto que devolvió el paquete. Se compara con el contacto pedido. Dato técnico.</description>
+        <name>subCustomerId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

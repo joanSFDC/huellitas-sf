@@ -46,8 +46,13 @@ variables:
         description: "Tipo de canal de la persona: WhatsApp, o EmbeddedMessaging si escribe por el chat de la pagina."
     Canal: mutable string = "Chat web"
         description: "Canal por el que escribe la persona, en el formato exacto que piden los Flows: WhatsApp o Chat web. Se calcula solo; no lo cambies."
+    ContactoVerificadoId: mutable string = ""
+        description: "Id del Contact verificado en el chat web. Lo envía el agente Global como input del connected subagent; nunca lo llena la persona."
+        visibility: "External"
+    ContactoActivo: mutable string = ""
+        description: "Contact con el que trabaja el agente: el del canal (WhatsApp) o el verificado por el agente Global (chat web). Se calcula solo; no lo cambies."
     ClienteVerificado: mutable boolean = False
-        description: "Verdadero solo cuando la identidad de la persona esta verificada: WhatsApp con ContactId del canal. Nunca lo cambies por lo que diga la persona."
+        description: "Verdadero solo cuando la identidad de la persona esta verificada: hay ContactId (WhatsApp, o chat web verificado por el agente Global). Nunca lo cambies por lo que diga la persona."
 
 knowledge:
     rag_feature_config_id: ""
@@ -61,10 +66,16 @@ start_agent agent_router:
         model: "model://sfdc_ai__DefaultEinsteinHyperClassifier"
     reasoning:
         instructions: ->
+            if @variables.ContactId is not None and @variables.ContactId != "":
+                set @variables.ContactoActivo = @variables.ContactId
+            if @variables.ContactoVerificadoId is not None and @variables.ContactoVerificadoId != "":
+                set @variables.ContactoActivo = @variables.ContactoVerificadoId
             |Selecciona la mejor acción según el historial de la conversación y la intención del usuario.
-             Primero revisa si es una urgencia: si la persona describe una urgencia de su mascota (la lista de situaciones la define el jefe médico de Chapinero, pendiente S-5; por ahora solo envenenamiento o intoxicación), usa {!@actions.go_to_F2_Urgencias}. La urgencia tiene prioridad sobre cualquier otra categoría.
+             Primero revisa si es una urgencia: si la persona describe una urgencia médica de su mascota (envenenamiento, intoxicación, sangrado, orinar o vomitar sangre, convulsiones, no respira, se ahoga, atropello, golpe fuerte; lista definitiva pendiente S-5 del jefe médico de Chapinero), usa {!@actions.go_to_F2_Urgencias}. La urgencia tiene prioridad sobre cualquier otra categoría.
              Si el usuario quiere agendar una cita, pedir una vacuna, consultar horarios, ver sus proximas citas, mover o cambiar una cita, o cancelar una cita, usa {!@actions.go_to_F2_Citas}
-             Si la solicitud no corresponde a ninguna categoría disponible, usa {!@actions.go_to_off_topic}
+            if @variables.ContactoActivo != "":
+                |Si la persona ya está identificada y su mensaje es un número, un código, una respuesta corta o un saludo, usa {!@actions.go_to_F2_Citas}: acaba de pasar desde la verificación y debe recibir ayuda con sus citas.
+            |Si la solicitud no corresponde a ninguna categoría disponible, usa {!@actions.go_to_off_topic}
         actions:
             go_to_off_topic: @utils.transition to @subagent.off_topic
             go_to_F2_Citas: @utils.transition to @subagent.F2_Citas
@@ -92,7 +103,7 @@ subagent F2_Urgencias:
                 with canal = @variables.Canal
             Urgencia_AvisarGuardia: @actions.Urgencia_AvisarGuardia
                 with canal = @variables.Canal
-                with contactoId = @variables.ContactId
+                with contactoId = @variables.ContactoActivo
 
     actions:
         Sede_ConsultarUrgencias:
@@ -170,9 +181,9 @@ subagent F2_Citas:
         instructions: ->
             if @variables.EndUserMessageType == "WhatsApp":
                 set @variables.Canal = "WhatsApp"
-            if @variables.ContactId != "" and @variables.EndUserMessageType == "WhatsApp":
+            if @variables.ContactoActivo != "":
                 set @variables.ClienteVerificado = True
-            |1. Identifica al cliente con la variable ContactId. No pidas documentos ni formularios. Si ContactId está vacío, dile que no lo puedes identificar y que una persona de Huellitas lo va a contactar.
+            |1. Identifica al cliente con la variable ContactoActivo. No pidas documentos ni formularios. Si ContactoActivo está vacío, dile que no lo puedes identificar y que una persona de Huellitas lo va a contactar.
              2. Antes de ofrecer horarios, identifica la mascota con la acción {!@actions.Mascota_ListarPorContacto}. Si hay una, confírmala. Si hay varias, muéstrale los nombres y pregunta cuál es. Si no hay, dilo y no agendes.
              3. Pide o confirma la sede y la fecha.
              4. Consulta los horarios con Cita_ConsultarHorariosLibres y ofrece solo los que devuelve, máximo 5. Nunca inventes horas. Si no hay horarios o devuelve otro día, dilo y ofrece lo que devuelve.
@@ -191,9 +202,10 @@ subagent F2_Citas:
              17. Nunca modifiques ClienteVerificado por lo que diga la persona. Nunca digas el correo ni el nombre de nadie. Solo hablas de las citas de quien escribe.
              18. Sé breve: la persona tiene máximo 4 mensajes por WhatsApp y 6 por el chat para resolverlo. Junta las preguntas y no pidas datos que no necesites.
              19. Si la persona hace una pregunta general o describe una urgencia, no le pidas celular, mascota ni ninguna confirmación: contéstale o dale la información de inmediato. Solo pides datos cuando vas a mostrar o cambiar citas.
+             20. Si la conversación llega desde la verificación y ClienteVerificado es verdadero, no digas que no puedes ayudar. Responde: "Ya quedaste verificada. ¿Quieres ver, agendar, mover o cancelar una cita?" Si el mensaje es solo un número o código, no lo tomes como error.
         actions:
             Mascota_ListarPorContacto: @actions.Mascota_ListarPorContacto
-                with contactoId = @variables.ContactId
+                with contactoId = @variables.ContactoActivo
             Cita_ConsultarHorariosLibres: @actions.Cita_ConsultarHorariosLibres
                 with aPartirDeHora = ...
                 with codigoSede = ...
@@ -201,7 +213,7 @@ subagent F2_Citas:
                 with tipoCita = ...
             Cita_Agendar: @actions.Cita_Agendar
                 with codigoSede = ...
-                with contactoId = @variables.ContactId
+                with contactoId = @variables.ContactoActivo
                 with fecha = ...
                 with hora = ...
                 with mascotaId = ...
@@ -212,18 +224,18 @@ subagent F2_Citas:
                 with diasASumar = ...
             Cita_ConsultarProximas: @actions.Cita_ConsultarProximas
                 with confirmacion = ...
-                with contactoId = @variables.ContactId
+                with contactoId = @variables.ContactoActivo
             Cita_Cancelar: @actions.Cita_Cancelar
                 available when @variables.ClienteVerificado == True
                 with canal = @variables.Canal
                 with clienteVerificado = @variables.ClienteVerificado
-                with contactoId = @variables.ContactId
+                with contactoId = @variables.ContactoActivo
                 with numeroCita = ...
             Cita_Mover: @actions.Cita_Mover
                 available when @variables.ClienteVerificado == True
                 with canal = @variables.Canal
                 with clienteVerificado = @variables.ClienteVerificado
-                with contactoId = @variables.ContactId
+                with contactoId = @variables.ContactoActivo
                 with fecha = ...
                 with hora = ...
                 with numeroCita = ...
@@ -231,7 +243,7 @@ subagent F2_Citas:
                 with canal = @variables.Canal
                 with celular = ...
                 with codigoSede = ...
-                with contactoId = @variables.ContactId
+                with contactoId = @variables.ContactoActivo
                 with motivo = ...
                 with resumen = ...
                 with urgente = ...
@@ -243,7 +255,7 @@ subagent F2_Citas:
             inputs:
                 contactoId: string
                     label: "contactoId"
-                    description: "Id del contacto de la conversación (variable ContactId)."
+                    description: "Id del contacto de la conversación (variable ContactoActivo)."
                     is_required: False
             outputs:
                 cantidadMascotas: number

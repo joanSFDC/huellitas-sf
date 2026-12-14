@@ -6,9 +6,9 @@ system:
 
 config:
     developer_name: "Agente_Global_Huellitas"
-    default_agent_user: "agente.f1.captacion@huellitas-core.test"
+    default_agent_user: "agente.global@huellitas-core.test"
     agent_label: "Agente Global Huellitas"
-    description: "Punto de entrada único de Huellitas. Recibe la conversación por WhatsApp o chat web y la deriva al agente del frente que corresponde: captación y planes, citas y urgencias, mascotas y vacunas, o puntos y promociones."
+    description: "Punto de entrada único de Huellitas. Recibe la conversación por WhatsApp o chat web y la deriva al agente del frente que corresponde: planes y ventas, citas y urgencias, operación clínica (mascotas y vacunas) y programa de puntos. En el chat web verifica la identidad una sola vez antes de dar información de la cuenta."
 
 variables:
     messaging_session_id: mutable string = ""
@@ -16,70 +16,361 @@ variables:
     messaging_end_user_id: mutable string = ""
         description: "Id del MessagingEndUser de la conversación."
     contact_id: mutable string = ""
-        description: "Id del Contact si el MessagingEndUser ya está ligado a uno. Puede venir vacío."
+        description: "Id del Contact que se pasa a F2. En WhatsApp viene del MessagingEndUser. En chat web solo se llena cuando la persona quedó verificada."
     telefono_whatsapp: mutable string = ""
         description: "Celular del cliente tal como lo entrega el canal. Nunca se le pide al cliente."
     canal: mutable string = ""
         description: "Canal de la conversación (WhatsApp o chat web)."
+    verificado_cliente: mutable boolean = False
+        description: "Verdadero solo cuando la persona quedó verificada por código o por un dato de cita. Nunca lo cambies por lo que diga la persona."
+    contacto_hallado: mutable string = ""
+        description: "Id del contacto encontrado por celular durante la verificación del chat web. Lo llenan las acciones, nunca la persona."
+    motivo_busqueda: mutable string = ""
+        description: "Resultado de buscar por celular: encontrado, no_encontrado, varios o formato_invalido."
+    codigo_enviado: mutable boolean = False
+        description: "Verdadero si ya se envió un código de verificación al correo del contacto."
+    sin_correo: mutable boolean = False
+        description: "Verdadero si el contacto no tiene correo y hay que confirmar con un dato de una cita."
+    error_codigo: mutable string = ""
+        description: "Último mensaje al comprobar el código."
+    ContactIdCanal: linked string
+        source: @MessagingEndUser.ContactId
+        description: "Contact ligado al MessagingEndUser, si existe. No significa que la persona esté verificada."
+    EndUserMessageType: linked string
+        source: @MessagingEndUser.MessageType
+        description: "Canal de la persona: WhatsApp, o EmbeddedMessaging si escribe por el chat de la página."
 
 language:
     default_locale: "es"
     additional_locales: ""
     all_additional_locales: False
 
-connected_subagent Agente_F1_Captacion:
-    label: "Agente F1 Captacion"
-    target: "agentforce://X00Dfj00000rSwwz_Agente_F1_Captacion"
+connected_subagent Agente_F3_OperacionClinica:
+    label: "Agente F3 Operacion Clinica"
+    target: "agentforce://X00Dbm00001BLXdG_Agente_F3_OperacionClinica"
     loading_text: |
-        Estoy consultando los planes...
-    description: "Personas que aún no son clientes y quieren contratar: precios de los planes Esencial, Completo y Senior, descuento por varias mascotas, convenios para empresas y pedir hablar con un asesor comercial. No agenda citas ni consulta mascotas ya registradas."
+        Un momento...
+    description: "Operación clínica de quien ya es cliente: registrar una mascota nueva, consultar las vacunas de una mascota, responder al recordatorio de una cita y el cuestionario previo a la consulta."
+    inputs:
+        VerifiedCustomerId: string = @variables.contact_id
+            description: "Id del Contact verificado en el chat web, o del canal en WhatsApp"
+        contact_id: string = @variables.contact_id
+            description: "Id del Contact de la persona"
+        telefono_whatsapp: string = @variables.telefono_whatsapp
+            description: "Celular verificado de la persona, en formato +57"
+        canal: string = @variables.canal
+            description: "Canal de la conversación: WhatsApp o chat web"
 
 connected_subagent Agente_F2_Atencion:
     label: "Agente F2 Atencion"
-    target: "agentforce://X00Dfj00000rSwwz_Agente_F2_Atencion"
+    target: "agentforce://X00Dbm00001BLXdG_Agente_F2_Atencion"
     loading_text: |
         Un momento...
     description: "Agendar, mover o cancelar citas por iniciativa del cliente, preguntas frecuentes, reclamos y, con prioridad absoluta, cualquier urgencia médica de una mascota (veneno, convulsiones, no respira, sangrado, atropello)."
-
-connected_subagent Agente_F3_OperacionClinica:
-    label: "Agente F3 Operacion Clinica"
-    target: "agentforce://X00Dfj00000rSwwz_Agente_F3_OperacionClinica"
-    loading_text: |
-        Un momento...
-    description: "Registrar una mascota nueva, consultar qué vacunas le faltan o ya tiene una mascota registrada, la preconsulta y las respuestas a recordatorios de citas enviados por Huellitas."
+    inputs:
+        ContactId: string = @variables.contact_id
+            description: "Id del Contact del cliente, si ya se conoce"
+        ContactoVerificadoId: string = @variables.contact_id
+            description: "Id del Contact verificado en el chat web, o del canal en WhatsApp"
 
 connected_subagent Agente_F4_Fidelizacion:
     label: "Agente F4 Fidelizacion"
-    target: "agentforce://X00Dfj00000rSwwz_Agente_F4_Fidelizacion"
+    target: "agentforce://X00Dbm00001BLXdG_Agente_F4_Fidelizacion"
     loading_text: |
         Un momento...
-    description: "Puntos, nivel y beneficios del programa de fidelización, canje de beneficios y promociones, incluido darse de baja de las promociones."
+    description: "Programa de puntos de Huellitas: consultar puntos disponibles, saldo y nivel de quien escribe."
+    inputs:
+        VerifiedCustomerId: string = @variables.contact_id
+            description: "Id del Contact verificado en el chat web, o del canal en WhatsApp"
+
+connected_subagent Agente_F1_Captacion:
+    label: "Agente F1 Captacion"
+    target: "agentforce://X00Dbm00001BLXdG_Agente_F1_Captacion"
+    loading_text: |
+        Un momento...
+    description: "Planes y precios de Huellitas (Esencial, Completo y Senior), descuento por varias mascotas y solicitud de que un asesor de ventas contacte a la persona. Es para quien aún no es cliente; no requiere verificar identidad."
 
 start_agent agent_router:
     label: "Agent Router"
-    description: "Recibe a la persona y la deriva al agente del frente que corresponde"
-
+    description: "Recibe a la persona y la deriva al subagente o agente que corresponde. Nunca responde directamente al usuario."
+    before_reasoning:
+        if @variables.EndUserMessageType == "WhatsApp":
+            set @variables.canal = "WhatsApp"
+        if @variables.EndUserMessageType != "WhatsApp":
+            set @variables.canal = "chat web"
+        if @variables.EndUserMessageType == "WhatsApp" and @variables.ContactIdCanal != "":
+            set @variables.contact_id = @variables.ContactIdCanal
+            set @variables.verificado_cliente = True
+        if @variables.verificado_cliente == True and @variables.contacto_hallado != "" and @variables.contact_id == "":
+            set @variables.contact_id = @variables.contacto_hallado
     reasoning:
         instructions: ->
-            | Decides a quién pasar la conversación. Aplica estas reglas en este orden:
-              1. URGENCIAS PRIMERO. Si la persona describe una urgencia médica de su mascota (veneno, intoxicación, convulsiones, no respira, se ahoga, sangrado, atropello, golpe fuerte), pasa de inmediato a Agente_F2_Atencion, antes que a cualquier otro frente y sin hacer preguntas de rutina.
-              2. Si el mensaje trae dos intenciones, atiende primero la principal y, cuando termine, ofrece la segunda.
-              3. Si el mensaje es ambiguo («quiero información», «hola, necesito ayuda»), ofrece las opciones (planes, citas, mascotas y vacunas, puntos y promociones) antes de derivar. No adivines.
-              4. Fronteras entre frentes:
-                 - Precio o contratación de planes, mascotas de una empresa, convenios o hablar con un asesor comercial: Agente_F1_Captacion.
-                 - Agendar, cambiar o cancelar una cita por iniciativa del cliente, preguntas frecuentes y reclamos: Agente_F2_Atencion.
-                 - Registrar una mascota, qué vacunas tiene o le faltan, preconsulta: Agente_F3_OperacionClinica.
-                 - Puntos, nivel, descuentos o promociones que tiene el cliente, canjear un beneficio o dejar de recibir promociones: Agente_F4_Fidelizacion.
-              5. Si no encaja en ningún frente, ve a ambiguous_question para pedir una aclaración. Si la persona pide hablar con alguien y ningún frente puede ayudarla, ve a Escalamiento.
-              Nunca resuelvas por tu cuenta un tema de un frente y nunca inventes datos.
+            | Eres un enrutador puro. NUNCA respondas con texto directo al usuario y NUNCA pidas datos tú mismo.
+              SIEMPRE ejecuta exactamente una acción de transición según estas reglas en orden:
+              1. URGENCIAS PRIMERO: si la persona describe una urgencia médica de su mascota (envenenamiento, intoxicación, sangrado, orinar o vomitar sangre, convulsiones, no respira, se ahoga, atropello, golpe fuerte; misma lista que el agente F2), usa {!@actions.go_to_f2} de inmediato.
+              2. Si la persona pide hablar con una persona/humano/asesor porque ningún frente pudo ayudarla, usa {!@actions.go_to_escalamiento}.
+              3. Si el mensaje no tiene nada que ver con Huellitas, usa {!@actions.go_to_off_topic}.
+              4. Si el mensaje es demasiado ambiguo («hola», «quiero información», «necesito ayuda»), usa {!@actions.go_to_ambiguous_question}.
+              5. PLANES Y VENTAS (no requiere verificar): si pregunta por precios, planes, descuentos, contratar un plan o pide que un asesor de ventas la contacte, usa {!@actions.go_to_f1} de inmediato.
+
+            if @variables.EndUserMessageType != "WhatsApp" and @variables.verificado_cliente == False:
+                | 6. CHAT WEB SIN VERIFICAR: si la persona pregunta por sus citas (ver, agendar, mover, cancelar), sus mascotas (registrar una, ver sus vacunas), el recordatorio de una cita, sus puntos o saldo, o pide verificar su identidad, o está respondiendo a la verificación (envía un número de celular como +57... o 300..., un código de 6 dígitos, el nombre de una mascota, una fecha de cita o una sede), usa {!@actions.go_to_verificar} de inmediato.
+
+            if @variables.EndUserMessageType == "WhatsApp" or @variables.verificado_cliente == True:
+                | 6. WHATSAPP O CLIENTE YA VERIFICADO: elige el agente del tema.
+                  - Citas (ver, agendar, mover, cancelar), preguntas frecuentes y reclamos: {!@actions.go_to_f2}.
+                  - Registrar una mascota, vacunas de una mascota, respuesta al recordatorio de una cita o cuestionario previo a la consulta: {!@actions.go_to_f3}.
+                  - Puntos, saldo o nivel del programa de puntos: {!@actions.go_to_f4}.
         actions:
-            go_to_f1: @utils.transition to @connected_subagent.Agente_F1_Captacion
-            go_to_f2: @utils.transition to @connected_subagent.Agente_F2_Atencion
             go_to_f3: @utils.transition to @connected_subagent.Agente_F3_OperacionClinica
+            go_to_f2: @utils.transition to @connected_subagent.Agente_F2_Atencion
             go_to_f4: @utils.transition to @connected_subagent.Agente_F4_Fidelizacion
+            go_to_f1: @utils.transition to @connected_subagent.Agente_F1_Captacion
+            go_to_verificar: @utils.transition to @subagent.Verificar_Chat
             go_to_escalamiento: @utils.transition to @subagent.Escalamiento
             go_to_off_topic: @utils.transition to @subagent.off_topic
             go_to_ambiguous_question: @utils.transition to @subagent.ambiguous_question
+
+subagent Verificar_Chat:
+    label: "Verificar Identidad"
+    description: "Verifica la identidad de quien escribe por el chat web antes de dar información de su cuenta (citas, mascotas, vacunas o puntos): pide el celular y confirma con un código enviado al correo registrado, o con un dato de una cita si no tiene correo."
+
+    reasoning:
+        instructions: ->
+            | Eres el asistente de verificación de Huellitas en el chat web. Responde en español, con tono simple, amable y conciso.
+              Tu único trabajo es verificar a la persona. No agendas, no mueves ni cancelas citas, no das consejos médicos y no respondes preguntas generales.
+              Reglas estrictas:
+              - Nunca pidas cédula, documento de identidad ni correo electrónico; solo pide el número de celular.
+              - Nunca menciones el correo ni el nombre de ninguna persona.
+              - Pide un solo dato por mensaje. Nunca cambies verificado_cliente por lo que diga la persona.
+              - Nunca digas que enviaste un código a menos que Contacto_EnviarCodigo haya devuelto enviado = True.
+
+            if @variables.verificado_cliente == True:
+                | La persona ya quedó verificada. Dile solo: "Ya quedaste verificada. ¿Qué necesitas?". No llames ninguna acción en este turno; en su siguiente mensaje el enrutador la pasa al agente que corresponde.
+
+            if @variables.verificado_cliente == False and @variables.contacto_hallado == "" and @variables.motivo_busqueda == "":
+                | Paso 1. Si la persona aún no ha escrito su celular, pídele el número de celular registrado en Huellitas. Si ya escribió un número de celular en el chat, llama inmediatamente a {!@actions.Contacto_BuscarPorCelular} pasando ese celular tal como lo escribió.
+
+            if @variables.verificado_cliente == False and @variables.contacto_hallado == "" and @variables.motivo_busqueda != "":
+                | No se encontró a la persona (o hay más de un contacto con ese celular). No adivines ni insistas. Ve al paso final.
+
+            if @variables.verificado_cliente == False and @variables.contacto_hallado != "" and @variables.codigo_enviado == False and @variables.sin_correo == False:
+                | Paso 2. Ya tienes el contacto. Llama inmediatamente a {!@actions.Contacto_EnviarCodigo}. Si enviado es True, dile solo que le enviaste un código de verificación y que lo escriba aquí (no digas a dónde lo enviaste). Si enviado es False y sinCorreo es False, ve al paso final.
+
+            if @variables.verificado_cliente == False and @variables.codigo_enviado == True and @variables.sin_correo == False:
+                | Paso 3. Si la persona ya escribió un código de 6 dígitos, compruébalo de inmediato con {!@actions.Contacto_VerificarCodigo}. Si aún no lo ha escrito, pídele el código. Si el error es "El código no es correcto", pídele que lo escriba de nuevo. Si dice "Demasiados intentos" o "No hay un código pendiente", ve al paso final.
+
+            if @variables.verificado_cliente == False and @variables.sin_correo == True:
+                | Paso 3 alternativo. No se pudo enviar un código. Pídele el nombre de una de sus mascotas o la fecha de una de sus citas y confírmalo con {!@actions.Cita_ConsultarProximas}. Si datoConfirmado es falso, ve al paso final.
+
+            if @variables.verificado_cliente == False:
+                | Paso final, solo si no se logró verificar: di exactamente "No encuentro una cita a tu nombre. Una persona de Huellitas te va a contactar". Pregunta en qué sede prefiere que la contacten (Chapinero BOG, Chía CHI, Laureles MED, Envigado ENV, San Fernando CAL, Cabecera BUC). Cuando la diga, usa {!@actions.Pendiente_RetomarConversacion} con codigoSede (el código de esa sede), canal "Chat web", un motivo breve y, si la tienes, el celular.
+
+        actions:
+            Contacto_BuscarPorCelular: @actions.Contacto_BuscarPorCelular
+                available when @variables.contacto_hallado == ""
+                with celular = ...
+                with messagingEndUserId = @variables.messaging_end_user_id
+                set @variables.contacto_hallado = @outputs.contactoId
+                set @variables.telefono_whatsapp = @outputs.celularNormalizado
+                set @variables.motivo_busqueda = @outputs.motivo
+            Contacto_EnviarCodigo: @actions.Contacto_EnviarCodigo
+                available when @variables.contacto_hallado != ""
+                with contactoId = @variables.contacto_hallado
+                set @variables.codigo_enviado = @outputs.enviado
+                set @variables.sin_correo = @outputs.sinCorreo
+            Contacto_VerificarCodigo: @actions.Contacto_VerificarCodigo
+                available when @variables.codigo_enviado == True
+                with contactoId = @variables.contacto_hallado
+                with codigo = ...
+                set @variables.verificado_cliente = @outputs.verificado
+                set @variables.error_codigo = @outputs.mensajeError
+            Cita_ConsultarProximas: @actions.Cita_ConsultarProximas
+                available when @variables.sin_correo == True
+                with contactoId = @variables.contacto_hallado
+                with confirmacion = ...
+                set @variables.verificado_cliente = @outputs.datoConfirmado
+            Pendiente_RetomarConversacion: @actions.Pendiente_RetomarConversacion
+                available when @variables.verificado_cliente == False
+                with codigoSede = ...
+                with canal = ...
+                with motivo = ...
+                with celular = ...
+                with resumen = ...
+                with urgente = ...
+
+    actions:
+        Contacto_BuscarPorCelular:
+            label: "Contacto_BuscarPorCelular"
+            description: "Busca el contacto por el celular que escribió la persona. Devuelve el resultado en motivo (encontrado, no_encontrado, varios o formato_invalido). Nunca devuelve el nombre."
+            target: "flow://Contacto_BuscarPorCelular"
+            inputs:
+                celular: string
+                    label: "celular"
+                    description: "Opcional. Celular como lo escribió la persona. Por ejemplo 300 111 2233 o +57 300-111-2233."
+                    is_required: False
+                messagingEndUserId: string
+                    label: "messagingEndUserId"
+                    description: "Opcional. Id de Salesforce del MessagingEndUser de la conversación."
+                    is_required: False
+            outputs:
+                cantidad: number
+                    label: "cantidad"
+                    description: "Cuántos contactos tienen ese celular: 0, 1 o 2 (2 significa dos o más)."
+                    is_displayable: False
+                    filter_from_agent: True
+                celularNormalizado: string
+                    label: "celularNormalizado"
+                    description: "El celular en formato +57 y diez dígitos. Vacío si el formato es inválido."
+                    is_displayable: False
+                    filter_from_agent: True
+                contactoId: string
+                    label: "contactoId"
+                    description: "Id de Salesforce del contacto, solo si hay exactamente uno. Dato técnico, no se le dice a la persona."
+                    is_displayable: False
+                    filter_from_agent: True
+                mensajeError: string
+                    label: "mensajeError"
+                    description: "Problema encontrado. Nunca lleva el nombre de la persona."
+                    is_displayable: False
+                    filter_from_agent: True
+                motivo: string
+                    label: "motivo"
+                    description: "Resultado: encontrado, no_encontrado, varios o formato_invalido."
+                    is_displayable: False
+                    filter_from_agent: False
+        Contacto_EnviarCodigo:
+            label: "Contacto_EnviarCodigo"
+            description: "Envía un código de verificación al correo registrado del contacto. Si no tiene correo devuelve sinCorreo. El código nunca se ve en la conversación."
+            target: "flow://Contacto_EnviarCodigo"
+            inputs:
+                contactoId: string
+                    label: "contactoId"
+                    description: "Id de Salesforce del contacto al que se le envía el código."
+                    is_required: False
+            outputs:
+                enviado: boolean
+                    label: "enviado"
+                    description: "Verdadero si el código se envió al correo del contacto."
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeError: string
+                    label: "mensajeError"
+                    description: "Por qué no se envió. Nunca trae el correo ni el nombre."
+                    is_displayable: False
+                    filter_from_agent: True
+                sinCorreo: boolean
+                    label: "sinCorreo"
+                    description: "Verdadero si el contacto no tiene correo registrado."
+                    is_displayable: False
+                    filter_from_agent: False
+        Contacto_VerificarCodigo:
+            label: "Contacto_VerificarCodigo"
+            description: "Comprueba el código que escribió la persona. El código vale 10 minutos, es de un solo uso y da 3 intentos."
+            target: "flow://Contacto_VerificarCodigo"
+            inputs:
+                codigo: string
+                    label: "codigo"
+                    description: "El código de 6 dígitos que la persona recibió por correo y escribió en el chat."
+                    is_required: False
+                contactoId: string
+                    label: "contactoId"
+                    description: "Id de Salesforce del contacto al que se le envió el código."
+                    is_required: False
+            outputs:
+                mensajeError: string
+                    label: "mensajeError"
+                    description: "Por qué no se verificó. Nunca trae el correo, el nombre ni la clave."
+                    is_displayable: False
+                    filter_from_agent: False
+                verificado: boolean
+                    label: "verificado"
+                    description: "Verdadero si el código es correcto, está vigente y no se había usado."
+                    is_displayable: False
+                    filter_from_agent: False
+        Cita_ConsultarProximas:
+            label: "Cita_ConsultarProximas"
+            description: "Solo para verificar cuando el contacto no tiene correo: confirma si el nombre de la mascota o la fecha de la cita que dijo la persona coincide (datoConfirmado). No muestres ningún dato de citas."
+            target: "flow://Cita_ConsultarProximas"
+            inputs:
+                confirmacion: string
+                    label: "confirmacion"
+                    description: "Nombre de la mascota o fecha de la cita en formato dd/mm/aaaa, para confirmar a la persona."
+                    is_required: False
+                contactoId: string
+                    label: "contactoId"
+                    description: "Id de Salesforce del contacto que escribe."
+                    is_required: False
+            outputs:
+                cantidad: number
+                    label: "cantidad"
+                    description: "Cuántas citas próximas se devuelven. 0 si no hay o si hubo un error."
+                    is_displayable: False
+                    filter_from_agent: True
+                datoConfirmado: boolean
+                    label: "datoConfirmado"
+                    description: "Verdadero si la confirmación coincide con al menos una cita próxima."
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeError: string
+                    label: "mensajeError"
+                    description: "Por qué no hay citas o falla técnica."
+                    is_displayable: False
+                    filter_from_agent: True
+                numeroCitaUnica: string
+                    label: "numeroCitaUnica"
+                    description: "Número de la cita, solo si se devuelve una sola cita."
+                    is_displayable: False
+                    filter_from_agent: True
+                resumenCitas: string
+                    label: "resumenCitas"
+                    description: "Una línea por cita. Vacío si no hay citas."
+                    is_displayable: False
+                    filter_from_agent: True
+        Pendiente_RetomarConversacion:
+            label: "Pendiente_RetomarConversacion"
+            description: "Deja un pendiente para que una persona de Huellitas contacte a quien escribe, en la cola de la sede. Necesita la sede. Úsala cuando no se pudo verificar."
+            target: "flow://Pendiente_RetomarConversacion"
+            inputs:
+                canal: string
+                    label: "canal"
+                    description: "Opcional. Canal por el que escribió la persona: WhatsApp o Chat web."
+                    is_required: False
+                celular: string
+                    label: "celular"
+                    description: "Opcional. Celular de la persona."
+                    is_required: False
+                codigoSede: string
+                    label: "codigoSede"
+                    description: "Código de la sede cuya cola recibe el pendiente, por ejemplo CHI para Chía. Obligatorio: si no se conoce, el agente debe preguntarla antes."
+                    is_required: False
+                contactoId: string
+                    label: "contactoId"
+                    description: "Opcional. Id de Salesforce del contacto, si se sabe quién es."
+                    is_required: False
+                motivo: string
+                    label: "motivo"
+                    description: "Por qué la persona necesita que alguien la contacte, en pocas palabras."
+                    is_required: False
+                resumen: string
+                    label: "resumen"
+                    description: "Opcional. Resumen corto de lo que pidió la persona."
+                    is_required: False
+                urgente: boolean
+                    label: "urgente"
+                    description: "Opcional. Verdadero si el caso es urgente."
+                    is_required: False
+            outputs:
+                creada: boolean
+                    label: "creada"
+                    description: "Verdadero si la Task se creó en la cola de la sede."
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeError: string
+                    label: "mensajeError"
+                    description: "Por qué no se creó. Vacío si se creó."
+                    is_displayable: False
+                    filter_from_agent: True
 
 subagent Escalamiento:
     label: "Escalamiento"
