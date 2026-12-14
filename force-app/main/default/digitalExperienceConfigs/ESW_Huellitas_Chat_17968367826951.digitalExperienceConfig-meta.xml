@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DigitalExperienceConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>ESW_Huellitas_Chat_1796836782695</label>
+    <site>
+        <urlPathPrefix>ESWHuellitasChat1796836782695</urlPathPrefix>
+    </site>
+    <space>site/ESW_Huellitas_Chat_17968367826951</space>
+</DigitalExperienceConfig>
