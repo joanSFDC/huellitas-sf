@@ -391,12 +391,12 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - Sin Feedback Management.
 
 **Supuestos**
-- S-1: el pedido roto de la tienda online entra como reclamo. Confirma Juan Palma.
-- S-2: el reclamo va a la sede de la última cita atendida del hogar; si no hay citas atendidas, el agente pregunta. Confirma Juan Palma.
+- **S-1 (confirmado por Juan Palma):** el pedido roto de la tienda online entra como reclamo.
+- **S-2 (confirmado por Juan Palma):** el reclamo va a la sede de la última cita atendida del hogar; si no hay citas atendidas, el agente pregunta.
 - S-3: al vencer el plazo se avisa a la administradora de la sede. Pregunta para Edgar: ¿se avisa también a la gerente? Confirma Edgar.
 - S-4: «día hábil» es de lunes a sábado, en el horario de la sede (12 horas hábiles por día). Confirma Edgar.
-- S-5: un caso está respondido cuando pasa a En curso. Confirma Juan Palma.
-- S-6: el aviso preventivo sale 2 horas hábiles antes del plazo. Confirma Juan Palma con Edgar.
+- **S-5 (confirmado por Juan Palma):** un caso está respondido cuando pasa a En curso.
+- **S-6 (confirmado por Juan Palma; falta Edgar):** el aviso preventivo sale 2 horas hábiles antes del plazo.
 - S-7: estados del caso: Nuevo, En curso, Esperando cliente, Cerrado. La auditoría no los lista. Confirma Edgar.
 - S-8: si el celular no es de ningún contacto (por ejemplo, alguien que solo compró en la tienda online), el agente deja una Task «Retomar conversación» en la cola de la sede que la clienta diga (el agente la pregunta, como en el ADR-038) y no crea el caso (ADR-027). Confirma Edgar.
 

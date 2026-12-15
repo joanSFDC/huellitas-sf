@@ -136,7 +136,7 @@ Esperado: dueño la cola de la sede, `Entitlement` `Plazo Reclamos Huellitas`, h
 
 ## Pendientes
 
-- S-1 a S-8 de la HU siguen como supuestos pendientes de confirmación.
+- S-1, S-2, S-5 y S-6 confirmados por Juan Palma (2026-12-15). Quedan pendientes de confirmación de Edgar: S-3, S-4, S-6, S-7 y S-8.
 
 ## Estado y fecha
 
