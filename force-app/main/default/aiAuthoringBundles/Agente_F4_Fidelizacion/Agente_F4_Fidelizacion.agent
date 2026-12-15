@@ -31,7 +31,7 @@ config:
         mode: "ACTION_BASED"
 
 access:
-    default_agent_user: "agente.f4.fidelizacion@huellitas-core.test"
+    default_agent_user: "agente.f4.fidelizacion@huellitas-base.test"
 
 model_config:
     model: "model://sfdc_ai__DefaultGPT56Luna"
