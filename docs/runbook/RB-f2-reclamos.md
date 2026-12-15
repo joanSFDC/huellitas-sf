@@ -20,16 +20,18 @@ Por metadata (el pipeline lo despliega):
 - El subagente `Registrar_Reclamo` dentro de `Agente_F2_Atencion`, los permisos nuevos de `Huellitas_F2_Agente`, los valores de origen WhatsApp y Chat web (`CaseOrigin` y el tipo de registro `Reclamo`) y la prueba `specs/f2/F2_S4_Registrar_Reclamo.yaml`.
 
 A mano (este runbook):
-- Horarios hábiles de las 6 sedes y festivos.
-- Cuenta interna y los 6 `Entitlement` (uno por sede).
-- Datos de `Sede__c`: `Horario_Habil__c` y `Administradora__c`.
+- Desactivar los Flows de demo de la SDO que pisan dueño y `Entitlement` (`SDO_Service_Case_Creation` y `SDO_Service_Set_Default_Entitlement_on_Case`).
+- Verificar el horario hábil único de Core (`Huellitas Lun–Sáb 7–19`), sus festivos y su asignación a las 6 sedes.
+- Cuenta interna y el `Entitlement` `Plazo Reclamos Huellitas` ligado a `Huellitas Lun–Sáb 7–19`.
+- Datos de `Sede__c`: `Horario_Habil__c` (ya asignado en Core) y `Administradora__c`.
 - Personas en las colas y permisos de las administradoras.
 - Activar los Flows (RB-f2-flows, filas 14 a 17).
 - Publicar y activar el agente, y crear la prueba de Testing Center.
 
 ## ¿Por qué no viaja por metadata?
 
-- **Horarios y festivos:** `BusinessHoursSettings` exige que el archivo traiga el horario por defecto de la org. Un archivo solo con los 6 horarios de Huellitas y el festivo falla con "Must have at least one default business hours" (probado con `--dry-run` en `sdo-f2` el 2026-12-14). El horario por defecto de cada org es distinto, así que no se sube. [BusinessHoursSettings (Metadata API)](https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_businesshourssettings.htm).
+- **Flows de demo de la SDO (`SDO_Service_Case_Creation`, `SDO_Service_Set_Default_Entitlement_on_Case`):** pertenecen al paquete base de la SDO y no están versionados en el repo; se desactivan en Setup > Flows.
+- **Horarios y festivos:** `BusinessHoursSettings` exige que el archivo traiga el horario por defecto de la org. En Core ya existe el horario único `Huellitas Lun–Sáb 7–19` con los festivos cargados y asignado a las 6 sedes. [BusinessHoursSettings (Metadata API)](https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_businesshourssettings.htm).
 - **Cuenta interna y `Entitlement`:** son registros, no metadata. [Entitlement (Object Reference)](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_entitlement.htm).
 - **`Sede__c.Horario_Habil__c` y `Sede__c.Administradora__c`:** son datos de cada sede y guardan Ids propios de cada org.
 - **Personas en las colas y asignación de permisos:** son datos de usuarios (`GroupMember`, `PermissionSetAssignment`).
@@ -40,10 +42,11 @@ A mano (este runbook):
 - El release de f2-s4 está desplegado en la Org Core.
 - Entitlement Management activo. Viaja en `settings/Entitlement.settings-meta.xml` (ya en `main`); aquí solo se verifica. Sin él, el despliegue del hito y del proceso falla.
 - Ya existen en la Org Core: el tipo de registro `Reclamo` de `Case`, los campos `Case.Sede__c`, `Case.Mascota__c` y `Asset.Mascota__c`, los estados (Nuevo, En curso, Esperando cliente, Cerrado) y motivos (Cobro del plan, Pedido de la tienda online, Otro) del caso, las colas de sede para `Case` y `Task` y las reglas de compartición de `Case` por cola (base-seg-01).
+- En la Org Core ya existe el horario hábil `Huellitas Lun–Sáb 7–19` con los festivos cargados, asignado a las 6 sedes (`Sede__c.Horario_Habil__c`).
 - RB-f2-flows hecho hasta la fila 13 y RB-global-01 vigente (orden de publicación cuando Global está activo).
 - Quien ejecuta tiene "Customize Application", "Manage Entitlements" y "Manage Flow".
-- **`CaseOrigin`:** el archivo deja solo WhatsApp y Chat web, con la misma convención de `CaseStatus` y `CaseReason`. Edgar confirma antes de fusionar que la Org Core no usa otros valores de origen; si los usa, se agregan al archivo antes del merge.
-- **Dueño del caso:** en `sdo-f2`, el Flow de demo `SDO_Service_Case_Creation` cambiaba el dueño de todo caso nuevo a la cola "General" y se desactivó allá. Quien ejecuta confirma que en la Org Core ningún Flow, regla de asignación ni Omni-Channel cambia el dueño de un caso Reclamo después de crearlo. Si algo lo cambia, la administradora deja de ver el caso.
+- **`CaseOrigin`:** el archivo conserva los 13 orígenes existentes en Core y agrega `WhatsApp` y `Chat web`. El tipo de registro `Reclamo` restringe su lista de `Origin` solo a `WhatsApp` y `Chat web`.
+- **Flows de demo en Core:** `SDO_Service_Case_Creation` y `SDO_Service_Set_Default_Entitlement_on_Case` están activos en la Org Core y pueden sobrescribir el dueño y el `Entitlement` del caso después de `Caso_AsignarColaSede`. Se desactivan en el paso 2 antes de activar los Flows de f2-s4.
 
 ## Org destino
 
@@ -56,33 +59,19 @@ Edgar, Joan o Duván, en la Org Core, justo después del release de f2-s4 (`CONT
 ## Pasos exactos
 
 1. **Entitlement Management.** Setup > Entitlement Settings: "Enable Entitlement Management" marcado. Si no lo está, se marca y se guarda.
-2. **Horarios hábiles.** Setup > Business Hours > New, 6 veces, sin tocar el horario por defecto de la org:
-
-   | Nombre | Zona horaria | Lunes a sábado | Domingo |
-   |---|---|---|---|
-   | Huellitas Chapinero | (GMT-05:00) Colombia Time (America/Bogota) | 7:00 a. m. a 7:00 p. m. | Sin horario (cerrado) |
-   | Huellitas Chía | igual | igual | igual |
-   | Huellitas Laureles | igual | igual | igual |
-   | Huellitas Envigado | igual | igual | igual |
-   | Huellitas San Fernando | igual | igual | igual |
-   | Huellitas Cabecera | igual | igual | igual |
-
-   Todos con "Active" marcado y "Use these business hours as the default" sin marcar.
-3. **Festivos.** Setup > Holidays > New: "Independencia de Cartagena (CO 2026)", fecha 16/11/2026, todo el día, no recurrente. En "Business Hours" se le agregan los 6 horarios del paso 2. Los festivos que faltan (ver "Pendientes") se cargan igual. No se asocia ningún festivo de otro país (por ejemplo Thanksgiving) a los horarios de Huellitas.
-4. **Datos de las sedes.** En cada `Sede__c`, `Horario_Habil__c` = el horario del paso 2 con su nombre y `Administradora__c` = la usuaria administradora de esa sede (Laureles: Sonia Arango o quien Edgar defina).
-5. **Cuenta interna.** Crear la cuenta `Huellitas (interna)` (tipo de registro de cuenta de empresa, no `Hogar`). Agrupa los `Entitlement` de las sedes.
-6. **Entitlements.** Crear 6 `Entitlement`, uno por sede:
+2. **Desactivar Flows de demo de la SDO.** Setup > Flows: abrir y **desactivar** los dos Flows siguientes, porque sobrescriben el dueño y el `Entitlement` del caso después de `Caso_AsignarColaSede`:
+   - `SDO_Service_Case_Creation`
+   - `SDO_Service_Set_Default_Entitlement_on_Case`
+3. **Horario hábil y festivos (solo verificación).** En la Org Core ya existe un único horario hábil, **`Huellitas Lun–Sáb 7–19`**, con los festivos de Colombia cargados y asignado a las 6 sedes. Verificar en Setup > Business Hours que esté activo y que no tenga festivos de otro país asociados; no crear los 6 horarios por sede.
+4. **Datos de las sedes.** Confirmar en cada `Sede__c` que `Horario_Habil__c` apunta a `Huellitas Lun–Sáb 7–19` y que `Administradora__c` tiene la usuaria administradora de esa sede.
+5. **Cuenta interna.** Crear la cuenta `Huellitas (interna)` (tipo de registro de cuenta de empresa, no `Hogar`). Agrupa el `Entitlement` de reclamos.
+6. **Entitlement.** Como las 6 sedes comparten el mismo horario `Huellitas Lun–Sáb 7–19`, basta crear **un solo `Entitlement`** (en `sdo-f2` se crearon 6 porque allá había un horario por sede):
 
    | Nombre | Cuenta | Horario | Proceso | Fecha de inicio |
    |---|---|---|---|---|
-   | Plazo Reclamos Chapinero | Huellitas (interna) | Huellitas Chapinero | Reclamos_Huellitas | 2026-01-01 |
-   | Plazo Reclamos Chia | igual | Huellitas Chía | igual | igual |
-   | Plazo Reclamos Laureles | igual | Huellitas Laureles | igual | igual |
-   | Plazo Reclamos Envigado | igual | Huellitas Envigado | igual | igual |
-   | Plazo Reclamos San Fernando | igual | Huellitas San Fernando | igual | igual |
-   | Plazo Reclamos Cabecera | igual | Huellitas Cabecera | igual | igual |
+   | Plazo Reclamos Huellitas | Huellitas (interna) | Huellitas Lun–Sáb 7–19 | Reclamos_Huellitas | 2026-01-01 |
 
-   El nombre debe empezar por "Plazo Reclamos": `Caso_AsignarColaSede` busca el `Entitlement` activo con ese prefijo y el mismo horario de la sede.
+   El nombre debe empezar por "Plazo Reclamos": `Caso_AsignarColaSede` busca el `Entitlement` activo con ese prefijo y el mismo `BusinessHoursId` de `Sede__c.Horario_Habil__c`.
 7. **Hito y su Flow.** Setup > Entitlement Processes > Reclamos_Huellitas > hito "Primera respuesta": "Completion Criteria" debe mostrar "Reclamos - Completar hito primera respuesta". Viaja en el proceso. Si no aparece, en el hito: "Add Actions" > "New Flow", poner la condición `Case.Status` igual a `En curso`, guardar el Flow con el nombre `Reclamos_CompletarHitoPrimeraRespuesta` y activarlo.
 8. **Colas y permisos.** Cada administradora es miembro del grupo `Grupo_Sede_*` de su cola (Laureles: `Grupo_Sede_Medellin`) y tiene asignado `Huellitas_Administradora`. El usuario del agente sigue en las 6 colas (RB-base-04).
 9. **Activar los Flows.** RB-f2-flows, filas 14 a 17, en ese orden.
@@ -121,7 +110,7 @@ sf data query --query "SELECT Name, Horario_Habil__r.Name, Administradora__r.Nam
 sf data query --query "SELECT Name, ActivityDate FROM Holiday ORDER BY ActivityDate" --target-org <alias-org-core>
 ```
 
-Esperado: 6 `Entitlement` activos, cada uno con su horario y el proceso Reclamos_Huellitas; cada sede con su horario y su administradora; los festivos de Colombia cargados.
+Esperado: 1 `Entitlement` activo (`Plazo Reclamos Huellitas`) ligado a `Huellitas Lun–Sáb 7–19` y al proceso `Reclamos_Huellitas`; las 6 sedes con `Huellitas Lun–Sáb 7–19` y su administradora; los festivos de Colombia cargados.
 
 Prueba de punta a punta, con un contacto QA que tenga una cita atendida (preview del agente activo):
 
@@ -135,19 +124,19 @@ Escribir «Me cobraron dos veces la mensualidad del plan» y revisar el caso:
 sf data query --query "SELECT CaseNumber, Owner.Name, Entitlement.Name, BusinessHours.Name, Asset.Name, Origin, Reason, (SELECT TargetDate FROM CaseMilestones) FROM Case WHERE RecordType.DeveloperName = 'Reclamo' ORDER BY CreatedDate DESC LIMIT 1" --target-org <alias-org-core>
 ```
 
-Esperado: dueño la cola de la sede, `Entitlement` "Plazo Reclamos {sede}", horario "Huellitas {sede}" y `TargetDate` 12 horas hábiles después de la creación.
+Esperado: dueño la cola de la sede, `Entitlement` `Plazo Reclamos Huellitas`, horario `Huellitas Lun–Sáb 7–19` y `TargetDate` 12 horas hábiles después de la creación.
 
 ## Cómo se deshace
 
 1. Activar la versión anterior de `Agente_F2_Atencion` (`sf agent activate --version <N-1>`), respetando el orden de RB-global-01 si Global está activo.
 2. Desactivar los Flows de f2-s4 (RB-f2-flows, filas 17 a 14).
-3. Poner los 6 `Entitlement` en una fecha de fin pasada (quedan inactivos) para que los casos nuevos no tomen plazo. No se borran mientras haya casos que los usen.
-4. Los horarios, el festivo y la cuenta interna se pueden dejar: sin `Entitlement` activo no tienen efecto.
+3. Poner `Plazo Reclamos Huellitas` en una fecha de fin pasada (queda inactivo) para que los casos nuevos no tomen plazo. No se borra mientras haya casos que lo usen.
+4. Si se necesita volver al comportamiento original de la SDO, reactivar `SDO_Service_Case_Creation` y `SDO_Service_Set_Default_Entitlement_on_Case` en Setup > Flows.
+5. El horario, los festivos y la cuenta interna se pueden dejar: sin `Entitlement` activo no tienen efecto.
 
 ## Pendientes
 
-- Festivos de Colombia que faltan: 2 de noviembre de 2026 (Todos los Santos), 25 de diciembre de 2026 (Navidad) y 1 de enero de 2027 (Año Nuevo). Los confirma Edgar (S-4) y se cargan como en el paso 3.
-- S-1 a S-8 de la HU siguen como supuestos hasta que los confirmen Juan Palma y Edgar.
+- S-1 a S-8 de la HU siguen como supuestos pendientes de confirmación.
 
 ## Estado y fecha
 
