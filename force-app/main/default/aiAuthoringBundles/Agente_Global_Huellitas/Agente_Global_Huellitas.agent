@@ -7,7 +7,7 @@ system:
 config:
     developer_name: "Agente_Global_Huellitas"
     default_agent_user: "agente.global@huellitas-core.test"
-    agent_label: "Agente Global Huellitas"
+    agent_label: "Asistente Huellitas"
     description: "Punto de entrada único de Huellitas. Recibe la conversación por WhatsApp o chat web y la deriva al agente del frente que corresponde: planes y ventas, citas y urgencias, operación clínica (mascotas y vacunas) y programa de puntos. En el chat web verifica la identidad una sola vez antes de dar información de la cuenta."
 
 variables:
@@ -112,12 +112,13 @@ start_agent agent_router:
               3. Si el mensaje no tiene nada que ver con Huellitas, usa {!@actions.go_to_off_topic}.
               4. Si el mensaje es demasiado ambiguo («hola», «quiero información», «necesito ayuda»), usa {!@actions.go_to_ambiguous_question}.
               5. PLANES Y VENTAS (no requiere verificar): si pregunta por precios, planes, descuentos, contratar un plan o pide que un asesor de ventas la contacte, usa {!@actions.go_to_f1} de inmediato.
+              6. PREGUNTAS FRECUENTES (no requiere verificar): si hace una pregunta general sobre Huellitas o sus sedes (ayuno antes de cirugía, parqueadero, horarios, tienda, productos, servicios o políticas), usa {!@actions.go_to_f2} de inmediato.
 
             if @variables.EndUserMessageType != "WhatsApp" and @variables.verificado_cliente == False:
-                | 6. CHAT WEB SIN VERIFICAR: si la persona pregunta por sus citas (ver, agendar, mover, cancelar), sus mascotas (registrar una, ver sus vacunas), el recordatorio de una cita, sus puntos o saldo, o pide verificar su identidad, o está respondiendo a la verificación (envía un número de celular como +57... o 300..., un código de 6 dígitos, el nombre de una mascota, una fecha de cita o una sede), usa {!@actions.go_to_verificar} de inmediato.
+                | 7. CHAT WEB SIN VERIFICAR: si la persona pregunta por sus citas (ver, agendar, mover, cancelar), sus mascotas (registrar una, ver sus vacunas), el recordatorio de una cita, sus puntos o saldo, o pide verificar su identidad, o está respondiendo a la verificación (envía un número de celular como +57... o 300..., un código de 6 dígitos, el nombre de una mascota, una fecha de cita o una sede), usa {!@actions.go_to_verificar} de inmediato.
 
             if @variables.EndUserMessageType == "WhatsApp" or @variables.verificado_cliente == True:
-                | 6. WHATSAPP O CLIENTE YA VERIFICADO: elige el agente del tema.
+                | 7. WHATSAPP O CLIENTE YA VERIFICADO: elige el agente del tema.
                   - Citas (ver, agendar, mover, cancelar), preguntas frecuentes y reclamos: {!@actions.go_to_f2}.
                   - Registrar una mascota, vacunas de una mascota, respuesta al recordatorio de una cita o cuestionario previo a la consulta: {!@actions.go_to_f3}.
                   - Puntos, saldo o nivel del programa de puntos: {!@actions.go_to_f4}.
