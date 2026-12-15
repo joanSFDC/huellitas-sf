@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Usuario del agente F2 (chat web y WhatsApp): puede leer las relaciones cuenta-contacto (hogares) para encontrar las mascotas del contacto. Permiso mínimo; no concede View All ni edición. Ver ADR-024.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>F2 Agente Lectura Hogar</label>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>AccountContactRelation</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+</PermissionSet>
