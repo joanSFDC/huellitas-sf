@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataPackageKitDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <dataKitSource>LOCAL</dataKitSource>
+    <dataKitType>SANDBOX</dataKitType>
+    <dataSpaceDefinitionDevName>default</dataSpaceDefinitionDevName>
+    <deploymentOrder>{&quot;isAutoSequence&quot;:true,&quot;sequence&quot;:[{&quot;devName&quot;:&quot;UploadedFiles&quot;,&quot;type&quot;:&quot;MktDataConnection&quot;,&quot;id&quot;:&quot;9cgbm000001GrB3AAK&quot;},{&quot;devName&quot;:&quot;CRM_Huellitas&quot;,&quot;type&quot;:&quot;DataStream&quot;},{&quot;devName&quot;:&quot;CSV_Tienda_Huellitas&quot;,&quot;type&quot;:&quot;DataStream&quot;},{&quot;devName&quot;:&quot;Individual_IRHI&quot;,&quot;type&quot;:&quot;IdentityResolution&quot;,&quot;id&quot;:&quot;1irbm000000FiDmAAK&quot;},{&quot;devName&quot;:&quot;Segmento_Senior&quot;,&quot;type&quot;:&quot;MarketSegment&quot;,&quot;id&quot;:&quot;1sgbm000000ovr7AAA&quot;},{&quot;devName&quot;:&quot;CI_Fidelizacion_Contacto&quot;,&quot;type&quot;:&quot;DataCalcInsightTemplate&quot;,&quot;id&quot;:&quot;0kVbm0000007RgDEAU&quot;}]}</deploymentOrder>
+    <developerName>Huellitas_F4_Kit</developerName>
+    <isDeployed>false</isDeployed>
+    <isEnabled>false</isEnabled>
+    <masterLabel>Huellitas_F4_Kit</masterLabel>
+    <useDeterministicNaming>false</useDeterministicNaming>
+    <versionNumber>6.0</versionNumber>
+</DataPackageKitDefinition>
