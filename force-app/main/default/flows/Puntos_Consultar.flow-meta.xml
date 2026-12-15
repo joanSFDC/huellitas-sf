@@ -75,7 +75,7 @@
         </connector>
     </assignments>
     <assignments>
-        <description>Devuelve el saldo disponible (Contact.Puntos_Muestra__c). El nivel y los puntos ganados salen vacíos hasta que el Insight CI_Fidelizacion_Cliente esté listo.</description>
+        <description>Devuelve el saldo disponible (Contact.Puntos_Muestra__c), el nivel (Contact.Nivel_Fidelizacion__c) y los puntos acumulados (Contact.Puntos_Acumulados__c). Los dos últimos los copia Data 360 desde el Insight CI_Fidelizacion_Cliente; salen vacíos mientras esa sincronización no haya corrido.</description>
         <name>Asignar_ok</name>
         <label>Asignar OK</label>
         <locationX>0</locationX>
@@ -99,6 +99,20 @@
             <operator>Assign</operator>
             <value>
                 <elementReference>fPuntos</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>nivel</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>contacto.Nivel_Fidelizacion__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>puntos_ganados</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>contacto.Puntos_Acumulados__c</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -180,10 +194,10 @@
     </ends>
     <environments>Default</environments>
     <formulas>
-        <description>Texto para el agente con el saldo disponible. No menciona el nivel porque todavía no se calcula.</description>
+        <description>Texto para el agente con el saldo disponible. Si Data 360 ya escribió el nivel en el Contact, suma el nivel y los puntos acumulados; si no, le pide al agente no mencionarlos.</description>
         <name>fMensajeOk</name>
         <dataType>String</dataType>
-        <expression>&quot;La persona tiene &quot; &amp; TEXT({!fPuntos}) &amp; IF({!fPuntos} = 1, &quot; punto disponible&quot;, &quot; puntos disponibles&quot;) &amp; &quot; para canjear. El nivel y los puntos acumulados todavía no están disponibles: no los menciones ni los inventes.&quot;</expression>
+        <expression>&quot;La persona tiene &quot; &amp; TEXT({!fPuntos}) &amp; IF({!fPuntos} = 1, &quot; punto disponible&quot;, &quot; puntos disponibles&quot;) &amp; &quot; para canjear. &quot; &amp; IF(ISBLANK({!contacto.Nivel_Fidelizacion__c}), &quot;El nivel y los puntos acumulados todavía no están disponibles: no los menciones ni los inventes.&quot;, &quot;Su nivel de fidelización es &quot; &amp; {!contacto.Nivel_Fidelizacion__c} &amp; &quot; y ha acumulado &quot; &amp; TEXT(BLANKVALUE({!contacto.Puntos_Acumulados__c}, 0)) &amp; &quot; puntos en total. El nivel se actualiza una vez al día.&quot;)</expression>
     </formulas>
     <formulas>
         <description>Saldo disponible del contacto. Si el campo está vacío se toma como 0.</description>
@@ -238,6 +252,8 @@
         <outputReference>contacto</outputReference>
         <queriedFields>Id</queriedFields>
         <queriedFields>Puntos_Muestra__c</queriedFields>
+        <queriedFields>Nivel_Fidelizacion__c</queriedFields>
+        <queriedFields>Puntos_Acumulados__c</queriedFields>
     </recordLookups>
     <start>
         <locationX>0</locationX>
@@ -273,7 +289,7 @@
         <isOutput>true</isOutput>
     </variables>
     <variables>
-        <description>Nivel de fidelización. Siempre vacío hasta que el Insight CI_Fidelizacion_Cliente esté listo.</description>
+        <description>Nivel de fidelización (Bronce, Plata u Oro), leído de Contact.Nivel_Fidelizacion__c. Vacío si Data 360 todavía no lo copió.</description>
         <name>nivel</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
@@ -290,7 +306,7 @@
         <scale>0</scale>
     </variables>
     <variables>
-        <description>Puntos acumulados. Siempre vacío hasta que el Insight esté listo.</description>
+        <description>Puntos ganados en total, leídos de Contact.Puntos_Acumulados__c. Vacío si Data 360 todavía no los copió.</description>
         <name>puntos_ganados</name>
         <dataType>Number</dataType>
         <isCollection>false</isCollection>
