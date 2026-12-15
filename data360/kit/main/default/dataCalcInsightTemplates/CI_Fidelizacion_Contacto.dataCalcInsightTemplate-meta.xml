@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataCalcInsightTemplate xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <builderExpression xsi:nil="true"/>
+    <creationType>Custom</creationType>
+    <dataspaceName>default</dataspaceName>
+    <dataspacePrefix xsi:nil="true"/>
+    <definitionType>CALCULATED_METRIC</definitionType>
+    <description xsi:nil="true"/>
+    <developerName>CI_Fidelizacion_Contacto</developerName>
+    <dialect>DC_SQL</dialect>
+    <expression>SELECT
+  lc.SourceRecordId__c AS ContactId__c,
+  MAX(x.Total_Puntos_Acumulados__c) AS Total_Puntos_Acumulados__c,
+  MAX(x.Nivel_Fidelizacion__c) AS Nivel_Fidelizacion__c
+FROM (
+SELECT
+  p.UnifiedIndividualId__c AS UnifiedIndividualId__c,
+  MAX(p.Puntos__c) AS Total_Puntos_Acumulados__c,
+  CASE WHEN MAX(p.Puntos__c) &gt;= MAX(p.Oro__c) THEN &apos;Oro&apos;
+       WHEN MAX(p.Puntos__c) &gt;= MAX(p.Plata__c) THEN &apos;Plata&apos;
+       ELSE &apos;Bronce&apos; END AS Nivel_Fidelizacion__c
+FROM (
+  SELECT
+    t.UnifiedIndividualId__c AS UnifiedIndividualId__c,
+    FLOOR(SUM(t.Monto__c) / 10000) AS Puntos__c,
+    MAX(t.Oro_Desde__c) AS Oro__c,
+    MAX(t.Plata_Desde__c) AS Plata__c
+  FROM (
+    SELECT u.ssot__Id__c AS UnifiedIndividualId__c, CAST(NULL AS TIMESTAMP) AS Fecha__c, 0 AS Monto__c, th.Oro_Desde_c__c AS Oro_Desde__c, th.Plata_Desde_c__c AS Plata_Desde__c
+      FROM UnifiedssotIndividualIrhi__dlm u
+      JOIN Umbral_Nivel__dlm th ON th.Clave_c__c = &apos;UNICO&apos;
+      UNION ALL
+    SELECT u.ssot__Id__c, o.Order_Date__c, o.ssot__TotalAmount__c, th.Oro_Desde_c__c, th.Plata_Desde_c__c
+      FROM ssot__SalesOrder__dlm o
+      JOIN UnifiedLinkssotIndividualIrhi__dlm l ON o.ssot__SoldToCustomerId__c = l.SourceRecordId__c
+      JOIN UnifiedssotIndividualIrhi__dlm u ON l.UnifiedRecordId__c = u.ssot__Id__c
+      JOIN Umbral_Nivel__dlm th ON th.Clave_c__c = &apos;UNICO&apos;
+      UNION ALL
+      SELECT u.ssot__Id__c, c.Inicio_c__c, c.Valor_Cobrado_Num__c, th.Oro_Desde_c__c, th.Plata_Desde_c__c
+      FROM Cita__dlm c
+      JOIN UnifiedLinkssotIndividualIrhi__dlm l ON c.Contacto_c__c = l.SourceRecordId__c
+      JOIN UnifiedssotIndividualIrhi__dlm u ON l.UnifiedRecordId__c = u.ssot__Id__c
+      JOIN Umbral_Nivel__dlm th ON th.Clave_c__c = &apos;UNICO&apos;
+      WHERE c.Estado_c__c = &apos;Atendida&apos;
+      UNION ALL
+      SELECT u.ssot__Id__c,
+             CAST(DATE_ADD(&apos;month&apos;, GREATEST((YEAR(CASE WHEN a.UsageEndDate__c IS NULL OR a.UsageEndDate__c &gt; CURRENT_DATE THEN CURRENT_DATE ELSE a.UsageEndDate__c END) - YEAR(a.PurchaseDate__c)) * 12 + (MONTH(CASE WHEN a.UsageEndDate__c IS NULL OR a.UsageEndDate__c &gt; CURRENT_DATE THEN CURRENT_DATE ELSE a.UsageEndDate__c END) - MONTH(a.PurchaseDate__c)), 0), a.PurchaseDate__c) AS TIMESTAMP),
+             a.Valor_Mensual_Num__c * GREATEST((YEAR(CASE WHEN a.UsageEndDate__c IS NULL OR a.UsageEndDate__c &gt; CURRENT_DATE THEN CURRENT_DATE ELSE a.UsageEndDate__c END) - YEAR(a.PurchaseDate__c)) * 12 + (MONTH(CASE WHEN a.UsageEndDate__c IS NULL OR a.UsageEndDate__c &gt; CURRENT_DATE THEN CURRENT_DATE ELSE a.UsageEndDate__c END) - MONTH(a.PurchaseDate__c)), 0),
+             th.Oro_Desde_c__c, th.Plata_Desde_c__c
+      FROM Asset__dlm a
+      JOIN UnifiedLinkssotIndividualIrhi__dlm l ON a.ContactId__c = l.SourceRecordId__c
+      JOIN UnifiedssotIndividualIrhi__dlm u ON l.UnifiedRecordId__c = u.ssot__Id__c
+      JOIN Umbral_Nivel__dlm th ON th.Clave_c__c = &apos;UNICO&apos;
+  ) t
+  GROUP BY t.UnifiedIndividualId__c
+) p
+GROUP BY p.UnifiedIndividualId__c
+) x
+JOIN UnifiedLinkssotIndividualIrhi__dlm lc ON lc.UnifiedRecordId__c = x.UnifiedIndividualId__c
+WHERE lc.ssot__DataSourceObjectId__c = &apos;Contact&apos;
+GROUP BY lc.SourceRecordId__c</expression>
+    <masterLabel>CI Fidelización Contacto</masterLabel>
+    <scheduleInterval>24</scheduleInterval>
+    <scheduleStartDateTime>2026-12-15T14:00:00.000Z</scheduleStartDateTime>
+    <sourceObjectDevName>CI_Fidelizacion_Contacto</sourceObjectDevName>
+    <templateVersion>1</templateVersion>
+</DataCalcInsightTemplate>
