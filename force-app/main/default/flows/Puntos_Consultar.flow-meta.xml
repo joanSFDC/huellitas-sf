@@ -75,7 +75,7 @@
         </connector>
     </assignments>
     <assignments>
-        <description>Devuelve el saldo disponible (Contact.Puntos_Muestra__c), el nivel (Contact.Nivel_Fidelizacion__c) y los puntos acumulados (Contact.Puntos_Acumulados__c). Los dos últimos los copia Data 360 desde el Insight CI_Fidelizacion_Cliente; salen vacíos mientras esa sincronización no haya corrido.</description>
+        <description>Devuelve el saldo disponible (Contact.Puntos_Muestra__c), el nivel (Contact.Nivel_Fidelizacion__c) y los puntos acumulados (Contact.Puntos_Acumulados__c). Los dos últimos los copia Data 360 desde el Insight CI_Fidelizacion_Contacto; salen vacíos mientras esa sincronización no haya corrido.</description>
         <name>Asignar_ok</name>
         <label>Asignar OK</label>
         <locationX>0</locationX>
