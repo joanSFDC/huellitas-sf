@@ -8,7 +8,7 @@ config:
     developer_name: "Agente_F1_Captacion"
     runtime:
         reset_to_initial_node: False
-    default_agent_user: "agente.f1.captacion@huellitas-core.test"
+    default_agent_user: "agente.f1.captacion@huellitas-base.test"
     agent_label: "Agente F1 Captacion"
     description: "Atiende a personas interesadas en contratar un plan de Huellitas: precios de los planes Esencial, Completo y Senior y descuento por varias mascotas. No agenda citas ni consulta información de mascotas ya registradas."
 
