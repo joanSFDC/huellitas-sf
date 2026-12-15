@@ -1,0 +1,24 @@
+{
+  "marcaSemilla": "QA-semilla-huellitas",
+  "prefijoQA": "QA-",
+  "tiposDeOrgPermitidos": ["Developer Edition", "Enterprise Edition"],
+  "protegido": {
+    "Account": ["Name LIKE 'QA-%'"],
+    "Contact": ["Account.Name LIKE 'QA-%'"],
+    "Lead": ["Company LIKE 'QA-%'", "LastName = 'Prueba'"],
+    "Opportunity": ["Account.Name LIKE 'QA-%'"],
+    "Case": ["RecordType.DeveloperName IN ('Reclamo','Urgencia')", "Account.Name LIKE 'QA-%'"],
+    "Order": ["Type = 'Canje'", "Account.Name LIKE 'QA-%'"],
+    "Asset": ["Name LIKE 'QA-%'", "Account.Name LIKE 'QA-%'"],
+    "Product2": ["Name LIKE 'QA-%'", "Name LIKE '%(ejemplo)%'", "Family = 'Vacuna'", "Description = 'QA-semilla-huellitas'"],
+    "Task": ["Subject LIKE 'QA-%'", "Subject LIKE 'Retomar conversación%'"],
+    "Event": ["Subject LIKE 'QA-%'"]
+  },
+  "perfilesPlantilla": ["SDO-Sales", "SDO-Service", "SDO-Partners", "SDO-Customer Community Plus", "Standard User"],
+  "tiposUsuarioDesactivables": ["Standard", "PowerPartner", "PowerCustomerSuccess"],
+  "dominiosUsuarioProtegidos": ["@huellitas.com", "@huellitas-core.test"],
+  "permisosProtegidosPatron": ["Huellitas_%", "Asesor_%", "Administracion_precios"],
+  "gruposPermisosProtegidos": ["Grupo_Administradora", "Grupo_Tienda"],
+  "estadoOrderActivado": "Activated",
+  "estadoOrderBorrador": "Canceled"
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>PRUEBA (reversible): permisos de frentes para el usuario agente.global (orquestador). Ver docs/guia-arquitectura-multiagente.html.</description>
+    <label>Huellitas Orquestador PSG</label>
+    <permissionSets>Huellitas_Global_Agente</permissionSets>
+    <permissionSets>Huellitas_F2_Agente</permissionSets>
+    <permissionSets>Huellitas_Agente_Cotizacion</permissionSets>
+    <permissionSets>Huellitas_Agente_Captacion</permissionSets>
+    <permissionSets>Huellitas_F3_Agente</permissionSets>
+    <permissionSets>Huellitas_F4_Agente</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>
