@@ -1,4 +1,4 @@
-# Paso manual RB-f2-flows: activar los Flows de f2-s1 "Pedir una cita", f2-s2 "Mover o cancelar una cita" y f2-s5 "Una urgencia de noche"
+# Paso manual RB-f2-flows: activar los Flows de f2-s1 "Pedir una cita", f2-s2 "Mover o cancelar una cita", f2-s4 "Poner un reclamo" y f2-s5 "Una urgencia de noche"
 
 ## Id
 
@@ -8,7 +8,7 @@ RB-f2-flows. Lleva el frente (f2) y un nombre corto en lugar del número `[nn]` 
 
 f2-s1 "Pedir una cita", f2-s2 "Mover o cancelar una cita" y f2-s5 "Una urgencia de noche". Decisiones de arquitectura que lo sustentan: ADR-005 (las franjas libres se calculan), ADR-006 (urgencias), ADR-016 y ADR-027 (los pendientes son una Task cuyo dueño es una cola; en urgencias la guardia llama por teléfono), ADR-022 (las citas son de la cola de la sede), ADR-036 (agendar crea la cita solo cuando la clienta elige la franja), ADR-037 (regla del domingo) y ADR-039 (la sede de urgencias sale de `Sede__c`, no está fija). ADR-027 y ADR-039 siguen pendientes de aprobación.
 
-Los Flows de f2-s1 viajaron en el PR `feat(flow/f2): pedir cita` (#20, ya fusionado). Los de f2-s2 viajaron en el PR #27 / #32 (ya fusionados). Los de f2-s5 viajan en el PR #34 (rama `feat/flow/f2-s5-atender-urgencia`). Este paso solo los activa.
+Los Flows de f2-s1 viajaron en el PR `feat(flow/f2): pedir cita` (#20, ya fusionado). Los de f2-s2 viajaron en el PR #27 / #32 (ya fusionados). Los de f2-s5 viajan en el PR #34 (rama `feat/flow/f2-s5-atender-urgencia`). Los de f2-s4 viajan en el PR `[f2-s4] Poner un reclamo` (rama `feat/agent/f2-s4-poner-reclamo`); el resto de sus pasos manuales está en RB-f2-reclamos. Este paso solo los activa.
 
 Es el runbook común para activar los Flows del frente 2: la HU lo cita también en f2-s3 y f2-s4. Cada PR de esas historias agrega sus Flows a la tabla de abajo.
 
@@ -53,7 +53,7 @@ Joan o Duván, en la Org Core, justo después de que el release de f2-s1 y el de
 
 ## Qué se activa
 
-La HU de f2-s1 habla de "4 Flows" (los que usa el agente). Son 6: `Cita_HorariosDelDia` es un subflujo que llama `Cita_ConsultarHorariosLibres`, y `Fecha_ObtenerHoy` es un Flow aparte que el agente usa para obtener la fecha de hoy (o hoy más N días, o el próximo día con un nombre dado) en hora de Bogotá, en lugar de calcular fechas por su cuenta. f2-s2 suma 4 Flows nuevos y cambia el contenido de 2 de f2-s1 (ahora validan con `Hogar_ListarPorContacto`). f2-s5 suma 3 Flows nuevos de urgencias 24 horas. En total, el runbook activa 13 Flows de f2 más el Flow global del paso 0 (14 Flows en total).
+La HU de f2-s1 habla de "4 Flows" (los que usa el agente). Son 6: `Cita_HorariosDelDia` es un subflujo que llama `Cita_ConsultarHorariosLibres`, y `Fecha_ObtenerHoy` es un Flow aparte que el agente usa para obtener la fecha de hoy (o hoy más N días, o el próximo día con un nombre dado) en hora de Bogotá, en lugar de calcular fechas por su cuenta. f2-s2 suma 4 Flows nuevos y cambia el contenido de 2 de f2-s1 (ahora validan con `Hogar_ListarPorContacto`). f2-s5 suma 3 Flows nuevos de urgencias 24 horas. f2-s4 suma 4 Flows nuevos de reclamos. En total, el runbook activa 17 Flows de f2 más el Flow global del paso 0 (18 Flows en total).
 
 Orden obligatorio: primero los Flows que otros llaman.
 
@@ -73,33 +73,38 @@ Orden obligatorio: primero los Flows que otros llaman.
 | 11 | `Sede_ConsultarUrgencias` | f2-s5 | el agente | |
 | 12 | `Urgencia_AvisarGuardia` | f2-s5 | el agente | |
 | 13 | `Urgencia_AvisarAdministradora` | f2-s5 | record-triggered al crear una Task `Urgencia 24h...` (ruta de 2 minutos) | |
+| 14 | `Caso_AsignarColaSede` | f2-s4 | record-triggered antes de guardar un `Case` nuevo con sede | |
+| 15 | `Reclamos_CompletarHitoPrimeraRespuesta` | f2-s4 | el hito Primera respuesta del proceso `reclamos_huellitas` | |
+| 16 | `Reclamo_AsignarAvisoAdministradora` | f2-s4 | record-triggered antes de guardar una Task `Reclamo por vencer...` o `Reclamo vencido...` | |
+| 17 | `Caso_Registrar` | f2-s4 | el agente | |
 
 Cómo leer la tabla:
 - `Mascota_ListarPorContacto` (6) y `Cita_Agendar` (7) ya existían en f2-s1; solo cambió su contenido (ahora validan con `Hogar_ListarPorContacto`). Se reactivan **después** de `Hogar_ListarPorContacto`. Si f2-s1 nunca se activó en la Org Core, la primera versión que se activa ya es la nueva; si se activó antes, se activa la versión más reciente de cada uno.
 - `Cita_Mover` (10) va al final de citas porque llama a `Cita_Agendar` y a `Cita_ConsultarHorariosLibres`.
 - Después de activar los Flows de f2-s5 (11 a 13), el subagente `F2_Urgencias` debe estar publicado en la versión activa del agente (paso manual en Agent Builder/CLI).
+- Los Flows de f2-s4 (14 a 17) se activan antes de crear los `Entitlement` de las sedes y de publicar el subagente `Registrar_Reclamo` (RB-f2-reclamos). `Caso_Registrar` crea el caso y `Caso_AsignarColaSede` le pone cola, `Entitlement` y horario en la misma transacción.
 - `Contacto_EnviarCodigo` y `Contacto_VerificarCodigo` no se activan aquí: no están en ningún PR. Dependen del paquete `SvcCopilotTmpl` (ver "Pendientes para Core").
 
 ## Pasos exactos
 
 1. Setup > Quick Find "Flows" > Flows.
 2. Verificar que el paso 0 está hecho: `Hogar_ListarPorContacto` aparece "Active" (RB-base-05).
-3. Para cada Flow de la tabla (del 1 al 13), en el orden indicado: abrir el Flow, elegir su versión más reciente y hacer clic en "Activate".
+3. Para cada Flow de la tabla (del 1 al 17), en el orden indicado: abrir el Flow, elegir su versión más reciente y hacer clic en "Activate".
 4. Confirmar que en la lista cada Flow aparece con estado "Active". Antes de activarlos aparecen como "Inactive": es como Salesforce muestra el estado `Draft` del XML.
 
 ## Resultado esperado y evidencia
 
-Los 14 Flows de la tabla (del 0 al 13) activos, incluido `Hogar_ListarPorContacto`. Evidencia: captura de la lista de Flows y salida de la consulta de verificación, adjuntas en el registro del PR, como en RB-base-03.
+Los 18 Flows de la tabla (del 0 al 17) activos, incluido `Hogar_ListarPorContacto`. Evidencia: captura de la lista de Flows y salida de la consulta de verificación, adjuntas en el registro del PR, como en RB-base-03.
 
 ## Cómo se verifica
 
 Joan o Duván, con el usuario administrador:
 
 ```bash
-sf data query --use-tooling-api --query "SELECT Definition.DeveloperName, VersionNumber, Status FROM Flow WHERE Definition.DeveloperName IN ('Hogar_ListarPorContacto','Cita_HorariosDelDia','Cita_AsignarColaSede','Cita_ConsultarHorariosLibres','Fecha_ObtenerHoy','Pendiente_RetomarConversacion','Mascota_ListarPorContacto','Cita_Agendar','Cita_ConsultarProximas','Cita_Cancelar','Cita_Mover','Sede_ConsultarUrgencias','Urgencia_AvisarGuardia','Urgencia_AvisarAdministradora') ORDER BY Definition.DeveloperName, VersionNumber" --target-org <alias-org-core>
+sf data query --use-tooling-api --query "SELECT Definition.DeveloperName, VersionNumber, Status FROM Flow WHERE Definition.DeveloperName IN ('Hogar_ListarPorContacto','Cita_HorariosDelDia','Cita_AsignarColaSede','Cita_ConsultarHorariosLibres','Fecha_ObtenerHoy','Pendiente_RetomarConversacion','Mascota_ListarPorContacto','Cita_Agendar','Cita_ConsultarProximas','Cita_Cancelar','Cita_Mover','Sede_ConsultarUrgencias','Urgencia_AvisarGuardia','Urgencia_AvisarAdministradora','Caso_AsignarColaSede','Reclamos_CompletarHitoPrimeraRespuesta','Reclamo_AsignarAvisoAdministradora','Caso_Registrar') ORDER BY Definition.DeveloperName, VersionNumber" --target-org <alias-org-core>
 ```
 
-Cada uno de los 14 Flows debe tener una versión con `Status` = `Active`. Las demás versiones de un Flow pueden salir como `Obsolete` o `Draft`: es normal y no cuenta. En `Mascota_ListarPorContacto` y `Cita_Agendar`, la versión activa debe ser la más reciente (la que llama a `Hogar_ListarPorContacto`).
+Cada uno de los 18 Flows debe tener una versión con `Status` = `Active`. Las demás versiones de un Flow pueden salir como `Obsolete` o `Draft`: es normal y no cuenta. En `Mascota_ListarPorContacto` y `Cita_Agendar`, la versión activa debe ser la más reciente (la que llama a `Hogar_ListarPorContacto`).
 
 Datos de Chapinero (f2-s5):
 
@@ -121,12 +126,13 @@ Quien administre la Org Core confirma, antes de fusionar el PR de f2-s2:
 
 ## Cómo se deshace
 
-Se desactivan los Flows en orden inverso (13 a 1): abrir cada Flow y hacer clic en "Deactivate". `Hogar_ListarPorContacto` solo se desactiva si ningún otro Flow activo lo llama. No se borra nada. Mientras estén inactivos, el agente no puede consultar horarios, agendar, listar, cancelar, mover citas ni avisar urgencias. Si se desactiva solo `Urgencia_AvisarAdministradora`, el resto sigue funcionando pero la administradora deja de recibir el aviso de 2 minutos.
+Se desactivan los Flows en orden inverso (17 a 1): abrir cada Flow y hacer clic en "Deactivate". `Hogar_ListarPorContacto` solo se desactiva si ningún otro Flow activo lo llama. No se borra nada. Mientras estén inactivos, el agente no puede consultar horarios, agendar, listar, cancelar, mover citas ni avisar urgencias. Si se desactiva solo `Urgencia_AvisarAdministradora`, el resto sigue funcionando pero la administradora deja de recibir el aviso de 2 minutos. Si se desactivan los de f2-s4 (14 a 17), el agente no registra reclamos, los casos nuevos no toman cola ni plazo de la sede y los avisos del hito quedan en Automated Process.
 
 ## Estado y fecha
 
 - f2-s1 en la SDO `sdo-f2`: los 6 Flows activos.
 - f2-s2 en la SDO `sdo-f2`: los 4 Flows nuevos desplegados y probados en Debug con Apex (sin activar); `Cita_Agendar` y `Mascota_ListarPorContacto` con versión nueva sin activar. Sin probar con el agente real.
+- f2-s4 en la SDO `sdo-f2`: los 4 Flows activos y probados con el agente real (preview, Testing Center y avisos), el 14-dic-2026.
 - Flows globales (PR #24): fusionado el 9-dic-2026 (RB-base-05).
 - Org Core: PR de f2-s1 (#20) fusionado el 7-dic-2026. PR de f2-s2 en revisión. Activación en la Org Core:
 
