@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Usuario del agente F4 (licencia Einstein Agent): lee y canjea puntos. Lee los puntos del contacto y crea el canje (Order y OrderItem) descontando Contact.Puntos_Muestra__c.</description>
+    <description>Usuario del agente F4 (licencia Einstein Agent): lee y canjea puntos. Lee los puntos ganados del contacto y crea el canje (Order y OrderItem) sumando el costo a Contact.Puntos_Canjeados__c.</description>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Contact.Puntos_Muestra__c</field>
+        <field>Contact.Puntos_Canjeados__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
