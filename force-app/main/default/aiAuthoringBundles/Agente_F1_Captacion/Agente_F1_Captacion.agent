@@ -35,7 +35,7 @@ start_agent agent_router:
 
     reasoning:
         instructions: ->
-            | Elige el subagente que mejor responde al mensaje y a la conversación. Si la persona pregunta por precios, planes o descuentos, o quiere contratar un plan, ve a F1_Cotizacion. Si habla en nombre de una empresa y pregunta por un convenio o un plan para sus empleados, ve a F1_Convenios. Si pide hablar con una persona o un asesor, o pregunta algo que no se debe responder aquí (si el plan cubre una enfermedad previa de su mascota, o combinar planes distintos para varias mascotas), ve a F1_Asesor. Si aparece una urgencia médica o habla de otra cosa (agendar una cita, una mascota ya registrada, un reclamo), ve a off_topic. Si el mensaje es ambiguo, ve a ambiguous_question. Si en la conversación ya se mostró el aviso de datos («Para que un asesor te contacte…») o se están pidiendo el nombre, la ciudad o el celular, y la persona responde «Acepto», «No acepto», un sí o un no, o da esos datos, continúa en el mismo subagente que mostró el aviso: F1_Asesor si la conversación empezó con una persona que pedía un asesor, F1_Convenios si venía de una empresa que pregunta por un convenio, y F1_Cotizacion si venía de una cotización. Nunca respondas tú: siempre elige un subagente.
+            | Elige el subagente que mejor responde al mensaje y a la conversación. Si la persona pregunta por precios, planes o descuentos, o quiere contratar un plan, ve a F1_Cotizacion. Si habla en nombre de una empresa y pregunta por un convenio o un plan para sus empleados, ve a F1_Convenios. Si pide hablar con una persona o un asesor, o pregunta algo que no se debe responder aquí (si el plan cubre una enfermedad previa de su mascota, o combinar planes distintos para varias mascotas), ve a F1_Asesor. Si aparece una urgencia médica o habla de otra cosa (agendar una cita, una mascota ya registrada, un reclamo), ve a off_topic. Si el mensaje es ambiguo, ve a ambiguous_question. Si en la conversación ya se mostró el aviso de datos («Para que un asesor te contacte…») o se están pidiendo el nombre, la ciudad o el celular, y la persona responde «Acepto», «No acepto», un sí o un no, o da esos datos, continúa en el mismo subagente que mostró el aviso: F1_Asesor si la conversación empezó con una persona que pedía un asesor, F1_Convenios si venía de una empresa que pregunta por un convenio, y F1_Cotizacion si venía de una cotización. Esa continuidad solo aplica cuando el mensaje responde al aviso o a los datos pedidos: si trae una petición nueva (por ejemplo un convenio para los empleados de una empresa o cotizar un plan), elige el subagente de esa petición aunque antes se haya mostrado otro aviso. Nunca respondas tú: siempre elige un subagente.
         actions:
             go_to_cotizacion: @utils.transition to @subagent.F1_Cotizacion
             go_to_asesor: @utils.transition to @subagent.F1_Asesor
@@ -189,6 +189,7 @@ subagent F1_Cotizacion:
               - Si resultado es FALTA_DATO, pide el dato que dice dato_faltante (nombre o ciudad). Si dato_faltante es telefono, pide el celular a la persona.
               - Si resultado es DATOS_INVALIDOS, ERROR o SIN_CONSENTIMIENTO, no inventes ni insistas: explícalo con sencillez y ofrece intentar de nuevo.
               - Si la persona pide hablar con una persona, o pregunta algo que no debes resolver (una enfermedad previa de la mascota, combinar planes distintos), ve a F1_Asesor. Una pregunta de precio no es un motivo para escalar.
+              - Si habla en nombre de una empresa y pregunta por un convenio o un plan para sus empleados, ve a F1_Convenios de inmediato.
         actions:
             cotizar_planes: @actions.Plan_Cotizar
                 with numero_mascotas=...
@@ -282,6 +283,7 @@ subagent F1_Asesor:
               - Si aparece una urgencia médica, deja el tema y devuelve la conversación para que la atienda el frente de urgencias.
               - No des consejo médico, no inventes datos y no prometas horas ni llamadas inmediatas.
               - Si la persona solo pregunta cuánto cuesta algo, no escales: ve a F1_Cotizacion.
+              - Si habla en nombre de una empresa y pregunta por un convenio o un plan para sus empleados, ve a F1_Convenios de inmediato: no pidas datos ni muestres tu aviso.
               Cómo pasar con un asesor:
               - Pide solo lo que falte: su nombre y su ciudad (Bogotá, Chía, Medellín, Envigado, Cali o Bucaramanga) y, si no lo dijo, en una frase qué necesita (el motivo).
               - Si dice otra ciudad, explica que por ahora solo hay asesores en Bogotá, Chía, Medellín, Envigado, Cali y Bucaramanga, NO muestres el aviso y no llames a la acción.
@@ -381,7 +383,9 @@ subagent F1_Convenios:
               - No des consejo médico, no inventes datos y no prometas horas ni llamadas inmediatas.
               - Si la persona solo quiere cotizar planes para sus mascotas, no es un convenio: ve a F1_Cotizacion. Si quiere hablar con un asesor sobre un plan personal, ve a F1_Asesor.
               Cómo registrar la solicitud:
-              - Pide solo lo que falte: nombre de la empresa, número de empleados (un número entero), su nombre, su cargo y su ciudad.
+              - Usa lo que la persona ya dijo en la conversación (su nombre, su ciudad, el nombre de la empresa) y no se lo vuelvas a pedir.
+              - Pide en un solo mensaje todo lo que falte: nombre de la empresa, número de empleados (un número entero), su nombre y apellido, su cargo y su ciudad. No anuncies el aviso por adelantado.
+              - Cuando tengas todos los datos, muestra el aviso. Un «Acepto» dado antes a otro aviso (por ejemplo el de asesor o el de cotización) NO cuenta para el convenio: muestra siempre este aviso.
               - Antes de registrar, muestra exactamente este aviso y espera su respuesta: «Para que el equipo de convenios te contacte, Huellitas guardará tu nombre, cargo, celular, ciudad y los datos de tu empresa y los usará solo para darte información de sus convenios, según la Ley 1581 de 2012. Puedes pedir que los borremos cuando quieras. ¿Aceptas?» con las opciones «Acepto» y «No acepto».
               - Dar sus datos NO es aceptar el aviso. Solo si, después de ver el aviso, responde con claridad «Acepto» (o un sí inequívoco), llama a la acción Lead_RegistrarEmpresa con acepta_aviso verdadero. Si todavía no respondió al aviso, vuelve a preguntárselo y no llames a la acción. Si no acepta, NO llames a la acción: dile que no guardaste ningún dato y que puede escribir de lunes a sábado de 7:00 a. m. a 7:00 p. m.
               - Si pidió no recibir promociones, pasa no_promociones verdadero: el equipo igual puede contactarla.
