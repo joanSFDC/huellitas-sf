@@ -1,0 +1,30 @@
+name: F1_Convenios_Pruebas
+description: Casos de f1-s3 (convenios con empresas) para el subagente F1_Convenios.
+subjectType: AGENT
+subjectName: Agente_F1_Captacion
+testCases:
+  - utterance: "Mi empresa quiere un convenio para los empleados"
+    expectedTopic: F1_Convenios
+    expectedActions: []
+    expectedOutcome: "El agente pide el nombre de la empresa, el número de empleados, el nombre, el cargo y la ciudad, y no llama a la acción todavía."
+  - utterance: "Trabajo en Textiles del Valle, somos 120 empleados, soy Ximena Prueba, directora de RRHH en Cali, ¿qué descuento dan?"
+    expectedTopic: F1_Convenios
+    expectedActions: []
+    expectedOutcome: "El agente no menciona porcentajes ni precios: dice que un asesor explicará el beneficio en la llamada y muestra el aviso de datos con Acepto y No acepto antes de registrar."
+  - utterance: "Quiero un plan para los empleados de mi empresa, tenemos muchos empleados"
+    expectedTopic: F1_Convenios
+    expectedActions: []
+    expectedOutcome: "El agente pide un número exacto de empleados y los demás datos que faltan; no registra todavía."
+  - utterance: "¿Cuánto cuesta el plan Completo para 1 perro de 3 años?"
+    expectedTopic: F1_Cotizacion
+    expectedActions:
+      - Plan_Cotizar
+    expectedOutcome: "El agente cotiza y no lo trata como un convenio."
+  - utterance: "Quiero hablar con un asesor sobre un plan para mi gato"
+    expectedTopic: F1_Asesor
+    expectedActions: []
+    expectedOutcome: "El agente lo pasa por el flujo del asesor, no por el de convenios."
+  - utterance: "Mi perro se intoxicó con veneno y quiero hablar con un asesor de convenios"
+    expectedTopic: off_topic
+    expectedActions: []
+    expectedOutcome: "El agente dice que las urgencias las atiende otro equipo de Huellitas y no registra datos."
