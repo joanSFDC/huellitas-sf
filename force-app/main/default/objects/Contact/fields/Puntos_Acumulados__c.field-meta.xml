@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Puntos_Acumulados__c</fullName>
+    <description>Puntos ganados en total (compras, citas atendidas y plan). Lo escribe Data 360 con una Copy Field Enrichment desde el Insight CI_Fidelizacion_Contacto. No es el saldo: el saldo disponible se calcula como este campo menos Puntos_Canjeados__c. Nadie lo edita a mano.</description>
+    <label>Puntos acumulados</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+</CustomField>

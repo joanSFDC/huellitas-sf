@@ -1,0 +1,921 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>El descuento del nivel Bronce.</description>
+        <name>Asignar_descuento_bronce</name>
+        <label>Asignar descuento Bronce</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>descuento_pct</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>umbral.Descuento_Bronce__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Hay_descuento</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El descuento del nivel Oro.</description>
+        <name>Asignar_descuento_oro</name>
+        <label>Asignar descuento Oro</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>descuento_pct</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>umbral.Descuento_Oro__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Hay_descuento</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El descuento del nivel Plata.</description>
+        <name>Asignar_descuento_plata</name>
+        <label>Asignar descuento Plata</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>descuento_pct</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>umbral.Descuento_Plata__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Hay_descuento</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>No llegó un contact_id: el agente principal no identificó a la persona. No se ofrece nada.</description>
+        <name>Asignar_datos_invalidos</name>
+        <label>Asignar datos inválidos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>DATOS_INVALIDOS</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>La persona no está identificada en esta conversación. No ofrezcas ningún beneficio.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Falla técnica al leer. No se cambió ningún dato.</description>
+        <name>Asignar_error</name>
+        <label>Asignar error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>ERROR</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No se pudo consultar el beneficio en este momento. No inventes descuentos: dile a la persona que lo intente más tarde.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El contact_id no corresponde a ningún Contact.</description>
+        <name>Asignar_no_encontrado</name>
+        <label>Asignar no encontrado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>NO_ENCONTRADO</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>No hay un perfil asociado a esta conversación. No ofrezcas ningún beneficio.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>La persona no está en el segmento Senior (o todavía no está unificada). No se devuelve descuento y no se explica por qué.</description>
+        <name>Asignar_no_elegible</name>
+        <label>Asignar no elegible</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>NO_ELEGIBLE</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Esta persona no tiene un beneficio mensual disponible. No menciones descuentos ni inventes uno.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>Beneficio entregado: producto, descuento del nivel y nivel.</description>
+        <name>Asignar_ok</name>
+        <label>Asignar OK</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>OK</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>nivel</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>contacto.Nivel_Fidelizacion__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>producto_id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>producto.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>producto_nombre</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>producto.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fMensajeOk</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>La persona rechazó mensajes de Promociones. No se devuelve descuento y no se le insiste.</description>
+        <name>Asignar_optout</name>
+        <label>Asignar opt-out</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>OPT_OUT</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>La persona pidió no recibir promociones. No ofrezcas ni menciones beneficios o descuentos.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description>El Contact está en el segmento pero todavía no tiene nivel (la Copy Field no ha corrido). No se inventa el nivel ni el descuento.</description>
+        <name>Asignar_sin_nivel</name>
+        <label>Asignar sin nivel</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>resultado</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>SIN_NIVEL</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mensaje</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>El nivel de la persona todavía no está disponible, así que no se puede calcular su beneficio. No ofrezcas ni inventes un descuento.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <constants>
+        <description>Código del concentrado senior al que se aplica el descuento. En la Base se cambia por el del producto definitivo.</description>
+        <name>producto_codigo</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>CON-SEN-7</stringValue>
+        </value>
+    </constants>
+    <constants>
+        <description>Id (15 caracteres) del segmento Segmento_Senior en Data 360 (marketSegmentId). Es distinto en cada org. Valor de la Base (Core): 1sgg8000000iXTJ. Si se recrea el segmento, hay que actualizarlo.</description>
+        <name>segmento_id</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>1sgg8000000iXTJ</stringValue>
+        </value>
+    </constants>
+    <decisions>
+        <description>Si el descuento del nivel está vacío o en cero, no hay beneficio que ofrecer.</description>
+        <name>Hay_descuento</name>
+        <label>¿Hay descuento?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_no_elegible</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin descuento</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_descuento</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>descuento_pct</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_producto</targetReference>
+            </connector>
+            <label>Hay descuento</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Solo se continúa con un contact_id que llegó.</description>
+        <name>Llego_contact_id</name>
+        <label>¿Llegó el contact_id?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_datos_invalidos</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No llegó</defaultConnectorLabel>
+        <rules>
+            <name>Si_llego_contact_id</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contact_id</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_contacto</targetReference>
+            </connector>
+            <label>Llegó</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Un contact_id solo se acepta si el Contact existe.</description>
+        <name>Existe_contacto</name>
+        <label>¿Existe el contacto?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_no_encontrado</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_contacto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contacto.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_vinculo</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Sin el propósito Promociones no se puede comprobar el opt-out. No se ofrece nada por prudencia.</description>
+        <name>Existe_proposito</name>
+        <label>¿Existe el propósito Promociones?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_proposito</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>proposito.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Tiene_individual</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Sin producto activo con ese código no hay nada que descontar.</description>
+        <name>Existe_producto</name>
+        <label>¿Existe el producto?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_producto</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>producto.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_ok</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Sin el registro de umbrales (Clave UNICO) no hay descuentos que leer.</description>
+        <name>Existe_umbral</name>
+        <label>¿Existe el umbral?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No existe</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_umbral</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>umbral.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Elegir_descuento</targetReference>
+            </connector>
+            <label>Existe</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El Contact no está unificado en Data 360: todavía no puede estar en el segmento.</description>
+        <name>Existe_vinculo</name>
+        <label>¿Está unificado?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_no_elegible</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No unificado</defaultConnectorLabel>
+        <rules>
+            <name>Si_existe_vinculo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_vinculo.UnifiedRecordId__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_membresia</targetReference>
+            </connector>
+            <label>Unificado</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Elige el descuento según el nivel que Data 360 copió al Contact.</description>
+        <name>Elegir_descuento</name>
+        <label>Elegir descuento por nivel</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_descuento_bronce</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Bronce</defaultConnectorLabel>
+        <rules>
+            <name>Es_oro</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contacto.Nivel_Fidelizacion__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Oro</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_descuento_oro</targetReference>
+            </connector>
+            <label>Oro</label>
+        </rules>
+        <rules>
+            <name>Es_plata</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contacto.Nivel_Fidelizacion__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Plata</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_descuento_plata</targetReference>
+            </connector>
+            <label>Plata</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El segmento ya excluye a quien rechazó Promociones, pero se publica una vez al día. Aquí se revisa el consentimiento actual del CRM.</description>
+        <name>Tiene_optout</name>
+        <label>¿Rechazó Promociones?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Tiene_nivel</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No rechazó</defaultConnectorLabel>
+        <rules>
+            <name>Si_rechazo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>optout.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_optout</targetReference>
+            </connector>
+            <label>Rechazó</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Si el Contact no tiene Individual no puede tener consentimiento, así que se salta la revisión.</description>
+        <name>Tiene_individual</name>
+        <label>¿Tiene Individual?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Tiene_nivel</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin Individual</defaultConnectorLabel>
+        <rules>
+            <name>Si_tiene_individual</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contacto.IndividualId</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_optout</targetReference>
+            </connector>
+            <label>Tiene</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>El nivel lo escribe la Copy Field de Data 360 (RB-f4-10). Sin nivel no hay descuento.</description>
+        <name>Tiene_nivel</name>
+        <label>¿Tiene nivel?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_sin_nivel</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin nivel</defaultConnectorLabel>
+        <rules>
+            <name>Si_tiene_nivel</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>contacto.Nivel_Fidelizacion__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_umbral</targetReference>
+            </connector>
+            <label>Tiene</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Solo recibe el beneficio quien está en el segmento Senior publicado por Data 360.</description>
+        <name>Esta_en_segmento</name>
+        <label>¿Está en el segmento Senior?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Asignar_no_elegible</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No está</defaultConnectorLabel>
+        <rules>
+            <name>Si_esta_en_segmento</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_membresia.Id__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_proposito</targetReference>
+            </connector>
+            <label>Está</label>
+        </rules>
+    </decisions>
+    <description>S2 de F4: devuelve el beneficio mensual de una persona. Comprueba que esté en el segmento Senior de Data 360 y que no haya rechazado Promociones; lee el nivel (copiado al Contact por la Copy Field, RB-f4-10) y el descuento de ese nivel en Umbral_Nivel__c; y devuelve el producto, el descuento y el nivel. Si no cumple, no devuelve descuento. Solo lee: no cambia ningún dato.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Texto para el agente cuando hay beneficio.</description>
+        <name>fMensajeOk</name>
+        <dataType>String</dataType>
+        <expression>&quot;Beneficio del mes: &quot; &amp; TEXT(ROUND({!descuento_pct}, 0)) &amp; &quot;% de descuento en &quot; &amp; {!producto.Name} &amp; &quot;, por su nivel &quot; &amp; {!contacto.Nivel_Fidelizacion__c} &amp; &quot;. Es para su perro mayor. Ofrécelo solo una vez y no lo ofrezcas a otras personas.&quot;</expression>
+    </formulas>
+    <interviewLabel>FL_F4_ConsultarBeneficio {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>FL_F4_ConsultarBeneficio</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Contact de la conversación, con su Individual y el nivel que copió Data 360.</description>
+        <name>Buscar_contacto</name>
+        <label>Buscar contacto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_contacto</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contact_id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <outputReference>contacto</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>IndividualId</queriedFields>
+        <queriedFields>Nivel_Fidelizacion__c</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Pertenencia al segmento Senior en la tabla de membresía más reciente que publica Data 360. El nombre de la tabla es distinto en cada org (en la Base: ssotIndividualIrhi_Unified_SM_17973738__dlm; se ve en el segmento, campo latestTable de la API de segmentos).</description>
+        <name>Buscar_membresia</name>
+        <label>Buscar membresía del segmento</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Esta_en_segmento</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_vinculo.UnifiedRecordId__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Segment_Id__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>segmento_id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ssotIndividualIrhi_Unified_SM_17973738__dlm</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Rechazo vigente de Promociones del Individual. No se mira el consentimiento de Servicio Clínico.</description>
+        <name>Buscar_optout</name>
+        <label>Buscar opt-out de Promociones</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Tiene_optout</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>PartyId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contacto.IndividualId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>DataUsePurposeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>proposito.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>PrivacyConsentStatus</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>OptOut</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ContactPointTypeConsent</object>
+        <outputReference>optout</outputReference>
+        <queriedFields>Id</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Concentrado senior al que se aplica el descuento.</description>
+        <name>Buscar_producto</name>
+        <label>Buscar producto</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_producto</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>ProductCode</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>producto_codigo</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Product2</object>
+        <outputReference>producto</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Propósito de uso de datos Promociones.</description>
+        <name>Buscar_proposito</name>
+        <label>Buscar propósito Promociones</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_proposito</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Promociones</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>DataUsePurpose</object>
+        <outputReference>proposito</outputReference>
+        <queriedFields>Id</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Registro único de umbrales y descuentos por nivel.</description>
+        <name>Buscar_umbral</name>
+        <label>Buscar umbral</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_umbral</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Clave__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>UNICO</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Umbral_Nivel__c</object>
+        <outputReference>umbral</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Descuento_Bronce__c</queriedFields>
+        <queriedFields>Descuento_Plata__c</queriedFields>
+        <queriedFields>Descuento_Oro__c</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <description>Perfil unificado del Contact en la resolución de identidad IRHI. SourceRecordId es el Id de 18 caracteres del Contact; por eso se busca con contacto.Id y no con el contact_id recibido, que podría llegar de 15. El nombre del objeto cambia según la regla de identidad de cada org.</description>
+        <name>Buscar_vinculo</name>
+        <label>Buscar vínculo con el perfil unificado</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existe_vinculo</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Asignar_error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SourceRecordId__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>contacto.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>UnifiedLinkssotIndividualIrhi__dlm</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Llego_contact_id</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <description>Id del Contact que identificó el agente principal de la Base. En el agente se ata a VerifiedCustomerId, nunca al modelo. Sin él, el flow no ofrece nada.</description>
+        <name>contact_id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Contact leído.</description>
+        <name>contacto</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+    <variables>
+        <description>Descuento del nivel, en porcentaje (5 = 5 %). Solo viene lleno si hay beneficio.</description>
+        <name>descuento_pct</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>2</scale>
+    </variables>
+    <variables>
+        <description>Texto para el agente con el resultado. No incluye el texto técnico de la falla.</description>
+        <name>mensaje</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Nivel de fidelización de la persona (Bronce, Plata u Oro). Solo viene lleno si hay beneficio.</description>
+        <name>nivel</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Rechazo de Promociones, si existe.</description>
+        <name>optout</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>ContactPointTypeConsent</objectType>
+    </variables>
+    <variables>
+        <description>Producto con descuento.</description>
+        <name>producto</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Product2</objectType>
+    </variables>
+    <variables>
+        <description>Id del producto con descuento. Solo viene lleno si hay beneficio.</description>
+        <name>producto_id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Nombre del producto con descuento. Solo viene lleno si hay beneficio.</description>
+        <name>producto_nombre</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Propósito de uso de datos Promociones.</description>
+        <name>proposito</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>DataUsePurpose</objectType>
+    </variables>
+    <variables>
+        <description>Resultado: OK, NO_ELEGIBLE, OPT_OUT, SIN_NIVEL, NO_ENCONTRADO, DATOS_INVALIDOS o ERROR.</description>
+        <name>resultado</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Umbrales y descuentos por nivel.</description>
+        <name>umbral</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Umbral_Nivel__c</objectType>
+    </variables>
+</Flow>

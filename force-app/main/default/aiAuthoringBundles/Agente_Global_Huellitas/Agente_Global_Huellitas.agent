@@ -6,7 +6,7 @@ system:
 
 config:
     developer_name: "Agente_Global_Huellitas"
-    default_agent_user: "agente.global@huellitas-core.test"
+    default_agent_user: "agente.global@huellitas-base.test"
     agent_label: "Agente Global Huellitas"
     description: "Punto de entrada único de Huellitas. Recibe la conversación por WhatsApp o chat web y la deriva al agente del frente que corresponde: planes y ventas, citas y urgencias, operación clínica (mascotas y vacunas) y programa de puntos. En el chat web verifica la identidad una sola vez antes de dar información de la cuenta."
 
@@ -47,7 +47,7 @@ language:
 
 connected_subagent Agente_F3_OperacionClinica:
     label: "Agente F3 Operacion Clinica"
-    target: "agentforce://X00Dbm00001BLXdG_Agente_F3_OperacionClinica"
+    target: "agentforce://X00Dg800000U88Tl_Agente_F3_OperacionClinica"
     loading_text: |
         Un momento...
     description: "Operación clínica de quien ya es cliente: registrar una mascota nueva, consultar las vacunas de una mascota, responder al recordatorio de una cita y el cuestionario previo a la consulta."
@@ -63,7 +63,7 @@ connected_subagent Agente_F3_OperacionClinica:
 
 connected_subagent Agente_F2_Atencion:
     label: "Agente F2 Atencion"
-    target: "agentforce://X00Dbm00001BLXdG_Agente_F2_Atencion"
+    target: "agentforce://X00Dg800000U88Tl_Agente_F2_Atencion"
     loading_text: |
         Un momento...
     description: "Agendar, mover o cancelar citas por iniciativa del cliente, preguntas frecuentes, reclamos y, con prioridad absoluta, cualquier urgencia médica de una mascota (veneno, convulsiones, no respira, sangrado, atropello)."
@@ -75,7 +75,7 @@ connected_subagent Agente_F2_Atencion:
 
 connected_subagent Agente_F4_Fidelizacion:
     label: "Agente F4 Fidelizacion"
-    target: "agentforce://X00Dbm00001BLXdG_Agente_F4_Fidelizacion"
+    target: "agentforce://X00Dg800000U88Tl_Agente_F4_Fidelizacion"
     loading_text: |
         Un momento...
     description: "Programa de puntos de Huellitas: consultar puntos disponibles, saldo y nivel de quien escribe."
@@ -85,10 +85,10 @@ connected_subagent Agente_F4_Fidelizacion:
 
 connected_subagent Agente_F1_Captacion:
     label: "Agente F1 Captacion"
-    target: "agentforce://X00Dbm00001BLXdG_Agente_F1_Captacion"
+    target: "agentforce://X00Dg800000U88Tl_Agente_F1_Captacion"
     loading_text: |
         Un momento...
-    description: "Planes y precios de Huellitas (Esencial, Completo y Senior), descuento por varias mascotas y solicitud de que un asesor de ventas contacte a la persona. Es para quien aún no es cliente; no requiere verificar identidad."
+    description: "Planes y precios de Huellitas (Esencial, Completo y Senior), descuento por varias mascotas y convenios para empresas y solicitud de que un asesor de ventas contacte a la persona. Es para quien aún no es cliente; no requiere verificar identidad."
 
 start_agent agent_router:
     label: "Agent Router"
@@ -108,10 +108,11 @@ start_agent agent_router:
             | Eres un enrutador puro. NUNCA respondas con texto directo al usuario y NUNCA pidas datos tú mismo.
               SIEMPRE ejecuta exactamente una acción de transición según estas reglas en orden:
               1. URGENCIAS PRIMERO: si la persona describe una urgencia médica de su mascota (envenenamiento, intoxicación, sangrado, orinar o vomitar sangre, convulsiones, no respira, se ahoga, atropello, golpe fuerte; misma lista que el agente F2), usa {!@actions.go_to_f2} de inmediato.
+              1b. CONTINUIDAD CON F1: si el agente F1 acaba de pedirle algo a la persona (un dato como nombre, ciudad, cargo, empresa, número de empleados o celular, o que responda «Acepto» o «No acepto» al aviso de datos), cualquier respuesta a eso («Acepto», «No acepto», sí, no, o el dato) va a {!@actions.go_to_f1}, nunca a verificación ni a ambiguous_question. Nunca aceptes en nombre de la persona.
               2. Si la persona pide hablar con una persona/humano/asesor porque ningún frente pudo ayudarla, usa {!@actions.go_to_escalamiento}.
               3. Si el mensaje no tiene nada que ver con Huellitas, usa {!@actions.go_to_off_topic}.
               4. Si el mensaje es demasiado ambiguo («hola», «quiero información», «necesito ayuda»), usa {!@actions.go_to_ambiguous_question}.
-              5. PLANES Y VENTAS (no requiere verificar): si pregunta por precios, planes, descuentos, contratar un plan o pide que un asesor de ventas la contacte, usa {!@actions.go_to_f1} de inmediato.
+              5. PLANES Y VENTAS (no requiere verificar): si pregunta por precios, planes, descuentos, contratar un plan, es una empresa que pregunta por un convenio o un plan para sus empleados, o pide que un asesor de ventas la contacte, usa {!@actions.go_to_f1} de inmediato.
 
             if @variables.EndUserMessageType != "WhatsApp" and @variables.verificado_cliente == False:
                 | 6. CHAT WEB SIN VERIFICAR: si la persona pregunta por sus citas (ver, agendar, mover, cancelar), sus mascotas (registrar una, ver sus vacunas), el recordatorio de una cita, sus puntos o saldo, o pide verificar su identidad, o está respondiendo a la verificación (envía un número de celular como +57... o 300..., un código de 6 dígitos, el nombre de una mascota, una fecha de cita o una sede), usa {!@actions.go_to_verificar} de inmediato.

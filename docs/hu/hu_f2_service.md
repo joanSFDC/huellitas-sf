@@ -118,7 +118,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - s2-base: modelo compartido (`Sede__c`, `Cita__c`, `Mascota__c`).
 - ADR de organización del agente y s3-entrada.
 - f3-s2 (registrar mascota) y f2-s2 (mover/cancelar; comparte `Cita_ConsultarHorariosLibres`).
-- Prototipo: pantalla pendiente.
+- Prototipo: [pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=5-1392).
 - `Account`, `Contact` y `Mascota__c` entran a Data 360.
 
 **Despliegue**
@@ -231,7 +231,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - base-seg-01 (permisos del agente y colas; las colas de sede admiten Task).
 - ADR de organización del agente y s3-entrada (por dónde entra la conversación).
 - f3-s1: al mover se crea una cita nueva, así que el recordatorio de la cita Cancelada no debe salir y el de la nueva sí.
-- Prototipo: pantalla pendiente.
+- Prototipo: [pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=251-23598).
 
 **Despliegue**
 - PR: rama del frente 2 hacia `main`, uno por historia. Título: `[f2-s2] Mover o cancelar una cita`.
@@ -267,7 +267,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 **Quiero** recibir al momento la respuesta a las preguntas de siempre, por WhatsApp o por el chat de la página,
 **Para** no esperar a que la recepción me conteste.
 
-**Prototipo:** pantalla pendiente (S2).
+**Prototipo:** [HUELLITAS-PANTALLAS en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=492-4179). WhatsApp, chat web de la página y consola de Natalia y de la recepción, con sus casos de prueba. Hecho por Tatiana Hernández Luna.
 
 **Se cumple cuando**
 1. Por WhatsApp, la pregunta «¿cuántas horas de ayuno necesita mi perro antes de una cirugía?» recibe respuesta en la misma conversación, sin que intervenga una persona, con las horas que dice la respuesta publicada.
@@ -335,7 +335,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - ADR de activación de Lightning Knowledge (no se puede desactivar una vez activado).
 - Data 360 y Data Library / grounding habilitados en la SDO.
 - ADR de organización del agente y s3-entrada (por dónde entra la conversación).
-- Prototipo: pantalla pendiente.
+- Prototipo: [pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=492-4179).
 
 **Despliegue**
 - PR: rama del frente 2 hacia `main`, uno por historia. Título: `[f2-s3] Una pregunta de las de siempre`.
@@ -371,7 +371,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 **Quiero** que los reclamos de mi sede me lleguen con su plazo de respuesta,
 **Para** enterarme antes de que el cliente escriba tres veces.
 
-**Prototipo:** pantalla pendiente (S2).
+**Prototipo:** [HUELLITAS-PANTALLAS en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=494-4377). WhatsApp y consola de reclamos, con el caso del celular sin contacto y la vista vacía. Hecho por Tatiana Hernández Luna.
 
 **Se cumple cuando**
 1. Cuando un cliente escribe su reclamo por WhatsApp o por el chat, queda un caso de tipo Reclamo con el contacto, el hogar, la sede, el origen (WhatsApp o Chat web) y el texto del cliente, sin que tenga que repetirlo.
@@ -391,12 +391,12 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - Sin Feedback Management.
 
 **Supuestos**
-- S-1: el pedido roto de la tienda online entra como reclamo. Confirma Juan Palma.
-- S-2: el reclamo va a la sede de la última cita atendida del hogar; si no hay citas atendidas, el agente pregunta. Confirma Juan Palma.
+- **S-1 (confirmado por Juan Palma):** el pedido roto de la tienda online entra como reclamo.
+- **S-2 (confirmado por Juan Palma):** el reclamo va a la sede de la última cita atendida del hogar; si no hay citas atendidas, el agente pregunta.
 - S-3: al vencer el plazo se avisa a la administradora de la sede. Pregunta para Edgar: ¿se avisa también a la gerente? Confirma Edgar.
 - S-4: «día hábil» es de lunes a sábado, en el horario de la sede (12 horas hábiles por día). Confirma Edgar.
-- S-5: un caso está respondido cuando pasa a En curso. Confirma Juan Palma.
-- S-6: el aviso preventivo sale 2 horas hábiles antes del plazo. Confirma Juan Palma con Edgar.
+- **S-5 (confirmado por Juan Palma):** un caso está respondido cuando pasa a En curso.
+- **S-6 (confirmado por Juan Palma; falta Edgar):** el aviso preventivo sale 2 horas hábiles antes del plazo.
 - S-7: estados del caso: Nuevo, En curso, Esperando cliente, Cerrado. La auditoría no los lista. Confirma Edgar.
 - S-8: si el celular no es de ningún contacto (por ejemplo, alguien que solo compró en la tienda online), el agente deja una Task «Retomar conversación» en la cola de la sede que la clienta diga (el agente la pregunta, como en el ADR-038) y no crea el caso (ADR-027). Confirma Edgar.
 
@@ -454,7 +454,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - Horario hábil por sede, festivos y la definición de «día hábil».
 - Plan activo de prueba cargado en la base.
 - ADR de organización del agente.
-- Prototipo: pantalla pendiente.
+- Prototipo: [pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=494-4377).
 
 **Despliegue**
 - PR: rama del frente 2 hacia `main`, uno por historia. Título: `[f2-s4] Poner un reclamo`.
@@ -490,7 +490,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 **Quiero** recibir de inmediato la dirección y el teléfono de la sede que atiende urgencias,
 **Para** actuar sin perder tiempo.
 
-**Prototipo:** pantalla pendiente (S2).
+**Prototipo:** [HUELLITAS-PANTALLAS en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=495-4610). WhatsApp y consola de guardia, con el aviso a la administradora y el caso de que no haya nadie en línea. Hecho por Tatiana Hernández Luna.
 
 **Se cumple cuando**
 1. El agente reconoce el mensaje como urgencia, no hace preguntas de rutina (no pide nombre, mascota ni sede) y su primer mensaje trae el nombre de la sede de urgencias, su dirección y su teléfono, y le pide a la clienta que llame a ese teléfono porque ya se avisó a la guardia.
@@ -566,7 +566,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - `Sede__c` con dirección, teléfono y urgencias 24 horas.
 - `Cola_Urgencias_Chapinero` con Task como objeto admitido (base-seg-01).
 - f1-s4: usa el mismo mecanismo de Task y aviso (ADR-027), pero esta HU ya no depende de ella.
-- Prototipo: pantalla pendiente.
+- Prototipo: [pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=495-4610).
 
 **Despliegue**
 - PR: rama del frente 2 hacia `main`, uno por historia. Título: `[f2-s5] Una urgencia de noche`.
@@ -585,7 +585,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador |
+| Estado | En progreso |
 | Importancia | [POR DEFINIR] (el expediente no la define) |
 | Esfuerzo | [POR DEFINIR] (no cuenta para aprobar) |
 | Prioridad de ejecución | Sin orden global (extra) |
@@ -602,7 +602,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 **Quiero** que el Site y su chat se vean con el logo, los colores y la tipografía de Huellitas,
 **Para** saber que estoy hablando con Huellitas y no con una página cualquiera.
 
-**Prototipo:** pantalla pendiente (Tatiana, S2).
+**Prototipo:** [HUELLITAS-PANTALLAS en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=501-4679). Ficha de marca y el Site a 360 y 1280 px, con el chat cerrado y abierto. Hecho por Tatiana Hernández Luna.
 
 **Se cumple cuando**
 1. Existe una ficha de marca con el archivo del logo, los códigos de color (hexadecimales) y el nombre de la fuente. Si son ficticios, la ficha lo dice.
@@ -639,8 +639,8 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 
 **Componentes**
 - Objetos estándar: ninguno nuevo. Objetos personalizados: ninguno.
-- Site del frente 2, `Huellitas_Site` (nombre propuesto): tema con logo, colores y fuente (Experience Builder).
-- Despliegue del chat, `Huellitas_Chat_Web` (nombre propuesto): sección Branding (Setup, Embedded Service Deployments). Lleva colores, fuente, imagen del avatar y del botón (avatar recomendado de 40 × 40 px), y ancho y alto de la ventana. Hay que publicar después de cada cambio.
+- Site del frente 2, «Huellitas Site 2» (`Network` «Huellitas Site 2», `CustomSite` `Huellitas_Site_2`, `DigitalExperienceBundle` `site/Huellitas_Site_21`, plantilla Build Your Own (LWR)): tema con logo, colores y fuente (Experience Builder).
+- Despliegue del chat, `Huellitas_Chat_Web`: sección Branding (Setup, Embedded Service Deployments). Lleva colores, fuente, imagen del avatar y del botón (avatar recomendado de 40 × 40 px), y ancho y alto de la ventana. Hay que publicar después de cada cambio.
 - Recurso estático, solo si la fuente propia o el logo se alojan en la org. URL de confianza (CSP), si las imágenes vienen de otro dominio.
 - Flows: ninguno. Agente: no se toca. El chat usa el mismo agente de f2-s1 a f2-s5.
 
@@ -667,7 +667,8 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 
 **Despliegue**
 - PR de la rama del frente 2 a `main`, título `[f2-extra] Site y chat con la marca de Huellitas`.
-- Por confirmar si el Site y el Branding del chat viajan como metadata. Si no viajan, van al runbook como pasos RB-f2-nn para Edgar: configurar el Branding y publicar el chat, y publicar el Site.
+- El Site y el Branding del chat viajan como metadata, en dos PR. El del Site (PR #39) ya está en `main` y llega a la Base en `UnderConstruction`, sin el componente del chat. El del chat (`MessagingChannel`, `EmbeddedServiceConfig`, `BrandingSet` y su sitio de apoyo) se sube cuando el agente que atiende el canal esté publicado en la Base.
+- Lo que no viaja va en el runbook `RB-f2-03`: subir las imágenes al CMS de la Base y cambiar sus claves, el correo del remitente, conectar el chat al Site con los valores de la Base, activar el Site y publicar el deployment del chat.
 - La dirección del Site y el número de WhatsApp son distintos en cada org. La entrega a Huellitas sale de la base.
 
 **Autor:** Tatiana Hernández Luna con John Alejandro Pastor.
@@ -776,3 +777,7 @@ Alineada con el diccionario del modelo de datos (v3), con el registro de decisio
 - **f2-s1 · Agendar cita:** [Ver prototipo](https://www.figma.com/proto/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=5-1385&p=f&viewport=105%2C279%2C0.05&t=5dzjctJDpeDd8SyV-0&scaling=scale-down&content-scaling=fixed&starting-point-node-id=17%3A2067&show-proto-sidebar=1)
 - **f2-s1 · Casos de prueba:** [Ver prototipo](https://www.figma.com/proto/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=5-1385&p=f&viewport=-3244%2C278%2C0.48&t=5dzjctJDpeDd8SyV-0&scaling=scale-down&content-scaling=fixed&starting-point-node-id=17%3A3122&show-proto-sidebar=1)
 - **f2-s2:** [Ver pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=5-1385&t=5dzjctJDpeDd8SyV-1)
+- **f2-s3:** [Ver pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=492-4179)
+- **f2-s4:** [Ver pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=494-4377)
+- **f2-s5:** [Ver pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=495-4610)
+- **f2-extra:** [Ver pantallas en Figma](https://www.figma.com/design/PcTqknolBVhIw2h0QnbFap/HUELLITAS-PANTALLAS?node-id=501-4679)

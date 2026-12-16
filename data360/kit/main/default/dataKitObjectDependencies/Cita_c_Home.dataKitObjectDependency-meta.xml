@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataKitObjectDependency xmlns="http://soap.sforce.com/2006/04/metadata">
+    <dataPackageKitDef>Huellitas_F4_Kit</dataPackageKitDef>
+    <developerName>Cita_c_Home</developerName>
+    <masterLabel>Cita_c_Home__dll</masterLabel>
+    <sourceObject>Cita_c_Home1</sourceObject>
+    <sourceObjectType>DataSourceObject</sourceObjectType>
+    <targetObject>Cita_c_Home</targetObject>
+</DataKitObjectDependency>
