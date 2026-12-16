@@ -540,7 +540,7 @@
             <label>Válida</label>
         </rules>
     </decisions>
-    <description>f4-s3. Canjea puntos por un producto para retirarlo en una sede. Con confirmado falso devuelve el resumen sin escribir; con verdadero crea el Order Canje Pendiente con su OrderItem y descuenta Contact.Puntos_Muestra__c en la misma transacción. Recibe contact_id del agente principal; no identifica a nadie.</description>
+    <description>f4-s3. Canjea puntos por un producto para retirarlo en una sede. Con confirmado falso devuelve el resumen sin escribir; con verdadero crea el Order Canje Pendiente con su OrderItem y suma el costo a Contact.Puntos_Canjeados__c en la misma transacción. El saldo se calcula como Puntos_Acumulados__c menos Puntos_Canjeados__c. Recibe contact_id del agente principal; no identifica a nadie.</description>
     <ends>
         <name>END_ELEMENT_1</name>
         <locationX>0</locationX>
@@ -597,10 +597,17 @@
         <expression>&quot;Resumen pendiente de confirmar: &quot; &amp; {!productoCanje.Name} &amp; &quot; por &quot; &amp; TEXT({!fCosto}) &amp; &quot; puntos, para retirar en &quot; &amp; {!sedeRetiro.Name} &amp; &quot;. Saldo actual &quot; &amp; TEXT({!fSaldoActual}) &amp; &quot;; quedaría en &quot; &amp; TEXT({!fSaldoDespues}) &amp; &quot;. Pregunta si confirma y no canjees sin un sí claro.&quot;</expression>
     </formulas>
     <formulas>
-        <description>Saldo disponible del contacto. Si el campo está vacío se toma como 0.</description>
+        <description>Saldo disponible del contacto: puntos ganados (Puntos_Acumulados__c) menos puntos ya canjeados (Puntos_Canjeados__c). Un campo vacío se toma como 0 y el saldo nunca baja de 0.</description>
         <name>fSaldoActual</name>
         <dataType>Number</dataType>
-        <expression>BLANKVALUE({!contacto.Puntos_Muestra__c}, 0)</expression>
+        <expression>MAX(0, BLANKVALUE({!contacto.Puntos_Acumulados__c}, 0) - BLANKVALUE({!contacto.Puntos_Canjeados__c}, 0))</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Total de puntos canjeados después de este canje: lo que ya había más el costo.</description>
+        <name>fCanjeadosDespues</name>
+        <dataType>Number</dataType>
+        <expression>BLANKVALUE({!contacto.Puntos_Canjeados__c}, 0) + {!fCosto}</expression>
         <scale>0</scale>
     </formulas>
     <formulas>
@@ -878,7 +885,8 @@
         <outputReference>contacto</outputReference>
         <queriedFields>Id</queriedFields>
         <queriedFields>AccountId</queriedFields>
-        <queriedFields>Puntos_Muestra__c</queriedFields>
+        <queriedFields>Puntos_Acumulados__c</queriedFields>
+        <queriedFields>Puntos_Canjeados__c</queriedFields>
     </recordLookups>
     <recordLookups>
         <description>Precio del producto en la lista estándar.</description>
@@ -1128,7 +1136,7 @@
         <sortOrder>Asc</sortOrder>
     </recordLookups>
     <recordUpdates>
-        <description>Descuenta los puntos del contacto en la misma transacción que el canje.</description>
+        <description>Suma el costo del canje a los puntos canjeados del contacto, en la misma transacción que el canje. Así baja el saldo disponible.</description>
         <name>Descontar_puntos</name>
         <label>Descontar puntos</label>
         <locationX>0</locationX>
@@ -1148,9 +1156,9 @@
             </value>
         </filters>
         <inputAssignments>
-            <field>Puntos_Muestra__c</field>
+            <field>Puntos_Canjeados__c</field>
             <value>
-                <elementReference>fSaldoDespues</elementReference>
+                <elementReference>fCanjeadosDespues</elementReference>
             </value>
         </inputAssignments>
         <object>Contact</object>
