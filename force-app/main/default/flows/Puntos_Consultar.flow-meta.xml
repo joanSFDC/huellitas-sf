@@ -75,7 +75,7 @@
         </connector>
     </assignments>
     <assignments>
-        <description>Devuelve el saldo disponible (Contact.Puntos_Muestra__c), el nivel (Contact.Nivel_Fidelizacion__c) y los puntos acumulados (Contact.Puntos_Acumulados__c). Los dos últimos los copia Data 360 desde el Insight CI_Fidelizacion_Contacto; salen vacíos mientras esa sincronización no haya corrido.</description>
+        <description>Devuelve el saldo disponible (puntos ganados menos puntos canjeados), el nivel (Contact.Nivel_Fidelizacion__c) y los puntos ganados (Contact.Puntos_Acumulados__c). Los puntos ganados y el nivel los copia Data 360 desde el Insight CI_Fidelizacion_Contacto; salen vacíos mientras esa sincronización no haya corrido.</description>
         <name>Asignar_ok</name>
         <label>Asignar OK</label>
         <locationX>0</locationX>
@@ -194,16 +194,16 @@
     </ends>
     <environments>Default</environments>
     <formulas>
-        <description>Texto para el agente con el saldo disponible. Si Data 360 ya escribió el nivel en el Contact, suma el nivel y los puntos acumulados; si no, le pide al agente no mencionarlos.</description>
+        <description>Texto para el agente con el saldo disponible. Si Data 360 ya escribió el nivel en el Contact, suma el nivel; si no, le pide al agente no mencionarlo. Nunca incluye los puntos ganados en total: al cliente solo se le dice el saldo.</description>
         <name>fMensajeOk</name>
         <dataType>String</dataType>
-        <expression>&quot;La persona tiene &quot; &amp; TEXT({!fPuntos}) &amp; IF({!fPuntos} = 1, &quot; punto disponible&quot;, &quot; puntos disponibles&quot;) &amp; &quot; para canjear. &quot; &amp; IF(ISBLANK({!contacto.Nivel_Fidelizacion__c}), &quot;El nivel y los puntos acumulados todavía no están disponibles: no los menciones ni los inventes.&quot;, &quot;Su nivel de fidelización es &quot; &amp; {!contacto.Nivel_Fidelizacion__c} &amp; &quot; y ha acumulado &quot; &amp; TEXT(BLANKVALUE({!contacto.Puntos_Acumulados__c}, 0)) &amp; &quot; puntos en total. El nivel se actualiza una vez al día.&quot;)</expression>
+        <expression>&quot;La persona tiene &quot; &amp; TEXT({!fPuntos}) &amp; IF({!fPuntos} = 1, &quot; punto disponible&quot;, &quot; puntos disponibles&quot;) &amp; &quot; para canjear. &quot; &amp; IF(ISBLANK({!contacto.Nivel_Fidelizacion__c}), &quot;El nivel todavía no está disponible: no lo menciones ni lo inventes.&quot;, &quot;Su nivel de fidelización es &quot; &amp; {!contacto.Nivel_Fidelizacion__c} &amp; &quot;. El saldo y el nivel se actualizan una vez al día. Di solo el saldo disponible; no menciones los puntos ganados en total.&quot;)</expression>
     </formulas>
     <formulas>
-        <description>Saldo disponible del contacto. Si el campo está vacío se toma como 0.</description>
+        <description>Saldo disponible del contacto: puntos ganados (Puntos_Acumulados__c) menos puntos ya canjeados (Puntos_Canjeados__c). Un campo vacío se toma como 0 y el saldo nunca baja de 0.</description>
         <name>fPuntos</name>
         <dataType>Number</dataType>
-        <expression>BLANKVALUE({!contacto.Puntos_Muestra__c}, 0)</expression>
+        <expression>MAX(0, BLANKVALUE({!contacto.Puntos_Acumulados__c}, 0) - BLANKVALUE({!contacto.Puntos_Canjeados__c}, 0))</expression>
         <scale>0</scale>
     </formulas>
     <interviewLabel>Puntos Consultar {!$Flow.CurrentDateTime}</interviewLabel>
@@ -251,7 +251,7 @@
         <object>Contact</object>
         <outputReference>contacto</outputReference>
         <queriedFields>Id</queriedFields>
-        <queriedFields>Puntos_Muestra__c</queriedFields>
+        <queriedFields>Puntos_Canjeados__c</queriedFields>
         <queriedFields>Nivel_Fidelizacion__c</queriedFields>
         <queriedFields>Puntos_Acumulados__c</queriedFields>
     </recordLookups>
@@ -297,7 +297,7 @@
         <isOutput>true</isOutput>
     </variables>
     <variables>
-        <description>Puntos que la persona puede canjear hoy (Contact.Puntos_Muestra__c). Vacío si no se pudo identificar a la persona.</description>
+        <description>Saldo que la persona puede canjear hoy: puntos ganados menos puntos canjeados. Vacío si no se pudo identificar a la persona.</description>
         <name>puntos_disponibles</name>
         <dataType>Number</dataType>
         <isCollection>false</isCollection>
@@ -306,7 +306,7 @@
         <scale>0</scale>
     </variables>
     <variables>
-        <description>Puntos ganados en total, leídos de Contact.Puntos_Acumulados__c. Vacío si Data 360 todavía no los copió.</description>
+        <description>Puntos ganados en total, leídos de Contact.Puntos_Acumulados__c. Solo de referencia: al cliente no se le dicen. Vacío si Data 360 todavía no los copió.</description>
         <name>puntos_ganados</name>
         <dataType>Number</dataType>
         <isCollection>false</isCollection>
