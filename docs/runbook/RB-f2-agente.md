@@ -65,7 +65,7 @@ El permission set del agente va en el repo como metadata: **`Huellitas_F2_Agente
    | Campo | Valor |
    |---|---|
    | First Name / Last Name | Huellitas / Agente F2 Atencion |
-   | Username | `agente.f2.atencion@huellitas-core.test` |
+   | Username | `agente.f2.atencion@huellitas-base.test` |
    | Email | correo del equipo (ej. `jpastor@salesforce.com` o correo de servicio) |
    | Alias | `agf2` |
    | User License / Profile | Einstein Agent / Einstein Agent User |
@@ -82,7 +82,7 @@ El permission set del agente va en el repo como metadata: **`Huellitas_F2_Agente
    sf data query -o <alias-org-core> -q "SELECT Id FROM Profile WHERE Name = 'Einstein Agent User'"
 
    # 2. Crear el usuario (reemplazar <profile-id> y <email>)
-   sf data create record -o <alias-org-core> -s User -v "FirstName=Huellitas LastName='Agente F2 Atencion' Username=agente.f2.atencion@huellitas-core.test Email=<email> Alias=agf2 ProfileId=<profile-id> TimeZoneSidKey=America/Bogota LocaleSidKey=es_CO EmailEncodingKey=UTF-8 LanguageLocaleKey=es"
+   sf data create record -o <alias-org-core> -s User -v "FirstName=Huellitas LastName='Agente F2 Atencion' Username=agente.f2.atencion@huellitas-base.test Email=<email> Alias=agf2 ProfileId=<profile-id> TimeZoneSidKey=America/Bogota LocaleSidKey=es_CO EmailEncodingKey=UTF-8 LanguageLocaleKey=es"
    ```
 
 2. Asignar Permission Sets y grupos al usuario del agente:
@@ -96,8 +96,8 @@ El permission set del agente va en el repo como metadata: **`Huellitas_F2_Agente
    **Alternativa por CLI** para asignar los permission sets:
 
    ```bash
-   sf org assign permset -o <alias-org-core> --name AgentforceServiceAgentUser --on-behalf-of agente.f2.atencion@huellitas-core.test
-   sf org assign permset -o <alias-org-core> --name Huellitas_F2_Agente --on-behalf-of agente.f2.atencion@huellitas-core.test
+   sf org assign permset -o <alias-org-core> --name AgentforceServiceAgentUser --on-behalf-of agente.f2.atencion@huellitas-base.test
+   sf org assign permset -o <alias-org-core> --name Huellitas_F2_Agente --on-behalf-of agente.f2.atencion@huellitas-base.test
    ```
 
 3. Publicar el agente:

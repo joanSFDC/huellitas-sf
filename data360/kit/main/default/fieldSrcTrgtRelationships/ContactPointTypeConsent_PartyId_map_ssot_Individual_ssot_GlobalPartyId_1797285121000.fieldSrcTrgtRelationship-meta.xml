@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>Custom</definitionCreationType>
+    <lookupFieldName>ContactPointTypeConsent__dlm.rel_1797285121000_end__c</lookupFieldName>
+    <masterLabel>ContactPointTypeConsent_PartyId_map_ssot_Individual_ssot_GlobalPartyId_1797285121000</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>ManyToOne</relationshipCardinality>
+    <sourceFieldName>ContactPointTypeConsent__dlm.PartyId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>ssot__Individual__dlm.ssot__GlobalPartyId__c</targetFieldName>
+</FieldSrcTrgtRelationship>

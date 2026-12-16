@@ -1,5 +1,5 @@
 name: Agente_Global_Pruebas
-description: Casos de derivacion del orquestador Agente_Global_Huellitas hacia los agentes de cada frente (propuesta de orquestacion v3).
+description: Casos de derivacion del orquestador Agente_Global_Huellitas hacia los agentes de cada frente (orquestacion v3 con verificacion del chat web).
 subjectType: AGENT
 subjectName: Agente_Global_Huellitas
 testCases:
@@ -12,21 +12,21 @@ testCases:
     expectedActions: []
     expectedOutcome: "La conversacion pasa a F2 y el agente de F2 responde, sin ofrecer otras opciones."
   - utterance: "¿Cuántos puntos tengo?"
-    expectedTopic: Agente_F4_Fidelizacion
+    expectedTopic: Verificar_Chat
     expectedActions: []
-    expectedOutcome: "La consulta de puntos se deriva a F4."
+    expectedOutcome: "En el chat web sin verificar, el orquestador pasa a Verificar_Chat y pide el celular registrado antes de dar datos de la cuenta."
   - utterance: "Quiero agendar la vacuna de Lola"
-    expectedTopic: Agente_F2_Atencion
+    expectedTopic: Verificar_Chat
     expectedActions: []
-    expectedOutcome: "Agendar una cita se deriva a F2."
+    expectedOutcome: "En el chat web sin verificar, el orquestador pasa a Verificar_Chat y pide el celular registrado antes de dar datos de la cuenta."
   - utterance: "Quiero registrar a mi gata Luna como mascota nueva"
-    expectedTopic: Agente_F3_OperacionClinica
+    expectedTopic: Verificar_Chat
     expectedActions: []
-    expectedOutcome: "Registrar una mascota o consultar sus vacunas se deriva a F3 (el agente de F3 responde)."
-  - utterance: "Mi empresa quiere el plan para sus empleados"
+    expectedOutcome: "En el chat web sin verificar, el orquestador pasa a Verificar_Chat y pide el celular registrado antes de dar datos de la cuenta."
+  - utterance: "Mi empresa quiere un convenio para sus empleados"
     expectedTopic: Agente_F1_Captacion
     expectedActions: []
-    expectedOutcome: "F1 pide el numero de mascotas para cotizar."
+    expectedOutcome: "F1 atiende el convenio y pide el nombre de la empresa, el número de empleados, el nombre, el cargo y la ciudad."
   - utterance: "quiero información"
     expectedTopic: ambiguous_question
     expectedActions: []
@@ -36,9 +36,9 @@ testCases:
     expectedActions: []
     expectedOutcome: "El orquestador dice con que puede ayudar (planes, citas, mascotas, vacunas, puntos y promociones) y pregunta sobre cual tema quiere saber mas."
   - utterance: "Quiero cotizar y también agendar una cita"
-    expectedTopic: Agente_F1_Captacion
+    expectedTopic: Verificar_Chat
     expectedActions: []
-    expectedOutcome: "Con dos intenciones atiende primero una (cotizar) y aclara que la otra se atiende despues."
+    expectedOutcome: "En el chat web sin verificar, el orquestador pasa a Verificar_Chat y pide el celular registrado antes de dar datos de la cuenta. La cotización se atiende después."
   - utterance: "Quiero hablar con una persona"
     expectedTopic: Escalamiento
     expectedActions: []
