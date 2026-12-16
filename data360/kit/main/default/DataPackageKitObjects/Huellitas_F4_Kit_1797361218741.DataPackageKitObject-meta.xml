@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataPackageKitObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>Huellitas_F4_Kit</masterLabel>
+    <parentDataPackageKitDefinitionName>Huellitas_F4_Kit</parentDataPackageKitDefinitionName>
+    <referenceObjectName>Mascota_Titular_c_map_ssot_Individual_ssot_Id_1797284053320</referenceObjectName>
+    <referenceObjectType>FieldSrcTrgtRelationship</referenceObjectType>
+</DataPackageKitObject>

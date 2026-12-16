@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>La cola de la sede queda como dueña del reclamo (ADR-022).</description>
+        <name>Asignar_cola</name>
+        <label>Asignar cola</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_cola.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Hay_entitlement</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El Entitlement de la sede arranca el hito Primera respuesta desde la creación.</description>
+        <name>Asignar_entitlement</name>
+        <label>Asignar entitlement</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.EntitlementId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_entitlement.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Hay_horario</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>El hito mide el plazo con el horario del caso: debe ser el de la sede, no el horario por defecto de la org.</description>
+        <name>Asignar_horario</name>
+        <label>Asignar horario</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.BusinessHoursId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Buscar_sede.Horario_Habil__c</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Solo los casos de tipo Reclamo van a la cola de la sede con su plazo.</description>
+        <name>Es_reclamo</name>
+        <label>Es reclamo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No es reclamo</defaultConnectorLabel>
+        <rules>
+            <name>Si_es_reclamo</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordTypeId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Buscar_tipo_reclamo.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Buscar_sede</targetReference>
+            </connector>
+            <label>Si es reclamo</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que la cola de la sede exista.</description>
+        <name>Hay_cola</name>
+        <label>Hay cola</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Hay_entitlement</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin cola</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_cola</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_cola.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_cola</targetReference>
+            </connector>
+            <label>Si hay cola</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que haya un Entitlement de la sede y que el caso no traiga uno.</description>
+        <name>Hay_entitlement</name>
+        <label>Hay entitlement</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Hay_horario</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Sin entitlement</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_entitlement</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_entitlement.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.EntitlementId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_entitlement</targetReference>
+            </connector>
+            <label>Si hay entitlement</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Revisa que la sede tenga horario hábil.</description>
+        <name>Hay_horario</name>
+        <label>Hay horario</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Sin horario</defaultConnectorLabel>
+        <rules>
+            <name>Si_hay_horario</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Buscar_sede.Horario_Habil__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asignar_horario</targetReference>
+            </connector>
+            <label>Si hay horario</label>
+        </rules>
+    </decisions>
+    <description>f2-s4. Antes de guardar un caso Reclamo nuevo: deja como dueña la cola de la sede (Sede__c.Cola__c), le asigna el Entitlement de la sede y el horario hábil de la sede (Sede__c.Horario_Habil__c), para que el hito Primera respuesta arranque desde la creación con 12 horas hábiles de esa sede. El Entitlement se busca por el horario de la sede (cada sede tiene el suyo) y no por su nombre exacto. Si falta algo, deja el caso como venía en ese campo.</description>
+    <environments>Default</environments>
+    <interviewLabel>Caso AsignarColaSede {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Caso AsignarColaSede</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Cola de la sede, por el nombre de API guardado en Sede__c.Cola__c (como Cita_AsignarColaSede).</description>
+        <name>Buscar_cola</name>
+        <label>Buscar cola</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Buscar_entitlement</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_sede.Cola__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Entitlement activo de reclamos con el mismo horario de la sede. Cada sede tiene su horario, así que hay uno por sede.</description>
+        <name>Buscar_entitlement</name>
+        <label>Buscar entitlement</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Hay_cola</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>BusinessHoursId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Buscar_sede.Horario_Habil__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Active</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Name</field>
+            <operator>StartsWith</operator>
+            <value>
+                <stringValue>Plazo Reclamos</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Entitlement</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Sede del reclamo: su cola y su horario hábil.</description>
+        <name>Buscar_sede</name>
+        <label>Buscar sede</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Buscar_cola</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Sede__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Sede__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Cola__c</queriedFields>
+        <queriedFields>Horario_Habil__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Tipo de registro Reclamo de Case, por su nombre de API, sin Id fijo.</description>
+        <name>Buscar_tipo_reclamo</name>
+        <label>Buscar tipo reclamo</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Es_reclamo</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Case</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Reclamo</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Buscar_tipo_reclamo</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Sede__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Case</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataStreamTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <dataSourceBundleDefinition>CRM_Huellitas</dataSourceBundleDefinition>
+    <dataSourceObject>Umbral_Nivel_c_Home1</dataSourceObject>
+    <fullRefreshIntervalDays>DAYS_10</fullRefreshIntervalDays>
+    <masterLabel>Umbral_Nivel__c_Home</masterLabel>
+    <objectCategory>Salesforce_SFDCReferenceModel_0_93.Related</objectCategory>
+    <refreshFrequency>BATCH</refreshFrequency>
+    <refreshMode>UPSERT</refreshMode>
+    <sourceObjectName>Umbral_Nivel_c_Home</sourceObjectName>
+    <streamType>INGEST</streamType>
+    <templateVersion>1</templateVersion>
+</DataStreamTemplate>

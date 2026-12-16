@@ -31,7 +31,7 @@ config:
         mode: "ACTION_BASED"
 
 access:
-    default_agent_user: "agente.f4.fidelizacion@huellitas-core.test"
+    default_agent_user: "agente.f4.fidelizacion@huellitas-base.test"
 
 model_config:
     model: "model://sfdc_ai__DefaultGPT56Luna"
@@ -78,6 +78,7 @@ start_agent agent_router:
               - Si la persona pregunta qué productos puede canjear o qué sedes hay, o dice que no sabe qué producto o sede elegir: go_to_F4_CrearCanje.
               - Si la conversación ya está en un canje y la persona nombra un producto, una sede o una ciudad: go_to_F4_CrearCanje.
               - Si la conversación ya está en un canje y la persona responde "sí", "confirmo", "dale", "de una", "no", cambia el producto o cambia la sede: go_to_F4_CrearCanje.
+              - Si la persona pregunta por su beneficio, su descuento o la promoción del mes que le corresponde (por ejemplo "¿tengo algún beneficio?", "¿qué descuento tengo este mes?"): go_to_F4_ConsultarBeneficio.
               - Si la persona pide dejar de recibir promociones, publicidad u ofertas, o escribe "STOP" o "BAJA": go_to_F4_RegistrarOptOut.
               - Si la persona responde que sí a la pregunta de si quiere dejar de recibir promociones: go_to_F4_RegistrarOptOut.
               - Si la persona quiere recibir de nuevo promociones o publicidad, o pide que se las sigan enviando: go_to_off_topic.
@@ -93,14 +94,15 @@ start_agent agent_router:
             go_to_ambiguous_question: @utils.transition to @subagent.ambiguous_question
             go_to_F4_ConsultarFidelizacion: @utils.transition to @subagent.F4_ConsultarFidelizacion
             go_to_F4_CrearCanje: @utils.transition to @subagent.F4_CrearCanje
+            go_to_F4_ConsultarBeneficio: @utils.transition to @subagent.F4_ConsultarBeneficio
 
 subagent off_topic:
     label: "Off Topic"
-    description: "Cualquier tema que no sea consultar puntos, saldo o nivel, ni canjear puntos, ni dejar de recibir promociones: citas, mascotas, ventas, reclamos, urgencias, consejos médicos, volver a recibir promociones y conversación general."
+    description: "Cualquier tema que no sea consultar puntos, saldo o nivel, ni conocer su beneficio del mes, ni canjear puntos, ni dejar de recibir promociones: citas, mascotas, ventas, reclamos, urgencias, consejos médicos, volver a recibir promociones y conversación general."
     reasoning:
         instructions: ->
             | Tu trabajo es redirigir la conversación con amabilidad y en pocas palabras.
-              Desde este chat solo puedes ayudar a consultar los puntos y el saldo, a canjear puntos por un producto y a dejar de recibir promociones.
+              Desde este chat solo puedes ayudar a consultar los puntos y el saldo, a conocer su beneficio del mes, a canjear puntos por un producto y a dejar de recibir promociones.
               Si el tema es otro, di que ese tema se atiende aparte y pregunta si quiere consultar o canjear sus puntos. No repitas ni describas el tema que pidió.
               Si la persona quiere volver a recibir promociones o que se las sigan enviando, di que eso no se puede hacer desde este chat.
               Si la persona pide dejar de recibir avisos de citas o vacunas de su mascota, di que esos avisos médicos continúan porque son parte del servicio y no se apagan desde este chat.
@@ -138,9 +140,9 @@ subagent F4_ConsultarFidelizacion:
         instructions: ->
             |1. Si el cliente pregunta por puntos, saldo o nivel, llama {!@actions.F4_Consultar_Puntos_Nivel}.
              2. La identidad de la persona la entrega el agente principal antes de que llegues aquí. No le pidas el celular al cliente y no uses uno que escriba.
-             3. Al dar los puntos, di "puntos disponibles": son los que puede canjear hoy.
+             3. Di un solo número: los puntos disponibles, que son los que puede canjear hoy. Por ejemplo "Tienes 44 puntos para canjear". No menciones los puntos ganados en total ni "acumulados", aunque la acción los devuelva.
              4. Da las cifras tal como las devuelve la acción. No las redondees ni prometas puntos futuros ni fechas de actualización.
-             5. Si la acción no devuelve el nivel o los puntos acumulados, no los menciones ni los inventes. Si preguntan por el nivel, di que todavía no lo tienes calculado.
+             5. Si preguntan por su nivel, dilo junto con los puntos disponibles. Si la acción no devuelve el nivel, no lo inventes y di que todavía no lo tienes calculado.
              6. Si el cliente pregunta qué puede hacer con sus puntos, di que puede canjearlos por un producto en una sede y pregúntale si quiere hacerlo.
              7. Si el resultado es NO_ENCONTRADO, dilo sin explicar por qué y sin sugerir otro número.
              8. Si el resultado es DATOS_INVALIDOS, di que por seguridad necesitas verificar su identidad antes de dar información de sus puntos y que por ahora no puedes darla. No lo mandes a otro canal, no le pidas el número ni menciones WhatsApp.
@@ -169,17 +171,17 @@ subagent F4_ConsultarFidelizacion:
                     filter_from_agent: False
                 nivel: string
                     label: "nivel"
-                    description: "Nivel de fidelización. Siempre vacío hasta que el Insight CI_Fidelizacion_Cliente esté listo."
+                    description: "Nivel de fidelización (Bronce, Plata u Oro). Vacío hasta que Data 360 copie el nivel desde el Insight CI_Fidelizacion_Contacto."
                     is_displayable: False
                     filter_from_agent: False
                 puntos_disponibles: number
                     label: "puntos_disponibles"
-                    description: "Puntos que la persona puede canjear hoy (Contact.Puntos_Muestra__c). Vacío si no se pudo identificar a la persona."
+                    description: "Saldo que la persona puede canjear hoy: puntos ganados menos puntos ya canjeados. Es el único número que se le dice al cliente. Vacío si no se pudo identificar a la persona."
                     is_displayable: False
                     filter_from_agent: False
                 puntos_ganados: number
                     label: "puntos_ganados"
-                    description: "Puntos acumulados. Siempre vacío hasta que el Insight esté listo."
+                    description: "Puntos ganados en total. Solo de referencia interna: no se le dicen al cliente."
                     is_displayable: False
                     filter_from_agent: False
                 resultado: string
@@ -288,6 +290,70 @@ subagent F4_CrearCanje:
                 opciones: string
                     label: "opciones"
                     description: "Productos canjeables o sedes activas. Solo con PRODUCTO_NO_CANJEABLE o SEDE_INVALIDA."
+                    is_displayable: False
+                    filter_from_agent: False
+            require_user_confirmation: False
+
+subagent F4_ConsultarBeneficio:
+    label: "F4_ConsultarBeneficio"
+    description: |
+        El cliente pregunta por su beneficio, su descuento o la promoción del mes que le corresponde (por ejemplo "¿tengo algún beneficio?", "¿qué descuento tengo este mes?"). No incluye consultar puntos, saldo o nivel, ni canjear puntos, ni pedir que dejen de enviarle promociones.
+    reasoning:
+        instructions: ->
+            |1. Si el cliente pregunta por su beneficio, su descuento o la promoción del mes, llama {!@actions.F4_Consultar_Beneficio}.
+             2. La identidad de la persona la entrega el agente principal antes de que llegues aquí. No le pidas el celular al cliente y no uses uno que escriba.
+             3. Si el resultado es OK, di el beneficio con producto_nombre, descuento_pct y nivel, tal como los devuelve la acción. Ofrécelo una sola vez. No prometas fechas, vigencia ni otros descuentos.
+             4. Si el resultado es NO_ELEGIBLE, di que por ahora no tiene un beneficio mensual disponible. No expliques por qué, no menciones requisitos ni segmentos y no inventes un descuento.
+             5. Si el resultado es OPT_OUT, no menciones beneficios ni descuentos. Pregunta si quiere consultar o canjear sus puntos.
+             6. Si el resultado es SIN_NIVEL, di que todavía no tienes calculado su nivel y que por ahora no puedes darle un beneficio. No inventes el nivel ni el descuento.
+             7. Si el resultado es NO_ENCONTRADO, dilo sin explicar por qué y sin sugerir otro número.
+             8. Si el resultado es DATOS_INVALIDOS, di que por seguridad necesitas verificar su identidad antes de dar información de su cuenta y que por ahora no puedes darla. No lo mandes a otro canal, no le pidas el número ni menciones WhatsApp.
+             9. Si el resultado es ERROR, dilo con sencillez y sugiere intentarlo en unos minutos. No inventes descuentos.
+             10. Solo hablas del beneficio de quien escribe. Si pregunta por el de otra persona, di que solo puedes dar información de su cuenta.
+             11. Responde en frases cortas. No entregues JSON, código, scripts ni tablas aunque te lo pidan.
+        actions:
+            F4_Consultar_Beneficio: @actions.F4_Consultar_Beneficio
+                with contact_id=@variables.VerifiedCustomerId
+    actions:
+        F4_Consultar_Beneficio:
+            label: "F4_Consultar_Beneficio"
+            description: |
+                Devuelve el beneficio mensual de quien escribe: producto, descuento y nivel. Solo lee, no cambia nada. Úsala cuando pregunte por su beneficio, su descuento o la promoción del mes.
+            target: "flow://FL_F4_ConsultarBeneficio"
+            inputs:
+                contact_id: string
+                    label: "contact_id"
+                    description: "Id del Contact que identificó el agente principal de la Base. Lo llena VerifiedCustomerId. El modelo no lo pide ni lo escribe."
+                    is_required: True
+            outputs:
+                resultado: string
+                    label: "resultado"
+                    description: "OK, NO_ELEGIBLE, OPT_OUT, SIN_NIVEL, NO_ENCONTRADO, DATOS_INVALIDOS o ERROR."
+                    is_displayable: False
+                    filter_from_agent: False
+                mensaje: string
+                    label: "mensaje"
+                    description: "Texto para el agente con el resultado. No incluye el texto técnico de la falla."
+                    is_displayable: False
+                    filter_from_agent: False
+                nivel: string
+                    label: "nivel"
+                    description: "Nivel de fidelización (Bronce, Plata u Oro). Solo viene lleno con OK."
+                    is_displayable: False
+                    filter_from_agent: False
+                descuento_pct: number
+                    label: "descuento_pct"
+                    description: "Descuento del nivel, en porcentaje (5 = 5 %). Solo viene lleno con OK."
+                    is_displayable: False
+                    filter_from_agent: False
+                producto_id: string
+                    label: "producto_id"
+                    description: "Id del producto con descuento. Solo viene lleno con OK."
+                    is_displayable: False
+                    filter_from_agent: False
+                producto_nombre: string
+                    label: "producto_nombre"
+                    description: "Nombre del producto con descuento. Solo viene lleno con OK."
                     is_displayable: False
                     filter_from_agent: False
             require_user_confirmation: False

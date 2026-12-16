@@ -1,2 +1,5 @@
 # GitHub Actions
 .github/
+
+# Data 360 kit: se despliega a mano con sf CLI, no por el pipeline
+data360/

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataKitObjectDependency xmlns="http://soap.sforce.com/2006/04/metadata">
+    <dataPackageKitDef>Huellitas_F4_Kit</dataPackageKitDef>
+    <developerName>SalesforceDotCom_Home8</developerName>
+    <masterLabel>Salesforce Connector Salesforce Trial Org Request &amp; Manage Home</masterLabel>
+    <sourceObject>Contact_Home_1797361211479</sourceObject>
+    <sourceObjectType>DataStreamTemplate</sourceObjectType>
+    <targetObject>SalesforceDotCom_Home</targetObject>
+</DataKitObjectDependency>

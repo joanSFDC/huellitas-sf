@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataKitObjectDependency xmlns="http://soap.sforce.com/2006/04/metadata">
+    <dataPackageKitDef>Huellitas_F4_Kit</dataPackageKitDef>
+    <developerName>huellitas_tienda_onlinecsv</developerName>
+    <masterLabel>huellitas_tienda_onlinecsv__dll</masterLabel>
+    <sourceObject>huellitas_tienda_onlinecsv1</sourceObject>
+    <sourceObjectType>DataSourceObject</sourceObjectType>
+    <targetObject>huellitas_tienda_onlinecsv</targetObject>
+</DataKitObjectDependency>
