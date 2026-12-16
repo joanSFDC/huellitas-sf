@@ -34,9 +34,9 @@ Joan o Duván.
 
 ## Pasos exactos
 
-1. Crear el usuario del agente (Setup > Users > New User): el username real de Core que confirmen Joan o Duván (debe coincidir con `default_agent_user` de `Agente_Global_Huellitas.agent`; en `sdo-f2` es `agente.global@huellitas-core.test`), perfil **Einstein Agent User**, licencia **Einstein Agent**.
+1. Crear el usuario del agente (Setup > Users > New User): `agente.global@huellitas-base.test` en la Core (debe coincidir con `default_agent_user` de `Agente_Global_Huellitas.agent`; en `sdo-f2` es `agente.global@huellitas-core.test`), perfil **Einstein Agent User**, licencia **Einstein Agent**.
 2. Asignarle `Huellitas_Global_Agente` y el permiso estándar `AgentforceServiceAgentUser` (es lo que tiene el orquestador en `sdo-f2`). Además, el grupo `Huellitas_Orquestador_PSG`, según la sección de permisos del orquestador. No se agregan `AgentforceServiceAgentUserPsg` ni `AgentforceServiceAgentSecureBase` salvo que las pruebas en Core fallen sin ellos.
-3. En `Agente_Global_Huellitas.agent`, en cada bloque `connected_subagent`, reemplazar en `target` el Id de org de 15 caracteres por el de la org destino. Mantener el orden `(F3, F2, F4, F1)` en `connected_subagent` y `actions` (ver Limitaciones conocidas).
+3. En `Agente_Global_Huellitas.agent`, en cada bloque `connected_subagent`, reemplazar en `target` el Id de org de 15 caracteres por el de la org destino (en la Core, `00Dg800000U88Tl`, con la `X` delante: `agentforce://X00Dg800000U88Tl_<Agente>`). Mantener el orden `(F3, F2, F4, F1)` en `connected_subagent` y `actions` (ver Limitaciones conocidas).
 4. Validar, publicar y activar (**publicar no activa**; usar `--skip-retrieve` para no sobrescribir Flows locales y activar siempre con `--version N`):
 
    ```bash
@@ -67,7 +67,7 @@ Joan o Duván.
 
 ## Usuarios de Core y permisos del orquestador (opción A, aprobada)
 
-1. **Usuarios de Core.** Antes de publicar, reemplazar el `default_agent_user` de los cinco `.agent` (Global, F1, F2, F3 y F4) por los usuarios reales de Core. Hoy apuntan a usuarios de prueba de `sdo-f2` (`agente.*@huellitas-core.test`). Los confirman Joan o Duván.
+1. **Usuarios de Core.** Antes de publicar, reemplazar el `default_agent_user` de los cinco `.agent` (Global, F1, F2, F3 y F4) por los usuarios reales de Core (`agente.*@huellitas-base.test`: el dominio `huellitas-core.test` ya existe en otra org de Salesforce). En `sdo-f2` siguen siendo `agente.*@huellitas-core.test`.
 2. **Por qué el orquestador necesita los permisos de los frentes.** Cuando un agente Service invoca a otro como connected subagent, sus acciones se ejecutan con el usuario del orquestador, no con su propio `default_agent_user`. Confirmado en logs de runtime.
 3. **Grupo.** `Huellitas_Orquestador_PSG` (`force-app/main/default/permissionsetgroups/`) contiene `Huellitas_Global_Agente`, `Huellitas_F2_Agente`, `Huellitas_Agente_Cotizacion`, `Huellitas_Agente_Captacion`, `Huellitas_F3_Agente` y `Huellitas_F4_Agente`.
 4. **Asignación en Core.** Desplegar el grupo y asignarlo al usuario del orquestador (`default_agent_user` de `Agente_Global_Huellitas`). Quién: Joan o Duván, desde Setup > Permission Set Groups > Manage Assignments.

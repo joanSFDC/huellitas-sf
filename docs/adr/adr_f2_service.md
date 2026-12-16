@@ -11,7 +11,7 @@ Este archivo reúne los ADR que me corresponden del registro de decisiones de Hu
 | ADR | Decisión | Estado |
 |---|---|---|
 | [ADR-005](#adr-005) | La cita es un objeto propio y las franjas libres se calculan | Propuesto |
-| [ADR-006](#adr-006) | Los reclamos y las urgencias son `Case` | Propuesto |
+| [ADR-006](#adr-006) | Los reclamos y las urgencias son `Case` | Aceptado |
 | [ADR-010](#adr-010) | Las sedes son un objeto propio y no se asignan a la mascota | Propuesto |
 | [ADR-014](#adr-014) | Las preguntas frecuentes se responden con Knowledge | Propuesto |
 | [ADR-021](#adr-021) | Perfil de acceso mínimo y un conjunto de permisos por persona | Propuesto |
@@ -69,7 +69,7 @@ No hay motor de agenda: la disponibilidad se construye en Flow. La duración en 
 
 ## ADR-006: Los reclamos y las urgencias son `Case`
 
-**Estado:** Propuesto · **Fecha:** 2026-11-30 · **Situaciones:** f2-s4, f2-s5 · **Decide:** frente 2
+**Estado:** Aceptado · **Fecha:** 2026-12-14 · **Situaciones:** f2-s4, f2-s5 · **Decide:** frente 2
 
 ### Contexto
 

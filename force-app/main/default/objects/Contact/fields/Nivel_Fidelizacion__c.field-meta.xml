@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Nivel_Fidelizacion__c</fullName>
+    <description>Nivel de fidelización (Bronce, Plata u Oro). Lo escribe Data 360 con una Copy Field Enrichment desde el Insight CI_Fidelizacion_Contacto. Nadie lo edita a mano.</description>
+    <externalId>false</externalId>
+    <label>Nivel de fidelización</label>
+    <length>20</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

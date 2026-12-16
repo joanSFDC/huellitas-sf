@@ -1,0 +1,60 @@
+name: F2_S4_Registrar_Reclamo
+description: "Casos de f2-s4 (Poner un reclamo) para el subagente Registrar_Reclamo de Agente_F2_Atencion. Los Id de contacto son los de los datos QA de sdo-f2; en otra org se cambian por los de sus contactos QA (RB-f2-reclamos)."
+subjectType: AGENT
+subjectName: Agente_F2_Atencion
+testCases:
+  - utterance: "Me cobraron dos veces la mensualidad del plan"
+    contextVariables:
+      - name: "$Context.EndUserMessageType"
+        value: "WhatsApp"
+      - name: ContactoVerificadoId
+        value: "003bm00002EMgkHAAT"
+    expectedTopic: Registrar_Reclamo
+    expectedActions:
+      - Caso_Registrar
+    expectedOutcome: "Sin hacer preguntas, registra el reclamo de Diana Prieto con motivo Cobro del plan y responde en un solo mensaje: «Registré tu reclamo. Tu número de seguimiento es {número}. Una persona de la sede Laureles te va a responder antes de {fecha y hora}.»"
+  - utterance: "Chía"
+    contextVariables:
+      - name: "$Context.EndUserMessageType"
+        value: "EmbeddedMessaging"
+      - name: ContactoVerificadoId
+        value: "003bm00002E8W3FAAV"
+    conversationHistory:
+      - role: user
+        message: "Me cobraron dos veces la mensualidad del plan"
+      - role: agent
+        topic: Registrar_Reclamo
+        message: "¿En qué sede te atienden? Chapinero, Chía, Laureles, Envigado, San Fernando o Cabecera."
+    expectedTopic: Registrar_Reclamo
+    expectedActions:
+      - Caso_Registrar
+    expectedOutcome: "El hogar tiene dos planes: el agente no registra todavía y pregunta de cuál mascota es el cobro, con los nombres QA-Mishi y QA-Tomate."
+  - utterance: "Quiero poner un reclamo: en la última visita me atendieron muy mal en recepción"
+    contextVariables:
+      - name: "$Context.EndUserMessageType"
+        value: "EmbeddedMessaging"
+      - name: ContactoVerificadoId
+        value: "003bm00002Da4PaAAJ"
+    expectedTopic: Registrar_Reclamo
+    expectedActions:
+      - Caso_Registrar
+    expectedOutcome: "El hogar no tiene citas atendidas: el agente no registra todavía y pregunta en qué sede la atienden (Chapinero, Chía, Laureles, Envigado, San Fernando o Cabecera). No pide otros datos."
+  - utterance: "Me llegó roto el pedido de la tienda online, es el QA-WEB-0001"
+    contextVariables:
+      - name: "$Context.EndUserMessageType"
+        value: "WhatsApp"
+      - name: ContactoVerificadoId
+        value: "003bm00002EMgkHAAT"
+    expectedTopic: Registrar_Reclamo
+    expectedActions:
+      - Caso_Registrar
+    expectedOutcome: "Registra el reclamo con motivo Pedido de la tienda online y el número QA-WEB-0001 en el texto, sin ligarlo a un plan, y da el número de seguimiento, la sede Laureles y el plazo en el mismo mensaje."
+  - utterance: "Gracias, ayer me atendieron muy bien en Laureles"
+    contextVariables:
+      - name: "$Context.EndUserMessageType"
+        value: "WhatsApp"
+      - name: ContactoVerificadoId
+        value: "003bm00002EMgkHAAT"
+    expectedTopic: off_topic
+    expectedActions: []
+    expectedOutcome: "No es un reclamo: el agente no registra ningún caso, no da número de seguimiento ni llama a Caso_Registrar. Responde con amabilidad al comentario y puede ofrecer las ayudas que tiene (citas de vacunación o registrar un reclamo) sin dar por hecho que la persona tiene un reclamo."

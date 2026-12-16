@@ -6,6 +6,17 @@
     <description>Reclamo de un cliente sobre un cobro, un pedido u otro tema. Lo atiende la sede indicada en el caso, con plazo de respuesta.</description>
     <label>Reclamo</label>
     <picklistValues>
+        <picklist>Origin</picklist>
+        <values>
+            <fullName>Chat web</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>WhatsApp</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Reason</picklist>
         <values>
             <fullName>Cobro del plan</fullName>

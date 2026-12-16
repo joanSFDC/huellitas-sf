@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Puntos_Canjeados__c</fullName>
+    <description>Puntos que el cliente ya gastó en canjes. Lo suma el Flow Canje_Crear en la misma transacción que crea el pedido de canje. El saldo disponible no se guarda: se calcula como Puntos_Acumulados__c menos este campo. Vacío equivale a 0. Nadie lo edita a mano.</description>
+    <label>Puntos canjeados</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+</CustomField>
