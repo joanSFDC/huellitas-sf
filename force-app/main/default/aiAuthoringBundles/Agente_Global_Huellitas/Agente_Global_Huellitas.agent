@@ -33,12 +33,17 @@ variables:
         description: "Verdadero si el contacto no tiene correo y hay que confirmar con un dato de una cita."
     error_codigo: mutable string = ""
         description: "Último mensaje al comprobar el código."
+    es_whatsapp: mutable boolean = False
+        description: "Verdadero si la conversación llegó por WhatsApp. Con el canal BYOC el MessageType llega como Custom, y con el canal nativo como WhatsApp. Lo calcula el orquestador, nunca la persona."
+    TelefonoCanal: linked string
+        source: @MessagingEndUser.MessagingPlatformKey
+        description: "Número del MessagingEndUser tal como lo entrega la plataforma (en BYOC, por ejemplo 573046137760). Se normaliza al llamar a las acciones."
     ContactIdCanal: linked string
         source: @MessagingEndUser.ContactId
         description: "Contact ligado al MessagingEndUser, si existe. No significa que la persona esté verificada."
     EndUserMessageType: linked string
         source: @MessagingEndUser.MessageType
-        description: "Canal de la persona: WhatsApp, o EmbeddedMessaging si escribe por el chat de la página."
+        description: "Canal de la persona: WhatsApp o Custom (canal BYOC de WhatsApp), o EmbeddedMessaging si escribe por el chat de la página."
 
 language:
     default_locale: "es"
@@ -89,16 +94,28 @@ connected_subagent Agente_F1_Captacion:
     loading_text: |
         Un momento...
     description: "Planes y precios de Huellitas (Esencial, Completo y Senior), descuento por varias mascotas y convenios para empresas y solicitud de que un asesor de ventas contacte a la persona. Es para quien aún no es cliente; no requiere verificar identidad."
+    inputs:
+        telefono_whatsapp: string = @variables.telefono_whatsapp
+            description: "Celular de la persona tal como lo entrega el canal (WhatsApp). Vacío en el chat web."
+        canal: string = @variables.canal
+            description: "Canal de la conversación: WhatsApp o chat web"
+        messaging_session_id: string = @variables.messaging_session_id
+            description: "Id de la MessagingSession de la conversación"
+        messaging_end_user_id: string = @variables.messaging_end_user_id
+            description: "Id del MessagingEndUser de la conversación"
 
 start_agent agent_router:
     label: "Agent Router"
     description: "Recibe a la persona y la deriva al subagente o agente que corresponde. Nunca responde directamente al usuario."
     before_reasoning:
-        if @variables.EndUserMessageType == "WhatsApp":
+        if @variables.EndUserMessageType == "WhatsApp" or @variables.EndUserMessageType == "Custom":
+            set @variables.es_whatsapp = True
             set @variables.canal = "WhatsApp"
-        if @variables.EndUserMessageType != "WhatsApp":
+        if @variables.es_whatsapp == False:
             set @variables.canal = "chat web"
-        if @variables.EndUserMessageType == "WhatsApp" and @variables.ContactIdCanal != "":
+        if @variables.es_whatsapp == True and @variables.TelefonoCanal != "":
+            set @variables.telefono_whatsapp = @variables.TelefonoCanal
+        if @variables.es_whatsapp == True and @variables.ContactIdCanal != "":
             set @variables.contact_id = @variables.ContactIdCanal
             set @variables.verificado_cliente = True
         if @variables.verificado_cliente == True and @variables.contacto_hallado != "" and @variables.contact_id == "":
@@ -114,10 +131,10 @@ start_agent agent_router:
               4. Si el mensaje es demasiado ambiguo («hola», «quiero información», «necesito ayuda»), usa {!@actions.go_to_ambiguous_question}.
               5. PLANES Y VENTAS (no requiere verificar): si pregunta por precios, planes, descuentos, contratar un plan, es una empresa que pregunta por un convenio o un plan para sus empleados, o pide que un asesor de ventas la contacte, usa {!@actions.go_to_f1} de inmediato.
 
-            if @variables.EndUserMessageType != "WhatsApp" and @variables.verificado_cliente == False:
+            if @variables.es_whatsapp == False and @variables.verificado_cliente == False:
                 | 6. CHAT WEB SIN VERIFICAR: si la persona pregunta por sus citas (ver, agendar, mover, cancelar), sus mascotas (registrar una, ver sus vacunas), el recordatorio de una cita, sus puntos o saldo, o pide verificar su identidad, o está respondiendo a la verificación (envía un número de celular como +57... o 300..., un código de 6 dígitos, el nombre de una mascota, una fecha de cita o una sede), usa {!@actions.go_to_verificar} de inmediato.
 
-            if @variables.EndUserMessageType == "WhatsApp" or @variables.verificado_cliente == True:
+            if @variables.es_whatsapp == True or @variables.verificado_cliente == True:
                 | 6. WHATSAPP O CLIENTE YA VERIFICADO: elige el agente del tema.
                   - Citas (ver, agendar, mover, cancelar), preguntas frecuentes y reclamos: {!@actions.go_to_f2}.
                   - Registrar una mascota, vacunas de una mascota, respuesta al recordatorio de una cita o cuestionario previo a la consulta: {!@actions.go_to_f3}.

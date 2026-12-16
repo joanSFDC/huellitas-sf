@@ -15,14 +15,18 @@ config:
 variables:
     telefono_whatsapp: mutable string = ""
         description: "Celular del interesado tal como lo entrega el canal. La cotización no lo usa y nunca se le pide al cliente."
+        visibility: "External"
     contact_id: mutable string = ""
         description: "Id del Contact si el orquestador ya identificó a la persona. Para un interesado nuevo viene vacío."
     canal: mutable string = ""
         description: "Canal de la conversación (por ejemplo WhatsApp)."
+        visibility: "External"
     messaging_session_id: mutable string = ""
         description: "Id de la MessagingSession de la conversación."
+        visibility: "External"
     messaging_end_user_id: mutable string = ""
         description: "Id del MessagingEndUser de la conversación."
+        visibility: "External"
 
 language:
     default_locale: "es"
