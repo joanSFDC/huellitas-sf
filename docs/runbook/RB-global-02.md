@@ -34,6 +34,9 @@ Edgar, con Joan o Duván registrando el paso. El paso 4 necesita el teléfono co
 - Con BYOC `MessagingEndUser.ContactId` llega vacío. Por eso, en WhatsApp y sin `contact_id`, el orquestador busca al cliente por el número del canal con `Contacto_BuscarPorCelular` (una vez por conversación). Si hay exactamente un `Contact`, fija `contact_id`, marca `verificado_cliente` y deja `telefono_whatsapp` en formato +57; F2, F3 y F4 lo reciben en sus `inputs`. Si no hay contacto o hay varios, sigue como persona no cliente y F1 la atiende. El número del propio WhatsApp se toma como identidad: no se pide código por correo.
 - El agente del orquestador necesita ver los `Contact`: su usuario usa `Huellitas_Global_Agente` (acceso al flow `Contacto_BuscarPorCelular` y a `Contact.MobilePhone`/`OtherPhone`). Si la búsqueda siempre devuelve «no encontrado» o «problema técnico», revisar ese permission set y el acceso del usuario a los contactos.
 - Detalle de F2 (fuera de este PR): marca `Canal = "WhatsApp"` solo si `EndUserMessageType == "WhatsApp"`; con BYOC llega `Custom`, así que sus casos quedan con canal chat web.
+- Seguimiento 1 (PR aparte, frente F2): F2 debe marcar `Canal = "WhatsApp"` también cuando `EndUserMessageType == "Custom"`, o recibir `canal` del orquestador.
+- Seguimiento 2: `Custom` cuenta como WhatsApp. Si se agrega otro canal `Custom`, se identificaría solo por número y saltaría la verificación por correo; habría que distinguirlo por el nombre del canal antes de identificar por número.
+- `messaging_session_id` y `messaging_end_user_id` se llenan en el orquestador desde `@MessagingSession.Id` y `@MessagingSession.MessagingEndUserId`, y viajan a F1. Al probar en la Core, confirmar que llegan con valor.
 
 ## Pasos exactos
 

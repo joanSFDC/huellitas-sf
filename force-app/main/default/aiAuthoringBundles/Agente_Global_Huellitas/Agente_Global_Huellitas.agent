@@ -43,6 +43,12 @@ variables:
     ContactIdCanal: linked string
         source: @MessagingEndUser.ContactId
         description: "Contact ligado al MessagingEndUser, si existe. No significa que la persona esté verificada."
+    RoutableId: linked string
+        source: @MessagingSession.Id
+        description: "Id de la MessagingSession de la conversación."
+    EndUserId: linked string
+        source: @MessagingSession.MessagingEndUserId
+        description: "Id del MessagingEndUser de la conversación."
     EndUserMessageType: linked string
         source: @MessagingEndUser.MessageType
         description: "Canal de la persona: WhatsApp o Custom (canal BYOC de WhatsApp), o EmbeddedMessaging si escribe por el chat de la página."
@@ -110,6 +116,10 @@ start_agent agent_router:
     label: "Agent Router"
     description: "Recibe a la persona y la deriva al subagente o agente que corresponde. Nunca responde directamente al usuario."
     before_reasoning:
+        if @variables.RoutableId is not None and @variables.RoutableId != "":
+            set @variables.messaging_session_id = @variables.RoutableId
+        if @variables.EndUserId is not None and @variables.EndUserId != "":
+            set @variables.messaging_end_user_id = @variables.EndUserId
         if @variables.EndUserMessageType == "WhatsApp" or @variables.EndUserMessageType == "Custom":
             set @variables.es_whatsapp = True
             set @variables.canal = "WhatsApp"
