@@ -45,7 +45,8 @@ variables:
         source: @MessagingEndUser.MessageType
         description: "Tipo de canal de la persona: WhatsApp, o EmbeddedMessaging si escribe por el chat de la pagina."
     Canal: mutable string = "Chat web"
-        description: "Canal por el que escribe la persona, en el formato exacto que piden los Flows: WhatsApp o Chat web. Se calcula solo; no lo cambies."
+        description: "Canal por el que escribe la persona, en el formato exacto que piden los Flows: WhatsApp o Chat web. Lo envía el agente Global como input del connected subagent; nunca lo llena la persona."
+        visibility: "External"
     ContactoVerificadoId: mutable string = ""
         description: "Id del Contact verificado en el chat web. Lo envía el agente Global como input del connected subagent; nunca lo llena la persona."
         visibility: "External"
