@@ -43,7 +43,7 @@ variables:
         description: "This variable may also be referred to as MessagingSession EndUserLanguage"
     EndUserMessageType: linked string
         source: @MessagingEndUser.MessageType
-        description: "Tipo de canal de la persona: WhatsApp, o EmbeddedMessaging si escribe por el chat de la pagina."
+        description: "Tipo de canal de la persona: WhatsApp o Custom (canal BYOC de WhatsApp), o EmbeddedMessaging si escribe por el chat de la pagina."
     Canal: mutable string = "Chat web"
         description: "Canal por el que escribe la persona, en el formato exacto que piden los Flows: WhatsApp o Chat web. Se calcula solo; no lo cambies."
     ContactoVerificadoId: mutable string = ""
@@ -91,7 +91,7 @@ subagent F2_Urgencias:
         Atiende una urgencia de una mascota en cualquier hora: da de inmediato el nombre, la dirección y el teléfono de la sede que atiende urgencias 24 horas, y avisa a la guardia. No hace preguntas de rutina y no da consejos médicos.
     reasoning:
         instructions: ->
-            if @variables.EndUserMessageType == "WhatsApp":
+            if @variables.EndUserMessageType == "WhatsApp" or @variables.EndUserMessageType == "Custom":
                 set @variables.Canal = "WhatsApp"
             |Esta es una urgencia. Sigue estos pasos en orden, sin hacer preguntas:
              1. Llama {!@actions.Sede_ConsultarUrgencias} para obtener la sede que atiende urgencias 24 horas.
@@ -171,7 +171,7 @@ subagent Registrar_Reclamo:
         Registra el reclamo de un cliente (cobro del plan, pedido de la tienda online u otra queja) como un caso de la sede y le da su número de seguimiento y el plazo de respuesta. Si no identifica a la persona, deja un pendiente en la cola de la sede y no crea el caso.
     reasoning:
         instructions: ->
-            if @variables.EndUserMessageType == "WhatsApp":
+            if @variables.EndUserMessageType == "WhatsApp" or @variables.EndUserMessageType == "Custom":
                 set @variables.Canal = "WhatsApp"
             |1. No le pidas a la persona que repita su reclamo. En texto pasa su mensaje completo, palabra por palabra, sin resumir ni quitar nada. Si escribió el reclamo en varios mensajes, júntalos.
              2. Escoge el motivo según lo que dice, sin preguntarlo: Cobro del plan (cobro doble, cobro mal hecho o cualquier cobro de la mensualidad del plan), Pedido de la tienda online (pedido roto, incompleto o que no llegó; deja el número del pedido en el texto) u Otro.
@@ -332,7 +332,7 @@ subagent F2_Citas:
         Gestiona las citas de vacunación de las mascotas de los hogares del cliente en las sedes de Huellitas: agendar, ver las próximas, moverlas y cancelarlas. Cuando no puede resolver algo, deja un pendiente para que una persona de Huellitas lo contacte.
     reasoning:
         instructions: ->
-            if @variables.EndUserMessageType == "WhatsApp":
+            if @variables.EndUserMessageType == "WhatsApp" or @variables.EndUserMessageType == "Custom":
                 set @variables.Canal = "WhatsApp"
             if @variables.ContactoActivo != "":
                 set @variables.ClienteVerificado = True
@@ -795,7 +795,7 @@ subagent F2_Preguntas:
         Responde preguntas sobre Huellitas, sus sedes, tienda, productos, comida para mascotas, horarios, ayuno antes de cirugía, parqueadero, servicios o políticas usando solo los artículos publicados. Si no hay respuesta publicada, pide la sede y deja un pendiente. No pide identificar a la persona.
     reasoning:
         instructions: ->
-            if @variables.EndUserMessageType == "WhatsApp":
+            if @variables.EndUserMessageType == "WhatsApp" or @variables.EndUserMessageType == "Custom":
                 set @variables.Canal = "WhatsApp"
             |1. Pide la sede SOLO si la pregunta depende de una sede concreta (por ejemplo, si la sede de Cabecera tiene parqueadero o qué tienen en una sede específica) y la persona no dijo de cuál sede pregunta. En ese caso NO busques ni llames acciones: responde exactamente «¿De qué sede me preguntas?». Nunca pidas la sede por ayuno antes de cirugía, horarios, precio de las vacunas, atención a conejos ni otras preguntas generales: esas se responden directo con el artículo publicado.
              2. En los demás casos, llama primero a {!@actions.AnswerQuestionsWithKnowledge} con la pregunta del usuario para buscar en los artículos publicados.
