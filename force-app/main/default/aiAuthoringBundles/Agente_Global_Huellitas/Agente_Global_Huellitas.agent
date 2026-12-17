@@ -8,6 +8,8 @@ config:
     developer_name: "Agente_Global_Huellitas"
     default_agent_user: "agente.global@huellitas-base.test"
     agent_label: "Asistente Huellitas"
+    additional_parameter__disabled_topics: "Reverse_Engineering"
+    additional_parameter__safety_classifier_prompt_version: "v1"
     description: "Punto de entrada único de Huellitas. Recibe la conversación por WhatsApp o chat web y la deriva al agente del frente que corresponde: planes y ventas, citas y urgencias, operación clínica (mascotas y vacunas) y programa de puntos. En el chat web verifica la identidad una sola vez antes de dar información de la cuenta."
 
 variables:

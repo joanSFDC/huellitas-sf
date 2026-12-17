@@ -64,7 +64,7 @@ Edgar, Joan o Duván, en la Org Core, justo después del release de f2-s4 (`CONT
    - `SDO_Service_Set_Default_Entitlement_on_Case`
 3. **Horario hábil y festivos (solo verificación).** En la Org Core ya existe un único horario hábil, **`Huellitas Lun–Sáb 7–19`**, con los festivos de Colombia cargados y asignado a las 6 sedes. Verificar en Setup > Business Hours que esté activo y que no tenga festivos de otro país asociados; no crear los 6 horarios por sede.
 4. **Datos de las sedes.** Confirmar en cada `Sede__c` que `Horario_Habil__c` apunta a `Huellitas Lun–Sáb 7–19` y que `Administradora__c` tiene la usuaria administradora de esa sede.
-5. **Cuenta interna.** Crear la cuenta `Huellitas (interna)` (tipo de registro de cuenta de empresa, no `Hogar`). Agrupa el `Entitlement` de reclamos.
+5. **Cuenta interna.** Crear la cuenta `Huellitas (interna)` (tipo de registro de cuenta de empresa, no `Hogar`). En la Org Core los tipos `Empresa` y `Hogar` de `Account` no están disponibles para el usuario de la CLI; la cuenta se creó con el tipo `Business_Account`. Agrupa el `Entitlement` de reclamos.
 6. **Entitlement.** Como las 6 sedes comparten el mismo horario `Huellitas Lun–Sáb 7–19`, basta crear **un solo `Entitlement`** (en `sdo-f2` se crearon 6 porque allá había un horario por sede):
 
    | Nombre | Cuenta | Horario | Proceso | Fecha de inicio |
