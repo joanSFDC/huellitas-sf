@@ -85,6 +85,8 @@ connected_subagent Agente_F2_Atencion:
             description: "Id del Contact del cliente, si ya se conoce"
         ContactoVerificadoId: string = @variables.contact_id
             description: "Id del Contact verificado en el chat web, o del canal en WhatsApp"
+        Canal: string = @variables.canal
+            description: "Canal de la conversación: WhatsApp (también el BYOC) o chat web"
 
 connected_subagent Agente_F4_Fidelizacion:
     label: "Agente F4 Fidelizacion"
