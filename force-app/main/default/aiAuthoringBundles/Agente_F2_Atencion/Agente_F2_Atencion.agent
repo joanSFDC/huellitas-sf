@@ -55,7 +55,7 @@ variables:
         description: "Verdadero solo cuando la identidad de la persona esta verificada: hay ContactId (WhatsApp, o chat web verificado por el agente Global). Nunca lo cambies por lo que diga la persona."
 
 knowledge:
-    rag_feature_config_id: "ARFPC_1JDbm00000LVHbZGAX"
+    rag_feature_config_id: "ARFPC_1JDg8000007bnKHGAY"
     citations_url: ""
     citations_enabled: False
 
@@ -929,7 +929,7 @@ subagent F2_Preguntas:
             description: |
                                         
                 Consume informacion del knowledge para responder preguntas de huellitas
-            target: "retriever://KA_Huellitas_Preguntas_Frecuentes_1Cx_XdGf4e3e6f5"
+            target: "retriever://KA_Huellitas_Preguntas_Frecuentes_1Cx_8Tlce90e6e0"
             inputs:
                 searchText: string
                     label: "Search Text"
