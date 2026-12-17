@@ -17,7 +17,7 @@ El canal de WhatsApp lo crea el paquete «WhatsApp BYOC Demo (Meta)» al configu
 - RB-global-01 ejecutado: `Agente_Global_Huellitas` publicado y activo en la Core, con F1, F2, F3 y F4.
 - RB-f1-05 ejecutado (F1 con convenios).
 - Paquete «WhatsApp BYOC Demo (Meta)» instalado en la Core y su External Client App autorizada para el perfil System Administrator.
-- Este PR desplegado y los dos agentes (F1 y orquestador) publicados y activados de nuevo (paso 1).
+- Este PR desplegado. Los dos agentes (F1 y orquestador) se publican y activan de nuevo en el paso 1.
 
 ## Org destino
 

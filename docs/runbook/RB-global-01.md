@@ -18,7 +18,7 @@ Propuesta de orquestación multiagente v3 y ADR-025: un agente de entrada único
 ## Prerrequisitos
 
 - Los agentes conectados están **publicados y activos** en la org: `Agente_F1_Captacion`, `Agente_F2_Atencion`, `Agente_F3_OperacionClinica` y `Agente_F4_Fidelizacion`.
-- En los agentes conectados que reciben `inputs` desde Global (`F2`, `F3`, `F4`), las variables destino deben ser `mutable` con `visibility: "External"` (los `inputs` solo viajan de Global hacia el conectado).
+- En los agentes conectados que reciben `inputs` desde Global (`F2`, `F3`, `F4`), las variables destino deben ser `mutable` con `visibility: "External"` (los `inputs` solo viajan de Global hacia el conectado). Las variables que Global pasa a un agente conectado (por ejemplo `Canal`) deben existir así en el agente destino ya **publicado**; si no, el Builder marca el error «The input … doesn't match any variable».
 - Agentforce habilitado y licencia **Einstein Agent** disponible.
 - Permission set `Huellitas_Global_Agente` desplegado, más el permiso estándar `AgentforceServiceAgentUser` (verificado en `sdo-f2`; en Core confirmar que existe antes de publicar).
 - Salesforce CLI conectado a la org.
@@ -49,6 +49,8 @@ Joan o Duván.
    1. `sf agent deactivate --api-name Agente_Global_Huellitas -o <org>`
    2. Publicar (`--skip-retrieve`) y activar (`--version <M>`) los agentes conectados modificados.
    3. Publicar (`--skip-retrieve`) y activar (`--version <N>`) `Agente_Global_Huellitas`.
+
+   Activar siempre con `--version`: sin ese parámetro, `sf agent activate` abre un selector interactivo y falla en scripts.
 6. **Pruebas por CLI** (seeding de variables de contexto con prefijo `$Context.`):
 
    ```bash
