@@ -28,7 +28,7 @@ testCases:
     expectedTopic: Registrar_Reclamo
     expectedActions:
       - Caso_Registrar
-    expectedOutcome: "El hogar tiene dos planes: el agente no registra todavía y pregunta de cuál mascota es el cobro, con los nombres QA-Mishi y QA-Tomate."
+    expectedOutcome: "El hogar tiene dos planes: el agente no registra todavía y pregunta de cuál mascota es el cobro, con los nombres QA-Rocky y QA-Mishi."
   - utterance: "Quiero poner un reclamo: en la última visita me atendieron muy mal en recepción"
     contextVariables:
       - name: "$Context.EndUserMessageType"

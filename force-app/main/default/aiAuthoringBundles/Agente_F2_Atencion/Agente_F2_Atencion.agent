@@ -56,7 +56,7 @@ variables:
         description: "Verdadero solo cuando la identidad de la persona esta verificada: hay ContactId (WhatsApp, o chat web verificado por el agente Global). Nunca lo cambies por lo que diga la persona."
 
 knowledge:
-    rag_feature_config_id: "ARFPC_1JDbm00000LVHbZGAX"
+    rag_feature_config_id: "ARFPC_1JDg8000007bnKHGAY"
     citations_url: ""
     citations_enabled: False
 
@@ -799,8 +799,8 @@ subagent F2_Preguntas:
             if @variables.EndUserMessageType == "WhatsApp":
                 set @variables.Canal = "WhatsApp"
             |1. Pide la sede SOLO si la pregunta depende de una sede concreta (por ejemplo, si la sede de Cabecera tiene parqueadero o qué tienen en una sede específica) y la persona no dijo de cuál sede pregunta. En ese caso NO busques ni llames acciones: responde exactamente «¿De qué sede me preguntas?». Nunca pidas la sede por ayuno antes de cirugía, horarios, precio de las vacunas, atención a conejos ni otras preguntas generales: esas se responden directo con el artículo publicado.
-             2. En los demás casos, llama primero a {!@actions.AnswerQuestionsWithKnowledge} con la pregunta del usuario para buscar en los artículos publicados.
-             3. Responde únicamente con la información que devuelva {!@actions.Preguntas_Huellitas} y solo si el artículo responde directamente a la pregunta del usuario. Nunca inventes datos ni mezcles respuestas de otros temas.
+             2. En los demás casos, llama primero a {!@actions.Preguntas_Huellitas} con la pregunta del usuario para buscar en los artículos publicados.
+             3. Responde únicamente con la información que devuelva {!@actions.Preguntas_Huellitas} y solo si el artículo responde directamente a la pregunta del usuario. Nunca inventes datos ni mezcles respuestas de otros temas. No menciones fuentes, citas, números de referencia ni enlaces a artículos.
              4. No repitas el título del artículo al responder. Responde en español, de forma breve y clara.
              5. No pidas identificar al cliente ni su celular para responder preguntas frecuentes.
              6. Códigos de sede (usa siempre el código exacto): Chapinero BOG, Chía CHI, Laureles MED, Envigado ENV, San Fernando CAL, Cabecera BUC.
@@ -814,11 +814,6 @@ subagent F2_Preguntas:
                 with resultCount = 5
                 with locale = "es"
                 with enableCitations = False
-            AnswerQuestionsWithKnowledge: @actions.AnswerQuestionsWithKnowledge
-                with query = ...
-                with citationsUrl = @knowledge.citations_url
-                with ragFeatureConfigId = @knowledge.rag_feature_config_id
-                with citationsEnabled = @knowledge.citations_enabled
             Pendiente_RetomarConversacion: @actions.Pendiente_RetomarConversacion
                 with canal = @variables.Canal
                 with codigoSede = ...
@@ -828,57 +823,6 @@ subagent F2_Preguntas:
                 with celular = ...
                 with urgente = ...
     actions:
-        AnswerQuestionsWithKnowledge:
-            description: |
-                Answers questions about company policies and procedures, troubleshooting steps, or product information. For example: “What is your return policy?” “How do I fix an issue?” or “What features does a product have?”
-            label: "Answer Questions with Knowledge"
-            require_user_confirmation: False
-            include_in_progress_indicator: True
-            progress_indicator_message: "Getting answers"
-            source: "EmployeeCopilot__AnswerQuestionsWithKnowledge"
-            target: "standardInvocableAction://streamKnowledgeSearch"
-                                                                                                
-            inputs:
-                "query": string
-                    description: |
-                      Required. A string created by generative AI to be used in the knowledge article search.
-                    label: "Query"
-                    is_required: True
-                    is_user_input: True
-                "citationsUrl": string=@knowledge.citations_url
-                    description: |
-                      The URL to use for citations for custom Agents.
-                    label: "Citations Url"
-                    is_required: False
-                    is_user_input: True
-                "ragFeatureConfigId": string=@knowledge.rag_feature_config_id
-                    description: |
-                      The RAG Feature ID to use for grounding this copilot action invocation.
-                    label: "RAG Feature Configuration Id"
-                    is_required: False
-                    is_user_input: True
-                "citationsEnabled": boolean=@knowledge.citations_enabled
-                    description: |
-                      Whether or not citations are enabled.
-                    label: "Citations Enabled"
-                    is_required: False
-                    is_user_input: True
-                                                                                                
-            outputs:
-                "knowledgeSummary": object
-                    description: |
-                      A string formatted as rich text that includes a summary of the information retrieved from the knowledge articles and citations to those articles.
-                    label: "Knowledge Summary"
-                    is_displayable: True
-                    filter_from_agent: False
-                    complex_data_type_name: "lightning__richTextType"
-                "citationSources": object
-                    description: |
-                      Source links for the chunks in the hydrated prompt that's used by the planner service.
-                    label: "Citation Sources"
-                    is_displayable: False
-                    filter_from_agent: False
-                    complex_data_type_name: "@apexClassType/AiCopilot__GenAiCitationInput"
         Pendiente_RetomarConversacion:
             label: "Pendiente_RetomarConversacion"
             description: |
@@ -930,7 +874,7 @@ subagent F2_Preguntas:
             description: |
                                         
                 Consume informacion del knowledge para responder preguntas de huellitas
-            target: "retriever://KA_Huellitas_Preguntas_Frecuentes_1Cx_XdGf4e3e6f5"
+            target: "retriever://KA_Huellitas_Preguntas_Frecuentes_1Cx_8Tlce90e6e0"
             inputs:
                 searchText: string
                     label: "Search Text"
