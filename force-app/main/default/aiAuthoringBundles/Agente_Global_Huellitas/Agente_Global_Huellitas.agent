@@ -27,18 +27,31 @@ variables:
         description: "Id del contacto encontrado por celular durante la verificación del chat web. Lo llenan las acciones, nunca la persona."
     motivo_busqueda: mutable string = ""
         description: "Resultado de buscar por celular: encontrado, no_encontrado, varios o formato_invalido."
+    celular_canal: mutable string = ""
+        description: "Celular del canal en formato +57, devuelto por la búsqueda del contacto. Lo llenan las acciones."
     codigo_enviado: mutable boolean = False
         description: "Verdadero si ya se envió un código de verificación al correo del contacto."
     sin_correo: mutable boolean = False
         description: "Verdadero si el contacto no tiene correo y hay que confirmar con un dato de una cita."
     error_codigo: mutable string = ""
         description: "Último mensaje al comprobar el código."
+    es_whatsapp: mutable boolean = False
+        description: "Verdadero si la conversación llegó por WhatsApp. Con el canal BYOC el MessageType llega como Custom, y con el canal nativo como WhatsApp. Lo calcula el orquestador, nunca la persona."
+    TelefonoCanal: linked string
+        source: @MessagingEndUser.MessagingPlatformKey
+        description: "Número del MessagingEndUser tal como lo entrega la plataforma (en BYOC, por ejemplo 573046137760). Se normaliza al llamar a las acciones."
     ContactIdCanal: linked string
         source: @MessagingEndUser.ContactId
         description: "Contact ligado al MessagingEndUser, si existe. No significa que la persona esté verificada."
+    RoutableId: linked string
+        source: @MessagingSession.Id
+        description: "Id de la MessagingSession de la conversación."
+    EndUserId: linked string
+        source: @MessagingSession.MessagingEndUserId
+        description: "Id del MessagingEndUser de la conversación."
     EndUserMessageType: linked string
         source: @MessagingEndUser.MessageType
-        description: "Canal de la persona: WhatsApp, o EmbeddedMessaging si escribe por el chat de la página."
+        description: "Canal de la persona: WhatsApp o Custom (canal BYOC de WhatsApp), o EmbeddedMessaging si escribe por el chat de la página."
 
 language:
     default_locale: "es"
@@ -89,18 +102,45 @@ connected_subagent Agente_F1_Captacion:
     loading_text: |
         Un momento...
     description: "Planes y precios de Huellitas (Esencial, Completo y Senior), descuento por varias mascotas y convenios para empresas y solicitud de que un asesor de ventas contacte a la persona. Es para quien aún no es cliente; no requiere verificar identidad."
+    inputs:
+        telefono_whatsapp: string = @variables.telefono_whatsapp
+            description: "Celular de la persona tal como lo entrega el canal (WhatsApp). Vacío en el chat web."
+        canal: string = @variables.canal
+            description: "Canal de la conversación: WhatsApp o chat web"
+        messaging_session_id: string = @variables.messaging_session_id
+            description: "Id de la MessagingSession de la conversación"
+        messaging_end_user_id: string = @variables.messaging_end_user_id
+            description: "Id del MessagingEndUser de la conversación"
 
 start_agent agent_router:
     label: "Agent Router"
     description: "Recibe a la persona y la deriva al subagente o agente que corresponde. Nunca responde directamente al usuario."
     before_reasoning:
-        if @variables.EndUserMessageType == "WhatsApp":
+        if @variables.RoutableId is not None and @variables.RoutableId != "":
+            set @variables.messaging_session_id = @variables.RoutableId
+        if @variables.EndUserId is not None and @variables.EndUserId != "":
+            set @variables.messaging_end_user_id = @variables.EndUserId
+        if @variables.EndUserMessageType == "WhatsApp" or @variables.EndUserMessageType == "Custom":
+            set @variables.es_whatsapp = True
             set @variables.canal = "WhatsApp"
-        if @variables.EndUserMessageType != "WhatsApp":
+        if @variables.es_whatsapp == False:
             set @variables.canal = "chat web"
-        if @variables.EndUserMessageType == "WhatsApp" and @variables.ContactIdCanal != "":
+        if @variables.es_whatsapp == True and @variables.TelefonoCanal is not None and @variables.TelefonoCanal != "":
+            set @variables.telefono_whatsapp = @variables.TelefonoCanal
+        if @variables.es_whatsapp == True and @variables.ContactIdCanal is not None and @variables.ContactIdCanal != "":
             set @variables.contact_id = @variables.ContactIdCanal
             set @variables.verificado_cliente = True
+        if @variables.es_whatsapp == True and @variables.contact_id == "" and @variables.motivo_busqueda == "" and @variables.TelefonoCanal is not None and @variables.TelefonoCanal != "":
+            run @actions.Contacto_BuscarPorCelular
+                with celular = @variables.TelefonoCanal
+                set @variables.contacto_hallado = @outputs.contactoId
+                set @variables.motivo_busqueda = @outputs.motivo
+                set @variables.celular_canal = @outputs.celularNormalizado
+        if @variables.es_whatsapp == True and @variables.contacto_hallado != "" and @variables.contact_id == "":
+            set @variables.contact_id = @variables.contacto_hallado
+            set @variables.verificado_cliente = True
+        if @variables.es_whatsapp == True and @variables.contacto_hallado != "" and @variables.celular_canal != "":
+            set @variables.telefono_whatsapp = @variables.celular_canal
         if @variables.verificado_cliente == True and @variables.contacto_hallado != "" and @variables.contact_id == "":
             set @variables.contact_id = @variables.contacto_hallado
     reasoning:
@@ -115,10 +155,10 @@ start_agent agent_router:
               5. PLANES Y VENTAS (no requiere verificar): si pregunta por precios, planes, descuentos, contratar un plan, es una empresa que pregunta por un convenio o un plan para sus empleados, o pide que un asesor de ventas la contacte, usa {!@actions.go_to_f1} de inmediato.
               6. PREGUNTAS FRECUENTES (no requiere verificar): si hace una pregunta general sobre Huellitas o sus sedes (ayuno antes de cirugía, parqueadero, horarios, tienda, productos, servicios o políticas), usa {!@actions.go_to_f2} de inmediato.
 
-            if @variables.EndUserMessageType != "WhatsApp" and @variables.verificado_cliente == False:
+            if @variables.es_whatsapp == False and @variables.verificado_cliente == False:
                 | 7. CHAT WEB SIN VERIFICAR: si la persona pregunta por sus citas (ver, agendar, mover, cancelar), sus mascotas (registrar una, ver sus vacunas), el recordatorio de una cita, sus puntos o saldo, o pide verificar su identidad, o está respondiendo a la verificación (envía un número de celular como +57... o 300..., un código de 6 dígitos, el nombre de una mascota, una fecha de cita o una sede), usa {!@actions.go_to_verificar} de inmediato.
 
-            if @variables.EndUserMessageType == "WhatsApp" or @variables.verificado_cliente == True:
+            if @variables.es_whatsapp == True or @variables.verificado_cliente == True:
                 | 7. WHATSAPP O CLIENTE YA VERIFICADO: elige el agente del tema.
                   - Citas (ver, agendar, mover, cancelar), preguntas frecuentes y reclamos: {!@actions.go_to_f2}.
                   - Registrar una mascota, vacunas de una mascota, respuesta al recordatorio de una cita o cuestionario previo a la consulta: {!@actions.go_to_f3}.
@@ -132,6 +172,47 @@ start_agent agent_router:
             go_to_escalamiento: @utils.transition to @subagent.Escalamiento
             go_to_off_topic: @utils.transition to @subagent.off_topic
             go_to_ambiguous_question: @utils.transition to @subagent.ambiguous_question
+
+    actions:
+        Contacto_BuscarPorCelular:
+            label: "Contacto_BuscarPorCelular"
+            description: "Busca el contacto por el celular que escribió la persona. Devuelve el resultado en motivo (encontrado, no_encontrado, varios o formato_invalido). Nunca devuelve el nombre."
+            target: "flow://Contacto_BuscarPorCelular"
+            inputs:
+                celular: string
+                    label: "celular"
+                    description: "Opcional. Celular como lo escribió la persona. Por ejemplo 300 111 2233 o +57 300-111-2233."
+                    is_required: False
+                messagingEndUserId: string
+                    label: "messagingEndUserId"
+                    description: "Opcional. Id de Salesforce del MessagingEndUser de la conversación."
+                    is_required: False
+            outputs:
+                cantidad: number
+                    label: "cantidad"
+                    description: "Cuántos contactos tienen ese celular: 0, 1 o 2 (2 significa dos o más)."
+                    is_displayable: False
+                    filter_from_agent: True
+                celularNormalizado: string
+                    label: "celularNormalizado"
+                    description: "El celular en formato +57 y diez dígitos. Vacío si el formato es inválido."
+                    is_displayable: False
+                    filter_from_agent: True
+                contactoId: string
+                    label: "contactoId"
+                    description: "Id de Salesforce del contacto, solo si hay exactamente uno. Dato técnico, no se le dice a la persona."
+                    is_displayable: False
+                    filter_from_agent: True
+                mensajeError: string
+                    label: "mensajeError"
+                    description: "Problema encontrado. Nunca lleva el nombre de la persona."
+                    is_displayable: False
+                    filter_from_agent: True
+                motivo: string
+                    label: "motivo"
+                    description: "Resultado: encontrado, no_encontrado, varios o formato_invalido."
+                    is_displayable: False
+                    filter_from_agent: False
 
 subagent Verificar_Chat:
     label: "Verificar Identidad"
