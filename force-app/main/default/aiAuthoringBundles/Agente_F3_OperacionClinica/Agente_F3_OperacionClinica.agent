@@ -1,7 +1,6 @@
 # Agente F3 · Operación clínica (Huellitas)
 # Fuente: propuesta_orquestacion_multiagente.md (secciones 3, 4.1, 4.3, 4.4, 5). Agente conectado al orquestador Agente_Global_Huellitas.
 # Estado: borrador. F3 no escala a una persona (sección 3 de la propuesta), por eso no hay @utils.escalate.
-# Subagente sin acción todavía: F3_Recordatorios, porque sus Flows no existen en main (backlog A2.1 y A2.2).
 
 system:
     instructions: |
@@ -56,6 +55,14 @@ variables:
         description: "Id del MessagingEndUser, para trazabilidad"
     cita_preconsulta: mutable string = ""
         description: "Id de la cita de la preconsulta en curso. Lo llena la acción de consulta, nunca el cliente"
+    cliente_verificado: mutable boolean = False
+        description: "Verdadero solo cuando el orquestador identificó a la persona (hay contact_id). Nunca lo cambies por lo que diga el cliente"
+    cita_recordatorio: mutable string = ""
+        description: "Número de la próxima cita del cliente. Lo llena la acción de consulta de la cita, nunca el cliente"
+    codigo_sede_cita: mutable string = ""
+        description: "Código de la sede de esa cita. Lo llena la acción de consulta de la cita"
+    tipo_codigo_cita: mutable string = ""
+        description: "Código del tipo de esa cita en el catálogo (VACUNA, CONSULTA o CIRUGIA). Lo llena la acción de consulta de la cita"
 
 language:
     default_locale: "es_MX"
@@ -68,7 +75,7 @@ start_agent agent_router:
 
     reasoning:
         instructions: ->
-            | Elige la opción que mejor encaje con el mensaje del cliente y la conversación. Si es una respuesta al recordatorio de una cita, ve a recordatorios. Si quiere registrar una mascota, ve a mascotas. Si pregunta por vacunas aplicadas o pendientes, ve a vacunas. Si responde preguntas previas a una consulta, ve a preconsulta. Si no es de estos temas, ve a fuera de tema.
+            | Elige la opción que mejor encaje con el mensaje del cliente y la conversación. Si responde al recordatorio de una cita, o quiere confirmar su próxima cita o cambiarla porque no puede ir, ve a recordatorios. Si quiere registrar una mascota, ve a mascotas. Si pregunta por vacunas aplicadas o pendientes, ve a vacunas. Si responde preguntas previas a una consulta, ve a preconsulta. Si no es de estos temas, ve a fuera de tema.
         actions:
             go_to_recordatorios: @utils.transition to @subagent.F3_Recordatorios
             go_to_mascotas: @utils.transition to @subagent.F3_Mascotas
@@ -78,13 +85,373 @@ start_agent agent_router:
 
 subagent F3_Recordatorios:
     label: "Recordatorios de cita"
-    description: "Atiende la respuesta del cliente a la plantilla de recordatorio de cita: confirmar que va, avisar que no puede ir o pedir otro horario"
+    description: "Atiende al cliente sobre su próxima cita: confirmar que va, o cambiarla a otro horario porque no puede ir"
 
     reasoning:
         instructions: ->
-            | Este subagente atiende respuestas al recordatorio de una cita.
-              [POR DEFINIR] Las acciones de confirmar la cita, ofrecer horarios y mover la cita todavía no existen: dependen de los Flows de F2 y de Cita_EnviarRecordatorio (backlog A2.1 y A2.2).
-              Mientras no existan, dile al cliente que por ahora no puedes cambiar ni confirmar la cita desde este chat y que la clínica la gestionará. No inventes horarios, fechas ni números de cita.
+            if @variables.contact_id != "":
+                set @variables.cliente_verificado = True
+            | Ayuda al cliente con su próxima cita: confirmarla o cambiarla de horario.
+              1. Primero llama a la acción de consulta de la cita. Con OK, dile la cita que encontraste (mascota, tipo, fecha y hora, sede) y pregúntale si va o si necesita cambiarla, salvo que ya lo haya dicho. Con SIN_CITA, dile que no encuentras citas próximas. Con NO_VERIFICADO, di que no puedes dar información de citas por este canal. Con ERROR, usa el mensaje de la acción.
+              2. Si va a ir, llama a la acción de confirmar y dile el mensaje que devuelve.
+              3. Si no puede ir y se_puede_mover es verdadero: consulta los horarios libres de la misma sede, primero para el mismo día de la cita (la fecha que devolvió la consulta). Si hay horarios ese día, ofrécele hasta 5. Si la acción devuelve otro día, ofrécele hasta 3 horarios de ese día. Si el cliente pide otro día, usa la acción de fecha para fechas relativas (mañana, el lunes) y consulta los horarios de ese día. Ofrece solo horarios que devolvió la acción.
+              4. Con la hora elegida, repite el cambio («¿Te la paso al DD/MM/AAAA a las HH:MM?») y llama a la acción de mover solo cuando diga que sí, con fecha (aaaa-mm-dd) y hora (HH:mm). Dale el número nuevo de la cita que viene en mensajeConfirmacion. Si sinEspacio es verdadero, dile «No hay espacio ese día, ¿otro día?», ofrécele las alternativas que devuelve y no cambies nada.
+              5. Si se_puede_mover es falso, si no hay horarios en los próximos 14 días o si la acción de mover falla por un motivo distinto a falta de espacio, llama a la acción de dejar pendiente con un motivo breve (por ejemplo «cambiar la cita CITA-000123 de Lola del 19/12/2026 10:00»). Solo si devuelve creada verdadero, di: «Dejé tu solicitud en la sede [sede]. Una persona de Huellitas te va a contactar para cambiarla». Si no se creó, dile que no pudiste dejar la solicitud y que intente más tarde.
+              No canceles citas, no inventes horarios, fechas ni números de cita y no prometas cuándo la van a contactar.
+        actions:
+            consultar_cita: @actions.consultar_cita
+                description: "Busca la próxima cita del cliente: número, mascota, fecha y hora, tipo, estado y sede. Solo lee datos."
+                with contactoId = @variables.contact_id
+                with clienteVerificado = @variables.cliente_verificado
+                set @variables.cita_recordatorio = @outputs.numero_cita
+                set @variables.codigo_sede_cita = @outputs.codigo_sede
+                set @variables.tipo_codigo_cita = @outputs.tipo_codigo
+            confirmar_cita: @actions.confirmar_cita
+                description: "Deja la cita del cliente en Confirmada. Úsala solo cuando el cliente diga que va a ir."
+                available when @variables.cita_recordatorio != ""
+                with contactoId = @variables.contact_id
+                with clienteVerificado = @variables.cliente_verificado
+                with numeroCita = @variables.cita_recordatorio
+            consultar_horarios: @actions.consultar_horarios
+                description: "Consulta los horarios libres de la sede de la cita para un día. Solo lee datos."
+                available when @variables.cita_recordatorio != ""
+                with codigoSede = @variables.codigo_sede_cita
+                with tipoCita = @variables.tipo_codigo_cita
+                with fechaDeseada = ...
+                with aPartirDeHora = ...
+            obtener_fecha: @actions.obtener_fecha
+                description: "Calcula una fecha relativa (mañana, el lunes) en hora de Colombia."
+                with diaSemanaBuscado = ...
+                with diasASumar = ...
+            mover_cita: @actions.mover_cita
+                description: "Mueve la cita del cliente a otra fecha y hora de la misma sede. Úsala solo después de que el cliente dijo que sí."
+                available when @variables.cita_recordatorio != ""
+                with canal = @variables.canal
+                with clienteVerificado = @variables.cliente_verificado
+                with contactoId = @variables.contact_id
+                with numeroCita = @variables.cita_recordatorio
+                with fecha = ...
+                with hora = ...
+            dejar_pendiente: @actions.dejar_pendiente
+                description: "Deja una solicitud en la cola de la sede de la cita para que una persona de Huellitas contacte al cliente y cambie la cita."
+                available when @variables.codigo_sede_cita != ""
+                with canal = @variables.canal
+                with celular = @variables.telefono_whatsapp
+                with codigoSede = @variables.codigo_sede_cita
+                with contactoId = @variables.contact_id
+                with motivo = ...
+                with resumen = ...
+
+    actions:
+        consultar_cita:
+            description: "Devuelve la próxima cita Programada o Confirmada de las mascotas de los hogares del cliente"
+            label: "Consultar cita"
+            target: "flow://Cita_ConsultarRecordatorio"
+            inputs:
+                contactoId: string
+                    description: "Id del contacto que identificó el orquestador"
+                    label: "Contacto"
+                    is_required: True
+                clienteVerificado: boolean
+                    description: "Verdadero si el orquestador identificó a la persona"
+                    label: "Cliente verificado"
+                    is_required: True
+            outputs:
+                resultado: string
+                    description: "OK, SIN_CITA, NO_VERIFICADO o ERROR"
+                    label: "Resultado"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensaje: string
+                    description: "Resumen de la cita o motivo por el que no hay"
+                    label: "Mensaje"
+                    is_displayable: True
+                    filter_from_agent: False
+                numero_cita: string
+                    description: "Número de la cita, por ejemplo CITA-000007"
+                    label: "Número de cita"
+                    is_displayable: True
+                    filter_from_agent: False
+                mascota_nombre: string
+                    description: "Nombre de la mascota de la cita"
+                    label: "Mascota"
+                    is_displayable: True
+                    filter_from_agent: False
+                fecha_cita: string
+                    description: "Fecha y hora de la cita, dd/mm/aaaa HH:mm"
+                    label: "Fecha de la cita"
+                    is_displayable: True
+                    filter_from_agent: False
+                fecha: object
+                    description: "Día de la cita (aaaa-mm-dd), para consultar horarios de ese día"
+                    label: "Día de la cita"
+                    complex_data_type_name: "lightning__dateType"
+                    is_displayable: False
+                    filter_from_agent: False
+                tipo_cita: string
+                    description: "Tipo de la cita: Vacuna, Consulta, Cirugía o Urgencia"
+                    label: "Tipo de cita"
+                    is_displayable: True
+                    filter_from_agent: False
+                tipo_codigo: string
+                    description: "Código del tipo en el catálogo, para consultar horarios"
+                    label: "Código del tipo"
+                    is_displayable: False
+                    filter_from_agent: True
+                se_puede_mover: boolean
+                    description: "Verdadero si la cita se puede mover desde la conversación"
+                    label: "Se puede mover"
+                    is_displayable: False
+                    filter_from_agent: False
+                estado_cita: string
+                    description: "Programada o Confirmada"
+                    label: "Estado"
+                    is_displayable: True
+                    filter_from_agent: False
+                sede_nombre: string
+                    description: "Nombre de la sede de la cita"
+                    label: "Sede"
+                    is_displayable: True
+                    filter_from_agent: False
+                codigo_sede: string
+                    description: "Código de la sede de la cita"
+                    label: "Código de sede"
+                    is_displayable: False
+                    filter_from_agent: True
+        confirmar_cita:
+            description: "Deja la cita en Confirmada para que la recepción lo vea"
+            label: "Confirmar cita"
+            target: "flow://Cita_Confirmar"
+            inputs:
+                contactoId: string
+                    description: "Id del contacto que identificó el orquestador"
+                    label: "Contacto"
+                    is_required: True
+                clienteVerificado: boolean
+                    description: "Verdadero si el orquestador identificó a la persona"
+                    label: "Cliente verificado"
+                    is_required: True
+                numeroCita: string
+                    description: "Número de la cita que se confirma"
+                    label: "Número de cita"
+                    is_required: True
+            outputs:
+                confirmada: boolean
+                    description: "Verdadero si la cita quedó Confirmada o ya lo estaba"
+                    label: "Confirmada"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultado: string
+                    description: "CONFIRMADA, YA_CONFIRMADA, CITA_NO_DISPONIBLE, DATOS_INVALIDOS o ERROR"
+                    label: "Resultado"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensaje: string
+                    description: "Mensaje listo para decirle al cliente"
+                    label: "Mensaje"
+                    is_displayable: True
+                    filter_from_agent: False
+        consultar_horarios:
+            description: "Consulta los horarios libres de una sede en una fecha. Devuelve hasta 5 horarios, o el siguiente día con horarios si ese día no hay"
+            label: "Consultar horarios"
+            target: "flow://Cita_ConsultarHorariosLibres"
+            inputs:
+                aPartirDeHora: string
+                    description: "Opcional. Hora HH:mm (hora de Colombia). Ofrece solo franjas desde esa hora, en la fecha pedida"
+                    label: "A partir de la hora"
+                    is_required: False
+                codigoSede: string
+                    description: "Código de la sede de la cita"
+                    label: "Código de sede"
+                    is_required: False
+                fechaDeseada: object
+                    description: "Fecha para la que se buscan horarios (aaaa-mm-dd)"
+                    label: "Fecha deseada"
+                    is_required: False
+                    complex_data_type_name: "lightning__dateType"
+                tipoCita: string
+                    description: "Código del tipo de la cita en el catálogo (VACUNA, CONSULTA o CIRUGIA)"
+                    label: "Tipo de cita"
+                    is_required: False
+            outputs:
+                fechaDeseadaCerrada: boolean
+                    description: "Verdadero si la sede no abre ese día de la semana"
+                    label: "Fecha cerrada"
+                    is_displayable: False
+                    filter_from_agent: False
+                fechaOfrecida: object
+                    description: "Fecha a la que corresponden los horarios. Puede ser distinta de la pedida si ese día no abre o no tiene cupo"
+                    label: "Fecha ofrecida"
+                    complex_data_type_name: "lightning__dateType"
+                    is_displayable: False
+                    filter_from_agent: False
+                fechaOfrecidaTexto: string
+                    description: "La misma fecha escrita dd/mm/aaaa"
+                    label: "Fecha ofrecida (texto)"
+                    is_displayable: False
+                    filter_from_agent: False
+                hayHorarios: boolean
+                    description: "Verdadero si hay al menos un horario libre para ofrecer"
+                    label: "Hay horarios"
+                    is_displayable: False
+                    filter_from_agent: False
+                horariosInicio: list[object]
+                    description: "Fecha y hora de inicio en UTC de esas franjas. Dato técnico"
+                    label: "Inicio de los horarios"
+                    complex_data_type_name: "lightning__dateTimeStringType"
+                    is_displayable: False
+                    filter_from_agent: False
+                horariosLibres: list[string]
+                    description: "Horas libres en formato HH:mm, hora de Colombia, máximo 5"
+                    label: "Horarios libres"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeError: string
+                    description: "Problema encontrado: sede no encontrada, tipo no reconocido o sin horarios libres en 14 días"
+                    label: "Error"
+                    is_displayable: False
+                    filter_from_agent: False
+                resumenHorarios: string
+                    description: "Las mismas horas en una sola línea, separadas por comas"
+                    label: "Resumen de horarios"
+                    is_displayable: False
+                    filter_from_agent: False
+        obtener_fecha:
+            description: "Devuelve una fecha calculada en hora de Colombia. Sin entradas devuelve hoy; con diasASumar, hoy más esos días; con diaSemanaBuscado, el primer día con ese nombre a partir de mañana"
+            label: "Obtener fecha"
+            target: "flow://Fecha_ObtenerHoy"
+            inputs:
+                diaSemanaBuscado: string
+                    description: "Día de la semana que pide el cliente, por ejemplo lunes. Opcional"
+                    label: "Día de la semana"
+                    is_required: False
+                diasASumar: number
+                    description: "Cuántos días sumar a hoy. Opcional, por ejemplo 1 para mañana"
+                    label: "Días a sumar"
+                    is_required: False
+            outputs:
+                diaSemana: string
+                    description: "Nombre del día de la semana de la fecha calculada"
+                    label: "Día de la semana"
+                    is_displayable: False
+                    filter_from_agent: False
+                fecha: object
+                    description: "Fecha calculada (aaaa-mm-dd)"
+                    label: "Fecha"
+                    complex_data_type_name: "lightning__dateType"
+                    is_displayable: False
+                    filter_from_agent: False
+                fechaTexto: string
+                    description: "Fecha calculada escrita como dd/mm/aaaa"
+                    label: "Fecha (texto)"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeError: string
+                    description: "El día de la semana pedido no se reconoce. Vacío si todo salió bien"
+                    label: "Error"
+                    is_displayable: False
+                    filter_from_agent: False
+        mover_cita:
+            description: "Mueve la cita a otra fecha y hora de la misma sede: crea una cita nueva con número nuevo, del mismo tipo, y cancela la anterior. Si no hay espacio devuelve sinEspacio y alternativas"
+            label: "Mover cita"
+            target: "flow://Cita_Mover"
+            inputs:
+                canal: string
+                    description: "Canal por el que el cliente pidió el cambio: WhatsApp o Chat web"
+                    label: "Canal"
+                    is_required: False
+                clienteVerificado: boolean
+                    description: "Verdadero si el orquestador identificó a la persona. Si es falso, no se cambia nada"
+                    label: "Cliente verificado"
+                    is_required: False
+                contactoId: string
+                    description: "Id del contacto que escribe. La cita debe ser de uno de sus hogares"
+                    label: "Contacto"
+                    is_required: False
+                fecha: object
+                    description: "Fecha a la que se quiere mover la cita (aaaa-mm-dd)"
+                    label: "Fecha"
+                    is_required: False
+                    complex_data_type_name: "lightning__dateType"
+                hora: string
+                    description: "Hora a la que se quiere mover la cita, formato HH:mm, hora de Colombia"
+                    label: "Hora"
+                    is_required: False
+                numeroCita: string
+                    description: "Número de la cita que se quiere mover"
+                    label: "Número de cita"
+                    is_required: False
+            outputs:
+                alternativas: string
+                    description: "Si no hay espacio: el día ofrecido y sus horas libres"
+                    label: "Alternativas"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeConfirmacion: string
+                    description: "Mensaje listo para el cliente con mascota, fecha, hora, sede y el número de la cita nueva"
+                    label: "Confirmación"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeError: string
+                    description: "Por qué no se movió. Vacío si se movió"
+                    label: "Error"
+                    is_displayable: False
+                    filter_from_agent: False
+                movida: boolean
+                    description: "Verdadero si la cita quedó movida"
+                    label: "Movida"
+                    is_displayable: False
+                    filter_from_agent: False
+                numeroCitaNueva: string
+                    description: "Número de la cita nueva"
+                    label: "Número de cita nueva"
+                    is_displayable: False
+                    filter_from_agent: False
+                sinEspacio: boolean
+                    description: "Verdadero si la fecha y la hora pedidas no están libres: no se cambió nada"
+                    label: "Sin espacio"
+                    is_displayable: False
+                    filter_from_agent: False
+        dejar_pendiente:
+            description: "Deja una solicitud en la cola de la sede para que una persona de Huellitas contacte al cliente"
+            label: "Dejar pendiente"
+            target: "flow://Pendiente_RetomarConversacion"
+            inputs:
+                canal: string
+                    description: "Canal por el que escribió el cliente: WhatsApp o Chat web"
+                    label: "Canal"
+                    is_required: False
+                celular: string
+                    description: "Celular del canal, para que quien retome pueda llamar"
+                    label: "Celular"
+                    is_required: False
+                codigoSede: string
+                    description: "Código de la sede de la cita"
+                    label: "Código de sede"
+                    is_required: False
+                contactoId: string
+                    description: "Id del contacto que escribe"
+                    label: "Contacto"
+                    is_required: False
+                motivo: string
+                    description: "Qué necesita el cliente, por ejemplo cambiar la cita CITA-000123 de Lola del 19/12/2026 10:00"
+                    label: "Motivo"
+                    is_required: False
+                resumen: string
+                    description: "Resumen corto de lo que pidió el cliente, por ejemplo los horarios que prefiere"
+                    label: "Resumen"
+                    is_required: False
+            outputs:
+                creada: boolean
+                    description: "Verdadero si la solicitud quedó en la cola de la sede"
+                    label: "Creada"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensajeError: string
+                    description: "Por qué no se creó. Vacío si se creó"
+                    label: "Error"
+                    is_displayable: False
+                    filter_from_agent: False
 
 subagent F3_Mascotas:
     label: "Registrar mascota"
