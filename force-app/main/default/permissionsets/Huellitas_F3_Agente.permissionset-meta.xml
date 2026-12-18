@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Permisos mínimos del agente de operación clínica (F3): lo que leen o crean los Flows Mascota_Registrar y Vacuna_Consultar, y el acceso a los Flows de preconsulta. Para el Einstein Agent User, sin permisos que su licencia no admite.</description>
+    <description>Permisos mínimos del agente de operación clínica (F3): lo que leen o crean sus Flows de mascotas y vacunas, y el acceso a los Flows de preconsulta y de recordatorio de cita. Para el Einstein Agent User, sin permisos que su licencia no admite.</description>
     <label>Huellitas F3 Agente</label>
     <hasActivationRequired>false</hasActivationRequired>
     <flowAccesses>
         <enabled>true</enabled>
+        <flow>Cita_Confirmar</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>Cita_ConsultarHorariosLibres</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
         <flow>Cita_ConsultarPreconsulta</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>Cita_ConsultarRecordatorio</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>true</enabled>
@@ -13,7 +25,19 @@
     </flowAccesses>
     <flowAccesses>
         <enabled>true</enabled>
+        <flow>Cita_Mover</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>Fecha_ObtenerHoy</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
         <flow>Mascota_Registrar</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>Pendiente_RetomarConversacion</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>true</enabled>

@@ -948,6 +948,12 @@
     <description>Mueve una cita de la persona a otra fecha y hora de la misma sede (ADR-037: crea la cita nueva y cancela la anterior). Valida identidad verificada, hogar, que la cita esté Programada o Confirmada y futura. Consulta con Cita_ConsultarHorariosLibres que la fecha y la hora estén libres; si no, devuelve sinEspacio con alternativas y no cambia nada. Si están libres, crea la cita nueva con Cita_Agendar (misma mascota y sede), la liga a la anterior con Cita_Origen__c y cancela la anterior con motivo Movida, el canal y la fecha del cambio. Si algo falla después de crear la nueva, el Flow termina con error y Salesforce deshace toda la transacción (la nueva no queda y la anterior no se toca); en un Flow Autolaunched no existe el elemento Roll Back Records, por eso esas tres operaciones no tienen ruta de fallo propia a propósito. Devuelve el número de la cita nueva. Lo usa el agente en f2-s2 y f3-s1.</description>
     <environments>Default</environments>
     <formulas>
+        <description>Código del catálogo Tipo_Cita__mdt para el tipo de la cita que se mueve, sin tilde (Cirugía pasa a CIRUGIA). Vacío si la cita no tiene tipo: los subflows usan Vacuna.</description>
+        <name>fTipoCodigo</name>
+        <dataType>String</dataType>
+        <expression>IF(TEXT({!Buscar_cita.Tipo__c}) = &quot;Cirugía&quot;, &quot;CIRUGIA&quot;, UPPER(TEXT({!Buscar_cita.Tipo__c})))</expression>
+    </formulas>
+    <formulas>
         <description>Alternativas: el día ofrecido y sus horas libres.</description>
         <name>fAlternativas</name>
         <dataType>String</dataType>
@@ -1183,6 +1189,12 @@
                 <elementReference>hora</elementReference>
             </value>
         </inputAssignments>
+        <inputAssignments>
+            <name>tipoCita</name>
+            <value>
+                <elementReference>fTipoCodigo</elementReference>
+            </value>
+        </inputAssignments>
         <outputAssignments>
             <assignToReference>subCreada</assignToReference>
             <name>creada</name>
@@ -1222,6 +1234,12 @@
             <name>aPartirDeHora</name>
             <value>
                 <elementReference>hora</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>tipoCita</name>
+            <value>
+                <elementReference>fTipoCodigo</elementReference>
             </value>
         </inputAssignments>
         <outputAssignments>
