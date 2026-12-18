@@ -611,6 +611,12 @@
         <dataType>String</dataType>
         <expression>UPPER(IF(ISBLANK({!tipoCita}), &quot;VACUNA&quot;, {!tipoCita}))</expression>
     </formulas>
+    <formulas>
+        <description>Valor de Tipo__c de la cita nueva según el código del catálogo. Sin código conocido queda Vacuna, como antes.</description>
+        <name>fTipoValor</name>
+        <dataType>String</dataType>
+        <expression>CASE({!fTipoUpper}, &quot;CONSULTA&quot;, &quot;Consulta&quot;, &quot;CIRUGIA&quot;, &quot;Cirugía&quot;, &quot;Vacuna&quot;)</expression>
+    </formulas>
     <interviewLabel>Cita Agendar {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Cita Agendar</label>
     <loops>
@@ -717,7 +723,7 @@
         <inputAssignments>
             <field>Tipo__c</field>
             <value>
-                <stringValue>Vacuna</stringValue>
+                <elementReference>fTipoValor</elementReference>
             </value>
         </inputAssignments>
         <object>Cita__c</object>
