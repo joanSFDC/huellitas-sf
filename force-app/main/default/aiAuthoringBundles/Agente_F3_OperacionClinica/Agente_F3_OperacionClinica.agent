@@ -1,7 +1,7 @@
 # Agente F3 · Operación clínica (Huellitas)
 # Fuente: propuesta_orquestacion_multiagente.md (secciones 3, 4.1, 4.3, 4.4, 5). Agente conectado al orquestador Agente_Global_Huellitas.
 # Estado: borrador. F3 no escala a una persona (sección 3 de la propuesta), por eso no hay @utils.escalate.
-# Subagentes sin acción todavía: F3_Recordatorios y F3_Preconsulta, porque sus Flows no existen en main (backlog A2.1 a A2.4).
+# Subagente sin acción todavía: F3_Recordatorios, porque sus Flows no existen en main (backlog A2.1 y A2.2).
 
 system:
     instructions: |
@@ -54,6 +54,8 @@ variables:
         description: "Id de la sesión de mensajería, para trazabilidad"
     messaging_end_user_id: mutable string = ""
         description: "Id del MessagingEndUser, para trazabilidad"
+    cita_preconsulta: mutable string = ""
+        description: "Id de la cita de la preconsulta en curso. Lo llena la acción de consulta, nunca el cliente"
 
 language:
     default_locale: "es_MX"
@@ -217,9 +219,107 @@ subagent F3_Preconsulta:
 
     reasoning:
         instructions: ->
-            | Este subagente atiende las respuestas al cuestionario previo a una consulta.
-              [POR DEFINIR] La acción que guarda las respuestas en la cita y la que indica el ayuno todavía no existen (backlog A2.3 y A2.4).
-              Mientras no existan, agradece al cliente, dile que por ahora no puedes guardar las respuestas desde este chat y que la clínica las recogerá. No inventes si debe ir en ayunas ni cuántas horas.
+            | Ayuda al cliente a responder el cuestionario previo a su próxima consulta o cirugía.
+              Primero llama a la acción de consulta. Con OK, dile para qué mascota, tipo de cita y fecha es, y hazle las preguntas en el orden que devuelve la acción, una por mensaje. No agregues preguntas propias.
+              Cuando tengas todas las respuestas, llama a la acción de guardar con un texto que liste cada pregunta seguida de la respuesta del cliente, tal como la dio.
+              Con GUARDADA, agradece y dile la instrucción de ayuno usando solo el texto de mensaje_ayuno. Con YA_RESPONDIDA, dile que sus respuestas ya están guardadas. Con SIN_CITA, dile que no encuentras una consulta o cirugía próxima. Con SIN_PREGUNTAS, dile que por ahora no hay cuestionario y que la clínica lo contactará. Con SIN_MASCOTAS, dile que no hay mascotas activas registradas. Con NO_ENCONTRADO o CELULAR_AMBIGUO, di que no puedes dar esa información por este canal y no reveles si el número existe. Con CITA_NO_DISPONIBLE, DATOS_INVALIDOS o ERROR, usa el mensaje de la acción.
+              No des consejo médico sobre lo que cuenta el cliente. No digas horas de ayuno distintas a las de mensaje_ayuno.
+        actions:
+            consultar_preconsulta: @actions.consultar_preconsulta
+                description: "Busca la próxima consulta o cirugía del hogar del cliente y las preguntas de preconsulta. Solo lee datos."
+                with telefono_whatsapp = @variables.telefono_whatsapp
+                set @variables.cita_preconsulta = @outputs.cita_id
+            guardar_preconsulta: @actions.guardar_preconsulta
+                description: "Guarda en la cita las respuestas del cliente a la preconsulta. Úsala solo cuando tengas la respuesta de todas las preguntas."
+                available when @variables.cita_preconsulta != ""
+                with telefono_whatsapp = @variables.telefono_whatsapp
+                with cita_id = @variables.cita_preconsulta
+                with respuestas = ...
+
+    actions:
+        consultar_preconsulta:
+            description: "Devuelve la próxima consulta o cirugía del hogar y las preguntas de preconsulta vigentes"
+            label: "Consultar preconsulta"
+            target: "flow://Cita_ConsultarPreconsulta"
+            inputs:
+                telefono_whatsapp: string
+                    description: "Teléfono del canal, normalizado por el Flow"
+                    label: "Teléfono"
+                    is_required: True
+            outputs:
+                resultado: string
+                    description: "OK, YA_RESPONDIDA, SIN_CITA, SIN_PREGUNTAS, SIN_MASCOTAS, NO_ENCONTRADO, CELULAR_AMBIGUO, DATOS_INVALIDOS o ERROR"
+                    label: "Resultado"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensaje: string
+                    description: "Mensaje listo para decirle al cliente"
+                    label: "Mensaje"
+                    is_displayable: True
+                    filter_from_agent: False
+                cita_id: string
+                    description: "Id de la cita de la preconsulta"
+                    label: "Id de la cita"
+                    is_displayable: False
+                    filter_from_agent: True
+                mascota_nombre: string
+                    description: "Nombre de la mascota de la cita"
+                    label: "Mascota"
+                    is_displayable: True
+                    filter_from_agent: False
+                tipo_cita: string
+                    description: "Consulta o Cirugía"
+                    label: "Tipo de cita"
+                    is_displayable: True
+                    filter_from_agent: False
+                fecha_cita: string
+                    description: "Fecha y hora de la cita, dd/mm/aaaa HH:mm"
+                    label: "Fecha de la cita"
+                    is_displayable: True
+                    filter_from_agent: False
+                preguntas_texto: string
+                    description: "Preguntas de preconsulta numeradas, en orden"
+                    label: "Preguntas"
+                    is_displayable: True
+                    filter_from_agent: False
+        guardar_preconsulta:
+            description: "Guarda las respuestas de la preconsulta en la cita y devuelve la instrucción de ayuno"
+            label: "Guardar preconsulta"
+            target: "flow://Cita_GuardarPreconsulta"
+            inputs:
+                telefono_whatsapp: string
+                    description: "Teléfono del canal, normalizado por el Flow"
+                    label: "Teléfono"
+                    is_required: True
+                cita_id: string
+                    description: "Id de la cita que devolvió la acción de consulta"
+                    label: "Id de la cita"
+                    is_required: True
+                respuestas: string
+                    description: "Cada pregunta seguida de la respuesta del cliente"
+                    label: "Respuestas"
+                    is_required: True
+            outputs:
+                resultado: string
+                    description: "GUARDADA, CITA_NO_DISPONIBLE, NO_ENCONTRADO, CELULAR_AMBIGUO, DATOS_INVALIDOS o ERROR"
+                    label: "Resultado"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensaje: string
+                    description: "Mensaje listo para decirle al cliente"
+                    label: "Mensaje"
+                    is_displayable: True
+                    filter_from_agent: False
+                ayuno: boolean
+                    description: "Verdadero si la cita tiene marcado el ayuno"
+                    label: "Ayuno"
+                    is_displayable: False
+                    filter_from_agent: False
+                mensaje_ayuno: string
+                    description: "Instrucción de ayuno lista para decirle al cliente"
+                    label: "Instrucción de ayuno"
+                    is_displayable: True
+                    filter_from_agent: False
 
 subagent off_topic:
     label: "Fuera de tema"

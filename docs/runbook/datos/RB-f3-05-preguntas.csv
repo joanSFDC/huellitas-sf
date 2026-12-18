@@ -1,0 +1,5 @@
+Name,Orden__c,Vigente__c,Dispara_Ayuno__c
+¿Qué le pasa a tu mascota?,1,true,false
+¿Desde cuándo le pasa?,2,true,false
+¿Qué ha comido en las últimas horas?,3,true,false
+¿Qué medicamentos le has dado?,4,true,false
